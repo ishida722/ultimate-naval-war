@@ -1,3 +1,4 @@
+import { buildWorkshop } from './workshop';
 import * as T from 'three';
 import { PI, V, lerp, max, sin, smooth } from '../../core/util';
 import { SHIPS } from '../../data/ships';
@@ -13,6 +14,7 @@ import { buildModern } from './modern';
 import { buildDread } from './dreadnought';
 
 export function buildShip(name, foe, own) {
+  if (SHIPS[name].kind === 'workshop') return buildWorkshop({ ...SHIPS[name], ...own });
   if (SHIPS[name].liner) return buildLiner(SHIPS[name]);
   if (SHIPS[name].sail) return buildSail(SHIPS[name]);
   if (SHIPS[name].subm) return buildSub(name, foe, own);

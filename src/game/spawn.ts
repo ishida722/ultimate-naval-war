@@ -12,7 +12,7 @@ import { Wake } from '../render/wake';
 import { game } from './state';
 
 export function mkShip(name, foe, x, z, yaw, own?) {
-  const m: any = buildShip(name, foe, foe ? { color: '#96807a' } : own || ownSpec());
+  const m: any = buildShip(name, foe, foe ? { color: '#96807a' } : own || (name === cfg.ship ? ownSpec() : {}));
   game.world.add(m.o);
   m.o.rotation.order = 'YXZ';
   const s: any = {

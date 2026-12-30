@@ -680,3 +680,48 @@ p {
   white-space: pre;
   line-height: 1.45;
 }
+
+#workshop { font-size: 14px; padding: 6px 0; }
+.benchRow { display: flex; align-items: center; gap: 6px; margin: 7px 0; }
+.benchRow strong { white-space: nowrap; }
+#workshop :is(input,select,button) {
+  background: #fff; border: 1px solid var(--line); border-radius: 6px;
+  font: inherit; font-weight: 700; color: var(--ink); min-height: 34px;
+}
+#workshop select { flex-shrink: 0; }
+#machineName { flex: 1; padding: 4px; }
+#paint { width: 36px; padding: 2px; }
+#toolsBox { display: grid; width: 84px; gap: 4px; align-self: stretch; }
+#workshop button { touch-action: manipulation; }
+#toolsBox button { border-left: 6px solid var(--part, #8199a7); padding: 0 2px; }
+#toolsBox button[aria-pressed=true] { background: #13445a; color: white; }
+#blueprint {
+  flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); aspect-ratio: 1;
+  gap: 3px; padding: 5px; background: #14394f; border-radius: 9px;
+}
+#blueprint button { background: var(--part, #275570); color: white; border: 0;
+  font-size: 14px; padding: 0; min-height: 25px; box-shadow: inset 0 -3px #0002; }
+#blueprint button:active { outline: 2px solid white; }
+#workshop [data-part=A] { --part: #53738a; }
+#workshop [data-part=C] { --part: #d18a11; }
+#workshop [data-part=W] { --part: #197da4; }
+#workshop [data-part=E] { --part: #cb532a; }
+#workshop [data-part=G] { --part: #9b4266; }
+#workshop [data-part=T] { --part: #17806d; }
+#partHint { flex: 1; font-size: 13px; }
+#undoPart:disabled { opacity: .5; }
+#machineStats { font-weight: bold; color: var(--sea); }
+@media (max-width: 760px) {
+  #tabs div:first-child button { font-size: 12px; }
+  #toolsBox { width: 70px; font-size: 12px; }
+  #blueprint { gap: 2px; }
+}
+@media (orientation: portrait) {
+  #menu:has(#workshop:not([hidden])) :is(h1, #team) { display: none; }
+  #menu:has(#workshop:not([hidden])) #go { margin: 4px 16px 8px; min-height: 44px; }
+  #workshop { padding: 0; }
+  #workshop .benchRow { margin: 4px 0; }
+  #blueprint { flex: 3; max-width: 30vh; margin: auto; }
+  #toolsBox { flex: 1; max-width: 94px; }
+  #workshop #toolsBox button { min-height: 30px; }
+}

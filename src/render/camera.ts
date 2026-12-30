@@ -60,7 +60,7 @@ export function camera(dt, now) {
           : cv
             ? 27
             : s
-              ? game.P.stat.boat
+              ? game.P.stat.kind === 'workshop' ? 37 : game.P.stat.boat
                 ? 6
                 : 14
               : c.y + 4 + sin(now * 0.0002) * 3,

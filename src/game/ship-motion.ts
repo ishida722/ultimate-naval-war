@@ -42,7 +42,7 @@ export function moveShip(s, thr, turn, mx, dt) {
   if ((game.DM || game.FT || game.ES) && s.hp <= 0) return;
   s.v = toward(s.v, thr * mx * (thr < 0 ? 0.4 : 1), dt * (abs(thr) > 0.1 ? 7 : 4) * (s.stat.boat ? 3.4 : 1));
   s.turn = lerp(s.turn, turn, 1 - exp(-dt * 2.5));
-  s.yaw += s.turn * dt * (s.stat.boat ? 1.05 : 0.42) * (0.35 + 0.65 * min(1, abs(s.v) / 14));
+  s.yaw += s.turn * dt * (s.stat.boat ? 1.05 : 0.42 * (s.stat.handling || 1)) * (0.35 + 0.65 * min(1, abs(s.v) / 14));
   dirOf(s.yaw, 0, s.vel).multiplyScalar(s.v);
   const sky = s.stat.tower === 'sky';
   if (sky) {

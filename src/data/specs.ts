@@ -1,3 +1,4 @@
+import { WORKSHOP, workshopSpec } from './workshop';
 import { SHIPS } from './ships';
 import { CARRIERS } from './carriers';
 import { DIFF } from './rules';
@@ -41,8 +42,9 @@ export const boatSpec = n => {
     const u = cfg.boat;
     return { ...b, ...u, B: (u.L * 5) / 19 };
   },
-  shipName = () => cfg.ship === '空飛ぶ戦艦' ? cfg.sky.name || cfg.ship : (SHIPS[cfg.ship].own && (SHIPS[cfg.ship].boat ? cfg.boat : cfg.mod).name) || cfg.ship;
+  shipName = () => cfg.ship === WORKSHOP ? cfg.designs[cfg.designSlot].name || '自作機' : cfg.ship === '空飛ぶ戦艦' ? cfg.sky.name || cfg.ship : (SHIPS[cfg.ship].own && (SHIPS[cfg.ship].boat ? cfg.boat : cfg.mod).name) || cfg.ship;
 export const ownSpec = () =>
+  cfg.ship === WORKSHOP ? workshopSpec(cfg.designs[cfg.designSlot]) :
   cfg.ship === '空飛ぶ戦艦'
     ? { color: cfg.sky.color, guns: cfg.sky.guns, hp: cfg.sky.armor, speed: cfg.sky.speed }
     : cfg.ship === 'オリジナル現代艦'

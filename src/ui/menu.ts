@@ -1,3 +1,5 @@
+import { setupWorkshop } from './workshop';
+import { WORKSHOP } from '../data/workshop';
 import { $, clamp } from '../core/util';
 import { SHIPS } from '../data/ships';
 import { PLANES, planeCat } from '../data/planes';
@@ -74,7 +76,7 @@ export const natOf = n =>
       ? 'etc'
       : TANKS[n]?.g || (PLANES[n]?.ru ? 'ru' : Object.keys(NAT).find(k => NAT[k].includes(n)) || 'etc'),
   tkG = n => TANKS[n].g || { '10式戦車': 'jp', 'M1 エイブラムス': 'us' }[n] || 'old';
-export const TABS = { game: '遊び方', ship: '船', plane: '航空機', tank: '車両', more: '難易度' },
+export const TABS = { game: '遊び方', ship: '船', workshop: '工房', plane: '航空機', tank: '車両', more: '難易度' },
   NATS = {
     all: 'すべて',
     jp: '日本',
@@ -116,7 +118,11 @@ function tabs() {
         TABS,
         v => {
           tab = v;
-          if (v === 'ship' || v === 'plane' || v === 'tank') {
+          if (v === 'workshop') {
+            cfg.ship = WORKSHOP;
+            game.focus = 'ship';
+            changed('ship');
+          } else if (v === 'ship' || v === 'plane' || v === 'tank') {
             game.focus = v;
             changed();
           }
@@ -156,6 +162,10 @@ function tabs() {
     show = true;
   for (const e of $('opts').children) {
     if (e.tagName === 'H1' || e === el) continue;
+    if (e.id === 'workshop') {
+      e.hidden = tab !== 'workshop';
+      continue;
+    }
     if (e.id === 'spec') {
       e.classList.toggle('off', !unit);
       continue;
@@ -188,6 +198,10 @@ function pick(id, list, k) {
     const b = document.createElement('button');
     b.textContent = n;
     b.onclick = () => {
+      if (k === 'ship' && v === WORKSHOP) {
+        $('tabs').querySelector('[data-t=workshop]').click();
+        return;
+      }
       cfg[k] = v;
       if (k === 'ship' && v === TT) cfg.game = 'escort';
       game.focus =
@@ -424,6 +438,7 @@ const kjSpec = () =>
         : cfg.kj === 'gou'
           ? `${KJNAME}　耐久力 ${KJHP[cfg.diff]}　光線と爪で攻撃`
           : `${tenName()}　耐久力 ${Math.round(KJHP[cfg.diff] * 0.75)}　パンチ、キック、ビーム、突風で攻撃`);
+setupWorkshop(() => changed('ship'), () => { save(); showTeam(); });
 function showTeam() {
   $('team').textContent =
     `編成：${shipName()}、${cfg.own[cfg.cv]?.name || cfg.cv}、${cfg.plane}、${cfg.tank === ROBO ? rbName() : cfg.tank}`;

@@ -1,3 +1,4 @@
+import { loadDesigns } from './workshop';
 import type { Config } from '../types';
 import { clamp } from '../core/util';
 import { SHIPS } from './ships';
@@ -18,6 +19,7 @@ export const UP = { atk: 0.4, hp: 0.4, spd: 0.12, rate: 0.2 },
 const sky = SHIPS.空飛ぶ戦艦;
 const skyDefaults = { name: '星つばさ', color: sky.color, guns: sky.guns, armor: sky.hp, speed: sky.speed };
 export const cfg: Config = {
+  designs: loadDesigns(null), designSlot: 0,
   sky: { ...skyDefaults },
   game: 'base',
   kaiju: 'on',
@@ -39,6 +41,8 @@ export const cfg: Config = {
 try {
   Object.assign(cfg, JSON.parse(localStorage.getItem('unw') || '{}'));
 } catch {}
+cfg.designs = loadDesigns(cfg.designs);
+if (![0, 1, 2].includes(cfg.designSlot)) cfg.designSlot = 0;
 {
   const u = { ...skyDefaults, ...cfg.sky };
   u.name = typeof u.name === 'string' ? u.name.slice(0, 10) : skyDefaults.name;

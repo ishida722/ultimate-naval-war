@@ -1,3 +1,4 @@
+import { samples, workshopSpec, WORKSHOP } from './workshop';
 import type { ShipSpec } from '../types';
 /* ---------- 性能の設定 ---------- */
 export const SHIPS: Record<string, ShipSpec> = {
@@ -698,6 +699,7 @@ export const SHIPS: Record<string, ShipSpec> = {
     L: 62,
     B: 8.2,
   },
+  [WORKSHOP]: workshopSpec(samples[0]),
   空飛ぶ戦艦: { hp: 150, speed: 18, guns: 4, barrels: 3, color: '#354977', L: 68, B: 10, tower: 'sky' },
   オリジナル戦艦: { hp: 110, speed: 12, guns: 3, barrels: 3, color: '#456575', L: 62, B: 9.4, tower: 'yamato' },
 };

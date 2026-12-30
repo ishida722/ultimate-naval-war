@@ -51,6 +51,10 @@ Vite、TypeScript、three.js で作成しています。画面は `index.html`�
 
 新しい項目をデータに追加する場合は、`src/types.ts` の型にも追加します。
 
+### 乗り物工房
+
+設計は `src/data/workshop.ts` で検証し、7×7のマスを上から順に49文字で保存します。`src/ui/workshop.ts` が編集し、`src/models/ships/workshop.ts` が同じ配置で立体化します。
+
 ### 船を追加する
 
 1. `src/data/ships.ts` の `SHIPS` に追加します。`hp`、`speed`、`guns`（砲塔の数）、`barrels`（1基の砲の数）、`color`、`L`（長さ）、`B`（幅）が基本の項目です。
