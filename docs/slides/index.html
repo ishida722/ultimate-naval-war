@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海戦ゲームのビフォーアフター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..900&display=swap" rel="stylesheet">
+<style>
+section{font-family:'Noto Sans JP',Arial,sans-serif;padding:96px 64px;box-sizing:border-box;line-height:1.5}
+.dark{background:#0E1B26;color:#F1F4F2}
+.light{background:#EEF1EE;color:#0E1B26}
+h1,h2,h3,p{margin:0}
+h2{font-size:72px;font-weight:800;line-height:1.2}
+.pair{display:flex;gap:24px;margin-top:64px}
+.side{width:884px}
+.side img{width:884px;height:497px;object-fit:contain;display:block}
+.tag{font-size:36px;font-weight:700;line-height:1.4;margin-bottom:12px}
+.old{color:#A9B8C0}
+.new{color:#FF8A6B}
+.cap{font-size:36px;margin-top:28px;color:#D3DCDD}
+.trio{display:flex;gap:24px;margin-top:88px}
+.card{width:581px}
+.card img{width:581px;height:327px;object-fit:cover;display:block}
+.card h3{font-size:44px;font-weight:700;margin-top:32px;line-height:1.3}
+.card p{font-size:32px;margin-top:16px;color:#D3DCDD}
+.fix{width:1792px;margin-top:56px;border-collapse:collapse;font-size:36px}
+.fix th{text-align:left;font-size:28px;font-weight:700;padding:16px 16px 16px 0;border-bottom:3px solid #0E1B26}
+.fix td{padding:32px 16px 32px 0;border-bottom:1px solid #B4BFC0}
+.nums{display:flex;gap:24px;margin-top:56px}
+.num{width:339px;border-top:3px solid #0E1B26;padding-top:24px;box-sizing:border-box}
+.num h3{font-size:36px;font-weight:700}
+.num .big{white-space:nowrap;font-size:56px;font-weight:800;line-height:1.3;color:#0E1B26}
+.num .note{font-size:26px;color:#3F505B}
+.link{font-size:36px;font-weight:700;margin-top:32px}
+.link a{color:#A8321A}
+
+body{margin:0;background:#333}#deck{width:1920px;transform-origin:0 0}#deck>section{position:relative;width:1920px;height:1080px;overflow:hidden;margin-bottom:24px}
+</style></head><body><div id="deck">
+<section id="cover" class="dark" data-transition="fade">
+<img src="../images/before-after/old_ship.jpg" alt="最初の版の戦艦。箱を組み合わせた形で、海は一色" style="position:absolute;left:0;top:0;width:956px;height:760px;object-fit:cover">
+<img src="../images/before-after/new_ship.jpg" alt="最新版の戦艦大和。甲板や砲塔、波まで描かれている" style="position:absolute;left:964px;top:0;width:956px;height:760px;object-fit:cover">
+<h1 style="position:absolute;left:64px;top:808px;width:1792px;font-size:88px;font-weight:900;line-height:1.2">海戦ゲームのビフォーアフター</h1>
+<p style="position:absolute;left:64px;top:936px;width:1792px;font-size:36px;color:#D3DCDD">左が最初の版、右が最新版です。同じ場面を並べて比較します。</p>
+</section>
+<section id="ship" class="dark" data-transition="fade">
+<h2>戦艦と海</h2>
+<div class="pair">
+<div class="side"><p class="tag old">最初の版</p><img src="../images/before-after/old_ship.jpg" alt="最初の版で戦艦を後ろから見た画面"><p class="cap">船体は箱と円柱を組み合わせた形で、海は平らな一色でした。</p></div>
+<div class="side"><p class="tag new">最新版</p><img src="../images/before-after/new_ship.jpg" alt="最新版で大和を後ろから見た画面"><p class="cap">甲板、砲塔、艦橋を作り込み、海には波と光の反射を加えました。</p></div>
+</div>
+</section>
+<section id="battle" class="dark" data-transition="fade">
+<h2>敵艦との戦闘</h2>
+<div class="pair">
+<div class="side"><p class="tag old">最初の版</p><img src="../images/before-after/old_enemy.jpg" alt="最初の版で敵艦と向き合う画面"><p class="cap">敵艦は赤い箱の形で、砲撃しても煙や爆発はありませんでした。</p></div>
+<div class="side"><p class="tag new">最新版</p><img src="../images/before-after/new_enemy.jpg" alt="最新版で敵艦と砲撃戦をしている画面"><p class="cap">敵艦も本物に近い形にし、砲撃の煙、水柱、爆発を加えました。</p></div>
+</div>
+</section>
+<section id="plane" class="dark" data-transition="fade">
+<h2>航空機</h2>
+<div class="pair">
+<div class="side"><p class="tag old">最初の版</p><img src="../images/before-after/old_plane.jpg" alt="最初の版で航空機を操縦する画面"><p class="cap">どの機種を選択しても、同じ形で表示されました。</p></div>
+<div class="side"><p class="tag new">最新版</p><img src="../images/before-after/new_plane.jpg" alt="最新版でF-15を操縦する画面"><p class="cap">F-15は2基のエンジンと2枚の尾翼など、機種ごとに形が異なります。</p></div>
+</div>
+</section>
+<section id="base" class="dark" data-transition="fade">
+<h2>敵の基地</h2>
+<div class="pair">
+<div class="side"><p class="tag old">最初の版</p><img src="../images/before-after/old_base.jpg" alt="最初の版の敵基地"><p class="cap">基地は海に浮かぶ灰色の台でした。</p></div>
+<div class="side"><p class="tag new">最新版</p><img src="../images/before-after/new_base.jpg" alt="最新版の敵基地がある島"><p class="cap">山のある島に、岸壁、クレーン、管制塔を備えた基地を作りました。</p></div>
+</div>
+</section>
+<section id="menu" class="dark" data-transition="fade">
+<h2>出撃前の画面</h2>
+<div class="pair">
+<div class="side"><p class="tag old">最初の版</p><img src="../images/before-after/old_menu.jpg" alt="最初の版の編成画面"><p class="cap">一覧から艦艇と航空機を選択する画面でした。</p></div>
+<div class="side"><p class="tag new">最新版</p><img src="../images/before-after/new_menu.jpg" alt="最新版の編成画面。大和が大きく表示されている"><p class="cap">選択した兵器を立体で確認してから出撃できます。</p></div>
+</div>
+</section>
+<section id="carrier" class="dark" data-transition="fade">
+<h2>新しく追加した空母</h2>
+<div class="trio">
+<div class="card"><img src="../images/before-after/new_takeoff.jpg" alt="ニミッツの甲板からF-15が発艦する画面"><h3>ニミッツ</h3><p>戦闘機は甲板を滑走して発艦します。艦載機のF-35も敵を攻撃します。</p></div>
+<div class="card"><img src="../images/before-after/new_izumo.jpg" alt="海に浮かぶいずも"><h3>いずも</h3><p>ヘリコプターとF-35を甲板に並べた、細長い甲板の艦です。</p></div>
+<div class="card"><img src="../images/before-after/new_akagi.jpg" alt="海に浮かぶ赤城"><h3>赤城</h3><p>木の甲板を持つ昔の空母で、零戦が発艦して敵を攻撃します。</p></div>
+</div>
+</section>
+<section id="own" class="dark" data-transition="fade">
+<h2>自分で設計できる空母</h2>
+<div class="trio">
+<div class="card"><img src="../images/before-after/new_owncv.jpg" alt="オリジナル空母を設計する画面"><h3>オリジナル空母</h3><p>名前、船体の色、甲板の種類、艦載機などを自由に設定できます。</p></div>
+<div class="card"><img src="../images/before-after/new_ownhy.jpg" alt="オリジナル空母戦艦を設計する画面"><h3>オリジナル空母戦艦</h3><p>飛行甲板と主砲を両方備えた艦です。主砲は2基から5基まで選択できます。</p></div>
+<div class="card"><img src="../images/before-after/new_ownfight.jpg" alt="空母戦艦が砲撃しながら零戦を発艦させる画面"><h3>砲撃と発艦</h3><p>空母戦艦は、主砲で攻撃しながら艦載機も発艦できます。</p></div>
+</div>
+</section>
+<section id="prop" class="dark" data-transition="fade">
+<h2>新しく追加したプロペラ機</h2>
+<div class="trio">
+<div class="card"><img src="../images/before-after/new_zero.jpg" alt="赤城の甲板から零戦が発艦する画面"><h3>零戦</h3><p>空母の甲板から発艦できます。同じ日本機の紫電改と九九式艦爆も選択できます。</p></div>
+<div class="card"><img src="../images/before-after/new_p51.jpg" alt="海の上を飛ぶP-51"><h3>P-51</h3><p>銀色の機体に、白黒の帯と星のマークを付けたアメリカの戦闘機です。</p></div>
+<div class="card"><img src="../images/before-after/new_spit.jpg" alt="海の上を飛ぶスピットファイア"><h3>スピットファイア</h3><p>丸みのある翼が特徴の、イギリスの戦闘機です。</p></div>
+</div>
+</section>
+<section id="added" class="dark" data-transition="fade">
+<h2>新しく追加した爆撃機と上陸部隊</h2>
+<div class="trio">
+<div class="card"><img src="../images/before-after/new_bomb.jpg" alt="爆撃機で敵基地の上空に向かう画面"><h3>爆撃機と攻撃機</h3><p>B-29、B-52、B-2は爆弾を投下し、A-10は機関砲で攻撃します。</p></div>
+<div class="card"><img src="../images/before-after/new_lcac.jpg" alt="ホバークラフトで敵の島に近づく画面"><h3>上陸用ホバークラフト</h3><p>戦車を載せて海を渡り、敵の島に上陸します。</p></div>
+<div class="card"><img src="../images/before-after/new_tank.jpg" alt="10式戦車で敵基地を攻撃する画面"><h3>戦車</h3><p>10式、M1エイブラムス、ティーガーI、T-34で、基地を地上から攻撃します。</p></div>
+</div>
+</section>
+<section id="ships2" class="dark" data-transition="fade">
+<h2>新しく追加した戦艦とボート</h2>
+<div class="trio">
+<div class="card"><img src="../images/before-after/new_iowa.jpg" alt="海に浮かぶ戦艦アイオワ"><h3>アイオワ</h3><p>2本の煙突と高い塔を持つアメリカの戦艦です。大和より速く進みます。</p></div>
+<div class="card"><img src="../images/before-after/new_dread.jpg" alt="海に浮かぶ戦艦ドレッドノート"><h3>ドレッドノート</h3><p>1906年に完成したイギリスの戦艦です。5基の砲塔を備えています。</p></div>
+<div class="card"><img src="../images/before-after/new_boat.jpg" alt="パトロールボートが高速で旋回する画面"><h3>パトロールボート</h3><p>小さくて速い艇です。速射砲と、敵を追いかけるミサイルで攻撃します。</p></div>
+</div>
+</section>
+<section id="kaiju" class="dark" data-transition="fade">
+<h2>新しく追加したヘリと怪獣</h2>
+<div class="trio">
+<div class="card"><img src="../images/before-after/new_heli.jpg" alt="アパッチを操縦して敵艦に近づく画面"><h3>ヘリコプター</h3><p>アパッチなど3機種を操縦できます。空中で停止し、空母の甲板にも降りられます。</p></div>
+<div class="card"><img src="../images/before-after/new_kaijumenu.jpg" alt="海から上半身を出した怪獣ゴウラン"><h3>怪獣ゴウラン</h3><p>角と光る結晶を持つオリジナルの怪獣です。戦闘の途中で海から出現します。</p></div>
+<div class="card"><img src="../images/before-after/new_kaiju.jpg" alt="戦艦大和が怪獣の光線を避ける画面"><h3>怪獣との戦闘</h3><p>怪獣は口から光線を撃ちます。撃退すると、味方の耐久力が全回復します。</p></div>
+</div>
+</section>
+<section id="fixes" class="light" data-transition="fade">
+<h2>修正した不具合</h2>
+<table class="fix"><tr><th style="width:480px">場面</th><th style="width:640px">最初の版</th><th style="width:672px">最新版</th></tr><tr><td><b>弾の方向</b></td><td>後ろに飛ぶ</td><td>照準の方向に飛ぶ</td></tr><tr><td><b>旋回したときの動き</b></td><td>船首とは違う方向に進む</td><td>船首の方向に進む</td></tr><tr><td><b>スマホの操作</b></td><td>前進しながら攻撃できない</td><td>前進と攻撃を同時に操作できる</td></tr><tr><td><b>もう一度出撃したとき</b></td><td>島が毎回増える</td><td>島の数は変わらない</td></tr><tr><td><b>編成画面を開いている間</b></td><td>戦闘が進み、耐久力が減る</td><td>戦闘が停止する</td></tr></table>
+</section>
+<section id="summary" class="light">
+<h2>遊べる内容の変化</h2>
+<div class="nums">
+<div class="num"><h3>戦艦</h3><p class="big">5 → 7</p><p class="note">ほかに小型のボートも追加</p></div>
+<div class="num"><h3>空母</h3><p class="big">0 → 5</p><p class="note">自分で設計する2隻を含む</p></div>
+<div class="num"><h3>航空機</h3><p class="big">5 → 17</p><p class="note">ヘリや爆撃機などを追加</p></div>
+<div class="num"><h3>戦車</h3><p class="big">0 → 4</p><p class="note">上陸して地上でも戦闘</p></div>
+<div class="num"><h3>効果音</h3><p class="big">なし → あり</p><p class="note">砲撃、爆発、エンジンの音</p></div>
+</div>
+<p class="link"><a href="https://claude.ai/artifact/UU2M31vzUDfDK3qZVtXRut">最新版のゲームを開く</a></p>
+<img src="../images/before-after/new_enemy.jpg" alt="最新版で敵艦と砲撃戦をしている画面" style="position:absolute;left:0;top:640px;width:1920px;height:440px;object-fit:cover;object-position:50% 45%">
+</section>
+</div><script>const d=document.getElementById('deck'),f=()=>{const k=innerWidth/1920;d.style.transform='scale('+k+')';document.body.style.height=d.offsetHeight*k+'px'};f();addEventListener('resize',f)</script></body></html>

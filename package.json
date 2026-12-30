@@ -1,0 +1,15 @@
+{
+  "name": "ultimate-naval-war",
+  "version": "1.24.0",
+  "private": true,
+  "description": "3D海戦ゲーム（three.js、単一HTML）",
+  "scripts": {
+    "serve": "python3 -m http.server 8000 --directory game",
+    "build": "sh tools/build-release.sh",
+    "roster": "node tools/roster.js",
+    "test": "sh tests/run-all.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ULTIMATE NAVAL WAR v0.3</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#061522;color:#f3f8fb;font-family:system-ui,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;left:10px;top:10px;z-index:4;background:#071827df;border:1px solid #75aabd;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.55;min-width:180px}
+#controls,#controls button,#panel button{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:none; }
+#controls{position:fixed;right:10px;bottom:10px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+#help{position:fixed;left:10px;bottom:10px;z-index:4;background:#071827df;border-radius:9px;padding:8px 10px;font-size:11px;max-width:35%}
+#message{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:6;background:#082238eF;border:1px solid #80b5c5;padding:9px 14px;border-radius:10px;text-align:center;white-space:nowrap;pointer-events:none}
+button,select,input{font:inherit;color:white;background:#17445d;border:1px solid #7eafc0;border-radius:9px;padding:8px 10px}button{font-weight:700;cursor:pointer}button:active{transform:scale(.97)}
+#panel{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,590px);max-height:90vh;overflow:auto;background:#092137f5;border:1px solid #80b5c5;border-radius:18px;padding:17px;box-shadow:0 15px 70px #000a}
+h1{font-size:22px;margin:0 0 3px}h2{font-size:15px;margin:14px 0 6px}.sub,.hint{font-size:11px;color:#b6ccd7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field{background:#102f45;border-radius:10px;padding:9px}.field label{display:block;font-size:11px;color:#c4d9e2}.field select{width:100%;margin-top:4px}.primary{display:block;width:100%;margin-top:13px;padding:12px;background:#147080}.hidden{display:none!important}
+#builder{display:none;background:#102f45;padding:10px;border-radius:10px;margin-top:8px}.buildergrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.buildergrid label{font-size:11px;color:#c5d9e1;display:block}.buildergrid input{width:100%;padding:4px}
+@media(max-width:600px){#hud{font-size:10px;min-width:145px;padding:7px}#controls{max-width:60%;gap:4px}#controls button{font-size:10px;padding:7px}#help{font-size:9px;max-width:37%}#panel{padding:13px}}
+</style>
+</head>
+<body>
+<div id="hud"><b>⚓ ULTIMATE NAVAL WAR</b><br><span id="vehicle">艦艇：大和</span><br><span id="hp">耐久力：100</span><br><span id="enemy">敵艦：3 / 敵機：2</span><br><span id="basehp">敵基地：100%</span><br><span id="status">作戦：敵基地を攻略</span></div>
+<div id="message">出撃準備をしよう</div>
+<div id="help">PC：WASD移動 / マウスドラッグ視点 / Space攻撃<br>スマホ：画面スワイプ視点 / 右下ボタン操作</div>
+<div id="controls"><button id="menuBtn">編成・建造</button><button id="switchBtn">艦艇⇄航空機</button><button id="viewBtn">視点</button><button id="forward">前進 ▲</button><button id="left">◀</button><button id="right">▶</button><button id="fire">攻撃 ●</button></div>
+<div id="panel">
+<h1>ULTIMATE NAVAL WAR</h1><div class="sub">リアル3D海戦ゲーム・開発版 v0.3</div>
+<h2>戦艦を選択</h2><div class="field"><label>艦艇</label><select id="ship"><option>大和</option><option>武蔵</option><option>長門</option><option>ビスマルク</option><option>オリジナル戦艦</option></select></div>
+<div id="builder"><b>オリジナル戦艦の建造</b><div class="buildergrid">
+<label>船体カラー<input id="color" type="color" value="#456575"></label>
+<label>主砲の数<select id="guns"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+<label>装甲強度<input id="armor" type="range" min="70" max="160" value="110"></label>
+<label>速力<input id="speed" type="range" min="7" max="20" value="12"></label>
+</div><div class="hint">建造した艦艇の色・主砲数・耐久力・速力がゲームに反映されます。</div></div>
+<h2>航空機を選択</h2><div class="field"><label>戦闘機</label><select id="plane"><option>F-15</option><option>F-22 ラプター</option><option>F-2</option><option>F-35</option><option>F-16</option></select></div>
+<h2>作戦設定</h2><div class="grid"><div class="field"><label>CPU難易度</label><select id="difficulty"><option value="easy">やさしい</option><option value="normal" selected>ふつう</option><option value="hard">つよい</option></select></div><div class="field"><label>海域</label><select id="map"><option value="island">南洋の島</option><option value="open">広い外洋</option><option value="archipelago">島々の海域</option></select></div></div>
+<div class="hint">敵CPUはプレイヤーを追跡し、一定距離から攻撃します。敵基地の耐久力を0にすると勝利です。</div>
+<button class="primary" id="start">この編成で出撃！</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+const $=id=>document.getElementById(id),canvas=document.createElement('canvas');document.body.insertBefore(canvas,document.body.firstChild);
+ // Prevent the mobile browser's long-press context menu on game controls.
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('#controls')||e.target.closest('#panel button'))e.preventDefault()});
+ ['#controls','#panel'].forEach(sel=>{const el=document.querySelector(sel);el.addEventListener('selectstart',e=>e.preventDefault());el.addEventListener('dragstart',e=>e.preventDefault())});
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x82b9d0);scene.fog=new THREE.Fog(0x82b9d0,120,330);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,650);
+scene.add(new THREE.HemisphereLight(0xdaf3ff,0x243b48,1.7));const sun=new THREE.DirectionalLight(0xffedce,2.2);sun.position.set(-50,80,35);sun.castShadow=true;scene.add(sun);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.MeshStandardMaterial({color:0x176984,roughness:.32,metalness:.2}));sea.rotation.x=-Math.PI/2;sea.position.y=-.9;scene.add(sea);
+const grid=new THREE.GridHelper(800,100,0x4e9db0,0x23677e);grid.position.y=-.84;scene.add(grid);
+const standard=c=>new THREE.MeshStandardMaterial({color:c,roughness:.65});
+function cube(g,x,y,z,a,b,c,color,material){let m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),material||standard(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+function cylinder(g,x,y,z,r1,r2,h,color,rot=0){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),standard(color));m.position.set(x,y,z);m.rotation.z=rot;m.castShadow=true;g.add(m);return m}
+const shipStats={
+ '大和':{hp:150,speed:10,guns:3,color:0x43545c,beam:5.8,length:18},
+ '武蔵':{hp:155,speed:9.5,guns:3,color:0x46575e,beam:5.9,length:18},
+ '長門':{hp:125,speed:12,guns:2,color:0x4d5a5e,beam:5,length:16},
+ 'ビスマルク':{hp:135,speed:13,guns:2,color:0x59646a,beam:5.2,length:17},
+ 'オリジナル戦艦':{hp:110,speed:12,guns:3,color:0x456575,beam:5.5,length:17}
+};
+const planeStats={'F-15':{speed:31,hp:90,damage:10},'F-22 ラプター':{speed:35,hp:85,damage:12},'F-2':{speed:29,hp:105,damage:11},'F-35':{speed:32,hp:95,damage:13},'F-16':{speed:30,hp:90,damage:10}};
+function buildShip(name,enemy=false,custom={}){let s=shipStats[name]||shipStats['大和'];let g=new THREE.Group(),col=enemy?0x76514b:(custom.color||s.color),beam=s.beam,length=s.length;cube(g,0,0,0,beam,1.4,length,col);
+ // raised deck, bridge, mast, porthole-like deck details
+ cube(g,0,.85,1,beam*.65,1.1,5,0xb7c1c2);cube(g,0,1.65,1,1.9,1.1,2.6,0xd4dcda);cube(g,0,2.35,1,.9,.7,1.2,0x52656c);
+ cylinder(g,0,3.2,1,.06,.06,1.5,0x384950);cube(g,0,3.85,1,1.4,.08,1.4,0x35464d);
+ let n=custom.guns||s.guns;for(let i=0;i<n;i++){let z=-length*.34+i*(length*.68/Math.max(1,n-1));for(let x of (n>=4?[-1.25,1.25]:[0])){cylinder(g,x,.9,z,.72,.85,.45,0x46535a);cube(g,x,1.05,z-.85,.16,.16,1.8,0x273238)}}
+ for(let x of [-beam*.34,beam*.34]){cube(g,x,1.4,-3,.24,1.3,.24,0x5b6b72);cube(g,x,2.1,-3,.7,.08,.7,0x36464d)}
+ for(let z=-length/2+1;z<length/2-1;z+=2.2){let p=cube(g,0,.73,z,.35,.08,.5,0x8c999a);p.material=standard(0x8c999a)}
+ return g}
+function buildPlane(name,enemy=false){let g=new THREE.Group(),color=enemy?0x8b544e:0x536f7d;cube(g,0,0,0,1.05,.35,4.8,color);cube(g,0,.22,.15,.78,.45,1.5,0xa7c9d4);cube(g,0,-.04,0,7.8,.13,1.12,color);cube(g,0,.04,2,1.9,.12,.75,color);cube(g,0,.15,-2.15,.16,.7,.65,color);for(let x of [-.55,.55])cylinder(g,x,-.2,.5,.18,.18,.5,0x333d43);g.rotation.y=Math.PI;return g}
+function buildBase(){let g=new THREE.Group();cube(g,0,2,0,28,4,24,0x737f80);cube(g,-9,5,-5,5,6,5,0x5b686d);cube(g,8,4,5,6,4,6,0x58666b);for(let x=-12;x<=12;x+=6)cube(g,x,6,-14,1,12,1,0x46545b);for(let x of [-9,9]){let radar=cylinder(g,x,10,-5,.18,.18,1,0x3e4c51);radar.rotation.z=Math.PI/2}return g}
+let player=null,playerType='ship',enemies=[],enemyPlanes=[],bullets=[],enemyShots=[],effects=[],base=null,baseHP=100,health=150,planeMode=false,first=false,yaw=0,pitch=0,cooldown=0,started=false,difficulty='normal',map='island',selectedShip='大和',selectedPlane='F-15',custom={},keys={},held={},last=performance.now(),ended=false;
+function removeAll(){[...enemies,...enemyPlanes,...bullets.map(x=>x.mesh),...enemyShots.map(x=>x.mesh),...effects,player,base].filter(Boolean).forEach(x=>scene.remove(x));enemies=[];enemyPlanes=[];bullets=[];enemyShots=[];effects=[]}
+function addIsland(x,z,size){let island=new THREE.Mesh(new THREE.CylinderGeometry(size*.7,size,1.5,16),standard(0x7d8c70));island.position.set(x,-.05,z);scene.add(island);for(let i=0;i<3;i++){let hill=new THREE.Mesh(new THREE.ConeGeometry(size*.22,size*.5,8),standard(0x536b50));hill.position.set(x+(Math.random()-.5)*size*.5,.7,z+(Math.random()-.5)*size*.5);scene.add(hill)}}
+function spawnPlayer(){let old=player?.position.clone()||new THREE.Vector3(0,0,40);if(player)scene.remove(player);player=planeMode?buildPlane(selectedPlane):buildShip(selectedShip,false,custom);player.position.copy(old);player.position.y=planeMode?10:0;scene.add(player)}
+function createWorld(){removeAll();base=buildBase();base.position.set(0,0,map==='open'?-145:-105);scene.add(base);if(map!=='open'){let n=map==='archipelago'?10:4;for(let i=0;i<n;i++)addIsland((Math.random()-.5)*190,-25-Math.random()*170,8+Math.random()*13)}
+ planeMode=false;player=buildShip(selectedShip,false,custom);player.position.set(0,0,50);scene.add(player);
+ let count=difficulty==='easy'?2:difficulty==='normal'?3:4;for(let i=0;i<count;i++){let e=buildShip(i%2?'ビスマルク':'長門',true);e.position.set((i-count/2)*28,0,-20-i*24);e.userData={hp:115,fire:2+Math.random()*2,phase:Math.random()*5};scene.add(e);enemies.push(e)}
+ for(let i=0;i<(difficulty==='hard'?3:2);i++){let e=buildPlane('F-16',true);e.position.set(-45+i*45,12,-45-i*20);e.userData={hp:45,fire:1.5+Math.random()*2,phase:i*2};scene.add(e);enemyPlanes.push(e)}
+ health=selectedShip==='オリジナル戦艦'?Number(custom.armor||110):shipStats[selectedShip].hp;baseHP=100;ended=false;first=false;yaw=0;pitch=0;updateHUD()}
+function updateHUD(){$('vehicle').textContent='操作：'+(planeMode?selectedPlane:selectedShip);$('hp').textContent='耐久力：'+Math.max(0,Math.round(health));$('enemy').textContent=`敵艦：${enemies.length} / 敵機：${enemyPlanes.length}`;$('basehp').textContent='敵基地：'+Math.max(0,Math.round(baseHP))+'%';$('status').textContent=baseHP<=0?'作戦成功！':health<=0?'再出撃してください':'敵基地を攻略'}
+function announce(t){$('message').textContent=t;setTimeout(()=>{if($('message').textContent===t)$('message').textContent=''},1600)}
+function toggleMode(){if(!started)return;planeMode=!planeMode;spawnPlayer();updateHUD();announce(planeMode?'航空機に乗り換え！':'戦艦に乗り換え！')}
+function makeShot(from,to,speed,damage,kind){let dir=to.clone().sub(from).normalize(),m=new THREE.Mesh(new THREE.SphereGeometry(kind==='enemy'?.28:.34,8,8),new THREE.MeshBasicMaterial({color:kind==='enemy'?0xff6c51:0xffe18a}));m.position.copy(from);scene.add(m);(kind==='enemy'?enemyShots:bullets).push({mesh:m,dir,life:4,damage})}
+function fire(){if(!started||cooldown>0||health<=0||baseHP<=0)return;cooldown=planeMode?.19:.55;let dir=new THREE.Vector3();player.getWorldDirection(dir);dir.y=0;dir.normalize();let origin=player.position.clone().add(new THREE.Vector3(0,planeMode?0:1.6,0)).addScaledVector(dir,planeMode?3.2:10.5);let target=origin.clone().addScaledVector(dir,220);makeShot(origin,target,planeMode?110:75,planeMode?(planeStats[selectedPlane].damage):18,'player');let flash=new THREE.PointLight(0xffb45b,3,13);flash.position.copy(origin);scene.add(flash);effects.push(flash);setTimeout(()=>{scene.remove(flash);effects=effects.filter(x=>x!==flash)},90)}
+function hitTarget(obj,damage,list){obj.userData.hp-=damage;if(obj.userData.hp<=0){scene.remove(obj);let i=list.indexOf(obj);if(i>=0)list.splice(i,1);announce('敵ユニットを撃破！')}}
+function enemyFire(e,air){let from=e.position.clone().add(new THREE.Vector3(0,air?0:1,0));makeShot(from,player.position.clone(),difficulty==='hard'?45:34,difficulty==='hard'?12:7,'enemy')}
+function updateProjectiles(arr,dt,isEnemy){for(let i=arr.length-1;i>=0;i--){let b=arr[i];b.mesh.position.addScaledVector(b.dir,(isEnemy?43:(planeMode?110:75))*dt);b.life-=dt;if(isEnemy){if(b.mesh.position.distanceTo(player.position)<(planeMode?2.8:5)){health=Math.max(0,health-b.damage);b.life=0}}else{let hit=false;for(let j=enemies.length-1;j>=0;j--)if(b.mesh.position.distanceTo(enemies[j].position)<9){hitTarget(enemies[j],b.damage,enemies);b.life=0;hit=true;break}if(!hit)for(let j=enemyPlanes.length-1;j>=0;j--)if(b.mesh.position.distanceTo(enemyPlanes[j].position)<5){hitTarget(enemyPlanes[j],b.damage,enemyPlanes);b.life=0;break}if(!hit&&b.mesh.position.distanceTo(base.position)<25){baseHP=Math.max(0,baseHP-b.damage*.7);b.life=0}}
+ if(b.life<=0){scene.remove(b.mesh);arr.splice(i,1)}}}
+function start(){selectedShip=$('ship').value;selectedPlane=$('plane').value;difficulty=$('difficulty').value;map=$('map').value;custom={color:parseInt($('color').value.slice(1),16),guns:Number($('guns').value),armor:Number($('armor').value),speed:Number($('speed').value)};createWorld();started=true;$('panel').classList.add('hidden');announce('出撃！敵基地を攻略しよう')}
+$('ship').onchange=()=>{$('builder').style.display=$('ship').value==='オリジナル戦艦'?'block':'none'};$('start').onclick=start;$('menuBtn').onclick=()=>$('panel').classList.remove('hidden');$('switchBtn').onclick=toggleMode;$('viewBtn').onclick=()=>{first=!first;announce(first?'一人称視点':'三人称視点')};$('fire').onclick=fire;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')fire()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+['forward','left','right'].forEach(id=>{let b=$(id);b.onpointerdown=e=>{e.preventDefault();held[id]=true};['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>held[id]=false))});
+let drag=null;canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-drag.x)*.004;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-drag.y)*.003,-.55,.55);drag={x:e.clientX,y:e.clientY}}});canvas.addEventListener('pointerup',()=>drag=null);
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;if(!started){renderer.render(scene,camera);return}
+ if(health>0&&baseHP>0){cooldown=Math.max(0,cooldown-dt);let f=(keys.w||keys.arrowup||held.forward?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft||held.left?1:0)-(keys.d||keys.arrowright||held.right?1:0);yaw+=turn*dt*(planeMode?1.5:.85);let speed=planeMode?planeStats[selectedPlane].speed:(selectedShip==='オリジナル戦艦'?custom.speed:shipStats[selectedShip].speed);player.position.x+=Math.sin(yaw)*f*speed*dt;player.position.z-=Math.cos(yaw)*f*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-160,160);player.position.z=THREE.MathUtils.clamp(player.position.z,-180,110);player.position.y=planeMode?10+Math.sin(now*.002)*.7:0;player.rotation.y=yaw;player.rotation.z=planeMode?-turn*.15:0;
+ const pressure=difficulty==='hard'?1.1:difficulty==='normal'?.65:.3;
+ enemies.forEach(e=>{let d=e.position.distanceTo(player.position);if(d>22){let v=player.position.clone().sub(e.position);v.y=0;v.normalize();e.position.addScaledVector(v,dt*(difficulty==='hard'?4:2.2));e.rotation.y=Math.atan2(v.x,-v.z)}e.userData.fire-=dt;if(e.userData.fire<=0&&d<125){enemyFire(e,false);e.userData.fire=(difficulty==='hard'?1.7:3.1)+Math.random()*1.4}});
+ enemyPlanes.forEach(e=>{e.userData.phase+=dt;let d=e.position.distanceTo(player.position);let v=player.position.clone().sub(e.position);v.y=0;if(d>35)e.position.addScaledVector(v.normalize(),dt*(difficulty==='hard'?13:8));else e.position.x+=Math.sin(e.userData.phase*2)*dt*7;e.position.y=12+Math.sin(e.userData.phase*2)*2;e.lookAt(player.position);e.userData.fire-=dt;if(e.userData.fire<=0&&d<100){enemyFire(e,true);e.userData.fire=(difficulty==='hard'?1.3:2.5)+Math.random()}});
+ updateProjectiles(bullets,dt,false);updateProjectiles(enemyShots,dt,true);
+ if(!enemies.length&&!enemyPlanes.length&&baseHP>0)announce('敵部隊を撃破！基地を攻撃しよう');
+ if(health<=0&&!ended){ended=true;announce('自機の耐久力が0！編成から再出撃できます')}
+ if(baseHP<=0&&!ended){ended=true;announce('🏆 作戦成功！敵基地を攻略した！')}
+ updateHUD()}
+ if(player){if(first){camera.position.copy(player.position).add(new THREE.Vector3(0,planeMode?1.2:2.5,0));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}else{camera.position.copy(player.position).add(new THREE.Vector3(Math.sin(yaw)*(planeMode?15:25),planeMode?8:13,Math.cos(yaw)*(planeMode?15:25)));camera.lookAt(player.position.x,player.position.y+1,player.position.z)}}renderer.render(scene,camera)}
+requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
