@@ -103,6 +103,10 @@ export function poseHeli(a, ty, fwd, up, dt) {
   const acc = (a.v - v0) / max(dt, 0.001);
   a.tilt = lerp(a.tilt || 0, a.on ? 0 : (-a.v / mx) * 0.2 - acc * 0.006, 1 - exp(-dt * 4));
   a.roll = lerp(a.roll, a.on ? 0 : clamp(dy * 1.1, -0.45, 0.45), 1 - exp(-dt * 4));
+  if (a.stat.kind === 'airship') {
+    a.tilt = clamp(a.tilt, -0.07, 0.07);
+    a.roll = clamp(a.roll, -0.12, 0.12);
+  }
   a.pitch = a.tilt;
   a.o.scale.setScalar(deck ? lerp(0.68, 1, smooth(1, 16, a.pos.y - f)) : lerp(a.o.scale.x, 1, min(1, dt * 3)));
   a.o.position.copy(a.pos);

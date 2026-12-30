@@ -151,7 +151,7 @@ export function camera(dt, now) {
     camP
       .copy(me.pos)
       .addScaledVector(f, (tall ? -27 : -23) * sz)
-      .add(V(0, (me.stat.bombs ? 8 : 5.5) * sz ** 0.6, 0));
+      .add(V(0, (me.stat.kind === 'airship' ? 8.5 : me.stat.bombs ? 8 : 5.5) * sz ** 0.6, 0));
   else {
     const h = dirOf(game.lookYaw);
     const q = me.sub

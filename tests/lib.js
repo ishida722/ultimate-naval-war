@@ -32,7 +32,7 @@ exports.open = async (o, cfg) => {
   // 複数のスクリプトを同時に実行できるように、空いているポートを使う
   const s = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0, hmr: false, watch: null } });
   await s.listen();
-  const { b, p } = await page(o),
+  const { b, p, errs } = await page(o),
     close = b.close.bind(b);
   b.close = async () => {
     await close();
@@ -41,5 +41,5 @@ exports.open = async (o, cfg) => {
   if (cfg) await p.addInitScript(c => localStorage.setItem('unw', JSON.stringify(c)), cfg);
   await p.goto(s.resolvedUrls.local[0]);
   await p.waitForFunction(() => window.G, null, { timeout: 30000 });
-  return { b, p };
+  return { b, p, errs };
 };
