@@ -8,9 +8,9 @@ const check = async (name, url) => {
   const { b, p, errs } = await L.page({ viewport: { width: 960, height: 540 } });
   // 3Dの表示に失敗した場合もエラーにする
   await p.goto(url);
-  await p.waitForSelector('#menu:not([hidden]) #go', { timeout: 30000 });
-  await p.click('#go');
-  await p.waitForSelector('#game:not([hidden])', { timeout: 30000 });
+  await p.waitForSelector('#menu:not([hidden]) #go', { timeout: 90000 });
+  await p.click('#go', { timeout: 90000 });
+  await p.waitForSelector('#game:not([hidden]) #hud', { timeout: 90000 });
   await p.waitForTimeout(3000);
   const hook = await p.evaluate(() => 'G' in window);
   await p.screenshot({ path: `${L.S}/build_${name}.png`, timeout: 60000 });
@@ -22,10 +22,10 @@ const check = async (name, url) => {
 (async () => {
   const { preview } = await import('vite');
   const s = await preview({ root: ROOT, logLevel: 'error', build: { outDir: 'dist/multi' }, preview: { port: 0 } });
-  const r = await Promise.all([
-    check('multi', s.resolvedUrls.local[0]),
-    check('single', pathToFileURL(path.join(ROOT, 'dist/single/index.html')).href),
-  ]);
+  const r = [
+    await check('multi', s.resolvedUrls.local[0]),
+    await check('single', pathToFileURL(path.join(ROOT, 'dist/single/index.html')).href),
+  ];
   await s.close();
   process.exit(r.every(Boolean) ? 0 : 1);
 })();

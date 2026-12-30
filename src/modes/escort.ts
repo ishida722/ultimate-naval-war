@@ -143,7 +143,7 @@ export function setEscort(d) {
 }
 export const escP = () => (game.ES ? clamp((game.ES.z0 - game.ES.tt.pos.z) / (game.ES.z0 - game.ES.goal.z), 0, 1) : 0);
 // 時間差で現れる敵。進んだ割合に応じて出す
-const WAVES2 = [
+const WAVES2: [number, string, number][] = [
   [0.06, 'air', 1],
   [0.17, 'bt', 2],
   [0.3, 'ss', 1],

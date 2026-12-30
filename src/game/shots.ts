@@ -35,7 +35,8 @@ export function shoot(from, to, own, dmg, gun, spread = 0, by?) {
   v.y += rnd(-0.5, 0.5) * spread * sp;
   v.z += rnd(-1, 1) * spread * sp;
   const m = new T.Mesh(shotG, own ? shotM.own : shotM.foe);
-  m.scale.set(...(gun ? [0.55, 0.55, 5] : [0.22, 0.22, 7]));
+  if (gun) m.scale.set(0.55, 0.55, 5);
+  else m.scale.set(0.22, 0.22, 7);
   m.position.copy(from);
   m.lookAt(from.clone().add(v));
   game.world.add(m);

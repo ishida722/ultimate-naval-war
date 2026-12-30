@@ -75,9 +75,9 @@ export function sceneUnder() {
   if (u) {
     scene.userData.f = scene.fog.color.clone();
     scene.fog.color.setRGB(0.016, 0.13, 0.18);
-    scene.fog.density = 0.0065;
+    if (scene.fog instanceof T.FogExp2) scene.fog.density = 0.0065;
   } else {
     scene.fog.color.copy(scene.userData.f);
-    scene.fog.density = 0.0005;
+    if (scene.fog instanceof T.FogExp2) scene.fog.density = 0.0005;
   }
 }

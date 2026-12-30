@@ -195,7 +195,8 @@ export function buildIwa() {
         a.add(c, pale, q * (7.4 - i * 0.3), -15 - i * 2.6, -3 - i * 0.6, 0, 0, -q * 1.2);
       }
     g.add(a.mesh(rockM));
-    g.position.set(...(big ? [q * 16.5, 24, -2.5] : [q * 11.5, 10.5, -4.5]));
+    if (big) g.position.set(q * 16.5, 24, -2.5);
+    else g.position.set(q * 11.5, 10.5, -4.5);
     bd.add(g);
     return g;
   });

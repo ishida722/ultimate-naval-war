@@ -43,7 +43,7 @@ export function buildCopter(name) {
     k.box(x, y, z, 0.6, 0.08, 1.2, dk);
   };
   const wheel = (x, y, z, q) => k.cyl(x, y, z, q, q, 0.28, black, 0, 0, PI / 2);
-  let hub, tr, eye, gun, R0;
+  let hub: T.Vector3Tuple, tr: T.Vector3Tuple, eye, gun, R0;
   if (kd === 'hawk') {
     hub = [0, 2.05, -0.4];
     R0 = 7.4;
@@ -531,7 +531,7 @@ export function buildCopter2(name) {
         k.cyl(x + e, y, z - 1.02, 0.075, 0.075, 0.04, black, PI / 2);
       }
     };
-  let hub, tr, eye, gun, R0;
+  let hub: T.Vector3Tuple, tr: T.Vector3Tuple, eye, gun, R0;
   if (hi) {
     hub = [0, 2.35, -0.5];
     R0 = 7.6;

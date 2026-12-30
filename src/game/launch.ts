@@ -50,6 +50,7 @@ function wipe() {
   game.kj = null;
   game.kjT = 0;
   game.world.traverse(o => {
+    if (!(o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points)) return;
     if (o.geometry && o.geometry !== shotG && o.geometry !== bombG && o.geometry !== treeG) o.geometry.dispose();
   });
   scene.remove(game.world);

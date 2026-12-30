@@ -58,7 +58,7 @@ dome.renderOrder = -10;
 dome.frustumCulled = false;
 scene.add(dome);
 export function setSky(s) {
-  sunDir.set(...s).normalize();
+  sunDir.fromArray(s).normalize();
   R.setRenderTarget(skyRT);
   R.render(quadScene, cam);
   R.setRenderTarget(null);
