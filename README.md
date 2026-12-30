@@ -4,32 +4,34 @@
 
 - 現在の版: v1.24（2026年12月30日）
 - 遊べる版: https://claude.ai/artifact/UU2M31vzUDfDK3qZVtXRut （作成者だけが開けます）
-- 技術: three.js 0.187.0。1つのHTMLファイルに、ゲームの処理、3Dモデル、効果音をすべて含めています。画像や音声のファイルは使っていません。
+- 技術: Vite、TypeScript、three.js 0.187.0。3Dモデルと効果音はコードで作成し、画像や音声のファイルは使っていません。
 
 ![戦艦の戦闘画面](docs/images/before-after/new_ship.jpg)
 
 ## 遊ぶ方法
 
-`release/index.html` をブラウザで開きます。three.js とフォントをインターネットから読み込むため、通信環境が必要です。
-
-ファイルを直接開いて動作しない場合は、次のコマンドを実行し、 http://localhost:8000 を開きます。
+Node.js のLTS版が必要です。リポジトリの最上位で次のコマンドを実行し、表示されたURLを開きます。
 
 ```sh
-python3 -m http.server 8000 --directory release
+npm install
+npm run dev
 ```
+
+公開用のファイルは `npm run build:all` で作成します。`dist/multi/` が複数ファイル版、`dist/single/index.html` が1枚HTML版です。1枚HTML版は、ブラウザで直接開いて遊べます。
 
 ## フォルダの構成
 
 | 場所 | 内容 |
 | --- | --- |
-| `game/index.html` | ゲームのソース。変更するときはこのファイルを編集します |
-| `release/index.html` | 配布用のファイル。`game/index.html` から自動で作成します |
+| `index.html`、`src/` | ゲームのソース。構成は [docs/architecture.md](docs/architecture.md) にあります |
+| `release/index.html` | 移行前のv1.24の配布用ファイル |
+| `original/index-v1.24.html` | 移行前のv1.24のソース（1つのHTMLファイル） |
 | `original/index-v0.3.html` | 作り直す前の最初の版 |
 | `docs/` | 仕様、状況、開発手順などのドキュメント |
 | `docs/slides/index.html` | 共有用のビフォーアフターの資料（v1.7までの内容） |
 | `docs/images/` | スクリーンショット |
 | `tests/` | ゲームを自動操作して確認するスクリプト |
-| `tools/` | 配布用ファイルと兵器の一覧を作成するスクリプト |
+| `tools/` | 兵器の一覧を作成するスクリプト |
 
 ## ドキュメント
 

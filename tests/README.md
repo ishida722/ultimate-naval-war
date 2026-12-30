@@ -11,7 +11,7 @@ npm install
 npx playwright install chromium
 ```
 
-three.js は初回の実行時に GitHub の公式リポジトリから取得し、`tests/.cache/` に保存します。画像は `tests/out/` に出力します。どちらもGitHubには保存しません。
+画像は `tests/out/` に出力します。GitHubには保存しません。
 
 ## 使い方
 
@@ -38,8 +38,12 @@ three.js は初回の実行時に GitHub の公式リポジトリから取得し
 
 名前に空白がある船は `_` に置き換えて指定します。
 
+## 公開用のビルドの確認
+
+`npm run build:all` の後に `npm run test:build` を実行します。複数ファイル版と1枚HTML版の両方を開き、出撃できることとエラーがないことを確認します。
+
 ## 仕組み
 
-`lib.js` が `game/index.html` の `/*TESTHOOK*/` の行を置き換え、ゲーム内の状態と関数を `window.G` として使えるようにします。`release/index.html` にはこの行を含めていません。
+`lib.js` が Vite の開発サーバーを起動し、ゲームを開きます。開発サーバーでは `src/testing.ts` が、ゲーム内の状態と関数を `window.G` として使えるようにします。公開用のビルドには含めていません。
 
 描画に時間がかかる環境では、試合中の描画を止めて実行しています。

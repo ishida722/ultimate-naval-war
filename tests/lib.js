@@ -1,12 +1,45 @@
 // 確認用スクリプトの共通部分。
-// ゲームのHTMLを読み込み、/*TESTHOOK*/ の行を window.G（内部の状態と関数）に置き換えて Chromium で開く。
-// three.js は GitHub の公式リポジトリから取得し、tests/.cache/ に保存する。画像の出力先は tests/out/。
-const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const GAME=path.join(__dirname,'../game/index.html'),CACHE=path.join(__dirname,'.cache'),OUT=path.join(__dirname,'out');
-for(const d of[CACHE,OUT])fs.mkdirSync(d,{recursive:true});
-exports.S=OUT;
-exports.open=async(o,cfg)=>{const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']});const c=await b.newContext(o);const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|fonts/.test(m.text()))console.log(m.type(),m.text().slice(0,900))});
-const h=fs.readFileSync(GAME,'utf8').replace('/*TESTHOOK*/',`window.G={get data(){return{SHIPS,PLANES,TANKS,CARRIERS,OWN,LCS,DIFF,MAPS,MANC,TABS,NATS,natOf}},get get(){return{state,P,craft,foes,airs,base,shots,flying,lock,lookYaw,pitch,isles,world,cam,key,cd,ratio,wrecks,land,riding,tanks,beach,parts,CV,wings,onCV,get kj(){return kj},get FL(){return FL},get DM(){return DM},get FT(){return FT},get RD(){return RD},get ES(){return ES},MANC,setCls,get pals(){return pals},get troops(){return troops},get men(){return men},get IB(){return IB},get atanks(){return atanks},get fallen(){return fallen}}},go,landH,solid,set look(v){lookYaw=v},set pit(v){pitch=v},step,launch,swap,cfg,V,dirOf,hurt,sea,inShip,pickLock,camera,R,set st(v){state=v},setLock(){lock=flying&&craft.stat.bombs?bombTarget():pickLock()}};`);
-await p.route('http://game.test/**',r=>r.request().url().endsWith('.test/')?r.fulfill({contentType:'text/html; charset=utf-8',body:h}):r.fulfill({status:204}));await p.route('https://fonts.*/**',r=>r.abort());
-await p.route('https://cdn.jsdelivr.net/npm/three@0.187.0/build/**',async r=>{const f=r.request().url().split('/').pop(),q=path.join(CACHE,'r187-'+f);if(!fs.existsSync(q)){const x=await r.fetch({url:'https://raw.githubusercontent.com/mrdoob/three.js/r187/build/'+f});if(!x.ok())console.log('three',x.status());else fs.writeFileSync(q,await x.text())}await r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync(q,'utf8')})});
-if(cfg)await p.addInitScript(c=>localStorage.setItem('unw',JSON.stringify(c)),cfg);await p.goto('http://game.test/');await p.waitForFunction(()=>window.G,null,{timeout:15000});return{b,p}};
+// Vite の開発サーバーでゲームを開く。開発サーバーでは src/testing.ts が window.G（内部の状態と関数）を用意する。
+// 画像の出力先は tests/out/。
+const { chromium } = require('playwright'),
+  fs = require('fs'),
+  path = require('path');
+const ROOT = path.join(__dirname, '..'),
+  OUT = path.join(__dirname, 'out');
+fs.mkdirSync(OUT, { recursive: true });
+exports.S = OUT;
+const ARGS = ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-angle=swiftshader'];
+// エラーと警告を表示しながら、ページを1つ用意する
+const page = async o => {
+  const b = await chromium.launch({ args: ARGS }),
+    c = await b.newContext(o),
+    p = await c.newPage(),
+    errs = [];
+  const log = (t, m) => {
+    errs.push(m);
+    console.log(t, m.slice(0, 900));
+  };
+  p.on('pageerror', e => log('ERR', e.message));
+  p.on('console', m => {
+    if (['error', 'warning'].includes(m.type()) && !/GPU stall|fonts|ERR_FAILED/.test(m.text())) log(m.type(), m.text());
+  });
+  await p.route('https://fonts.*/**', r => r.abort());
+  return { b, p, errs };
+};
+exports.page = page;
+exports.open = async (o, cfg) => {
+  const { createServer } = await import('vite');
+  // 複数のスクリプトを同時に実行できるように、空いているポートを使う
+  const s = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0, hmr: false, watch: null } });
+  await s.listen();
+  const { b, p } = await page(o),
+    close = b.close.bind(b);
+  b.close = async () => {
+    await close();
+    await s.close();
+  };
+  if (cfg) await p.addInitScript(c => localStorage.setItem('unw', JSON.stringify(c)), cfg);
+  await p.goto(s.resolvedUrls.local[0]);
+  await p.waitForFunction(() => window.G, null, { timeout: 30000 });
+  return { b, p };
+};

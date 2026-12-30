@@ -1,32 +1,26 @@
 # コードの構造と開発手順
 
-`game/index.html` の1つのファイルに、画面、処理、モデル、効果音をすべて含めています（約1,960行、約440KB）。1行が長いため、エディターの折り返し表示を有効にすると読みやすくなります。関数名で検索して移動してください。
+Vite、TypeScript、three.js で作成しています。画面は `index.html`、処理は `src/` にあります。画像や音声のファイルは使わず、モデルと効果音はコードで作成します。
 
-## ファイル内の並び
+## フォルダの構成
 
-上から次の順に並んでいます。見出しは `/* ---------- 名前 ---------- */` の形で検索できます。
-
-| 見出し | 主な内容 |
+| 場所 | 主な内容 |
 | --- | --- |
-| （先頭） | CSS、出撃準備の画面、戦闘中の画面、three.js の読み込み |
-| 性能の設定 | `SHIPS`、`PLANES`、`TANKS`、`LCS`、`CARRIERS`、`DIFF`、`MAPS`、`cfg` |
-| 描画の準備 | レンダラー、空、海。海の波は GPU と `sea()` で同じ式を使います |
-| 部品から機体を組み立てる道具 | `Kit`、材質、模様 |
-| 戦艦 | `buildShip` と、種類別の `buildBoat`、`buildSub`、`buildClassic`、`buildLiner`、`buildSail`、`buildModern`、`buildDread` |
-| 航空機 | `buildPlane` と、`buildProp`、`buildJet2`、`buildBig`、`buildBig2`、`buildCopter`、`buildCopter2`、`buildChinook`、`buildDrone` |
-| 怪獣 | `buildKaiju`、`buildTen`、`buildIwa`、`buildRobot` |
-| 空母と艦載機 | `buildCarrier`、`deckMap` |
-| 戦車と上陸用ホバークラフト | `buildTank`、`buildVeh`、`buildLander`、`buildBigLander` |
-| 地形と敵基地 | `island`、`landH`、`ground`、`buildBase` |
-| 粒子、航跡 / 音 | `blast`、`splash`、`smoke`、`fire`、`boom` |
-| ゲームの状態 | `P`、`CV`、`craft`、`land` などの変数、怪獣の動き、`mkShip` などの生成、`wipe`、`setMap`、`launch` |
-| 弾 | `shoot`、`stepShots`、`hurt`、`lose`、`finish` |
-| 旗取り合戦、チームデスマッチ、艦隊決戦 | `setFlags`、`setDM`、`setFleet` と、それぞれの `step…` |
-| 潜水艦、味方の無線、レーザー | `subAI`、`radio`、`laser` |
-| 護衛ミッション | `setEscort`、`stepEscort`、`driveLiner` |
-| 歩兵部隊、兵士の種類、戦車の輸送 | `MANC`、`stepTroops`、`driveMan`、`stepAT` |
-| 船と飛行機の動き | `moveShip`、`salvo`、`missiles`、`enemies`、`player`、`go` |
-| カメラ、画面表示、進行、操作 | `camera`、`hud`、`step`、`frame`、出撃準備の画面の処理 |
+| `index.html`、`src/style.css` | 出撃準備の画面と戦闘中の画面の要素、見た目 |
+| `src/main.ts`、`src/app.ts` | 入口と起動の処理。`main.ts` は読み込みに失敗したときの案内も表示します |
+| `src/types.ts` | 兵器のデータ、設定、ゲームの状態の型 |
+| `src/testing.ts` | 確認用スクリプトが使う `window.G`。開発サーバーだけで読み込みます |
+| `src/core/` | 数学の関数、`$`、`V`、`dirOf` |
+| `src/data/` | 兵器のデータ（`SHIPS`、`PLANES`、`TANKS`、`LCS`、`CARRIERS`）、難易度と海域（`rules.ts`）、自分で設計する船の初期値（`custom.ts`）、設定の `cfg`（`config.ts`）、設計を反映した性能の計算（`specs.ts`） |
+| `src/render/` | レンダラー、空、海、材質、粒子、航跡、水中の景色、カメラ。海の波は GPU と `sea()` で同じ式を使います |
+| `src/models/` | `Kit`（部品を組み立てる道具）と、船、航空機、車両、怪獣、ロボットの形 |
+| `src/world/` | 島、敵基地、木、地面の高さ（`landH`、`ground`） |
+| `src/audio/` | 効果音 |
+| `src/game/` | ゲームの状態（`state.ts`）、生成（`spawn.ts`）、出撃（`launch.ts`）、弾（`shots.ts`）、損傷と勝敗（`damage.ts`）、自分の操作（`player.ts`）、敵の動き、怪獣、歩兵、潜水艦など |
+| `src/modes/` | 遊び方。旗取り合戦、チームデスマッチ、艦隊決戦、護衛ミッション。歩兵戦は `src/game/infantry.ts` にあります |
+| `src/ui/` | 戦闘中の表示（`hud.ts`）、操作（`input.ts`）、出撃準備の画面（`menu.ts`）、メッセージ |
+
+船の形は、種類別に `src/models/ships/` にあります。`buildShip`（`battleship.ts`）が種類を判定し、`buildClassic`、`buildModern`、`buildSub` などを呼び出します。航空機は `buildPlane`（`planes/index.ts`）が同じ役割です。
 
 ## 処理の流れ
 
@@ -37,6 +31,8 @@
 5. `hurt()` が耐久力を減らし、0になると `lose()` を呼び出します。勝敗は `finish(勝ち)` で決まります。
 
 ## 主な変数
+
+複数のファイルから書き換える変数は、`src/game/state.ts` の `game` にまとめています。`game.state` のように使います。`cfg` は `src/data/config.ts`、`key` と `cur()` は `state.ts` にあります。
 
 | 変数 | 内容 |
 | --- | --- |
@@ -53,39 +49,51 @@
 
 ## 機能を追加する手順
 
+新しい項目をデータに追加する場合は、`src/types.ts` の型にも追加します。
+
 ### 船を追加する
 
-1. `SHIPS` に1行追加します。`hp`、`speed`、`guns`（砲塔の数）、`barrels`（1基の砲の数）、`color`、`L`（長さ）、`B`（幅）が基本の項目です。
+1. `src/data/ships.ts` の `SHIPS` に追加します。`hp`、`speed`、`guns`（砲塔の数）、`barrels`（1基の砲の数）、`color`、`L`（長さ）、`B`（幅）が基本の項目です。
 2. 形を指定します。第二次世界大戦までの軍艦は `cl` に砲塔、艦橋、煙突の位置を書くと `buildClassic` が組み立てます。現代の船は `modern`、潜水艦は `subm:1` と `kind` を使います。
 3. 分類は `cat`（4=巡洋艦、駆逐艦、5=歴史的な船）、画面での呼び名は `fl` で指定します。
-4. `NAT` に国を追加します。追加しない船は「その他」になります。
+4. `src/ui/menu.ts` の `NAT` に国を追加します。追加しない船は「その他」になります。
 
 ### 航空機を追加する
 
-`PLANES` に1行追加します。プロペラ機は `prop:1`、ジェット機は `j`（形の数値）、ヘリは `heli:1`、大型機は `big:1` を使います。`rk` と `rocket` がミサイル、`ord` が爆弾、`bombs` が爆撃、`torp` が魚雷、`dive` が急降下爆撃です。ロシア軍の機体は `ru:1` にします。
+`src/data/planes.ts` の `PLANES` に追加します。プロペラ機は `prop:1`、ジェット機は `j`（形の数値）、ヘリは `heli:1`、大型機は `big:1` を使います。`rk` と `rocket` がミサイル、`ord` が爆弾、`bombs` が爆撃、`torp` が魚雷、`dive` が急降下爆撃です。ロシア軍の機体は `ru:1` にします。
 
 ### 車両を追加する
 
-`TANKS` に `v:1` を付けて1行追加し、`buildVeh` に形を追加します。`wp` が武器の種類、`mis` がミサイルの数、`g` が画面での分類です。
+`src/data/vehicles.ts` の `TANKS` に `v:1` を付けて追加し、`src/models/vehicles/vehicle.ts` の `buildVeh` に形を追加します。`wp` が武器の種類、`mis` がミサイルの数、`g` が画面での分類です。
 
 ### 遊び方を追加する
 
-1. `cfg.game` に使う名前を決め、読み込み時の確認の一覧（`['flag','dm',…]`）に追加します。
+1. `cfg.game` に使う名前を決め、`src/data/config.ts` にある読み込み時の確認の一覧（`['flag','dm',…]`）に追加します。
 2. 状態の変数を1つ用意し、`launch()` から呼ぶ `set…()` と、`step()` から呼ぶ `step…()` を作成します。`wipe()` で null に戻します。
 3. 出撃準備の画面の選択肢と、`changed()` の中の説明文を追加します。
 4. 怪獣、敵基地、乗り換えのボタンを使わない場合は、`launch()` と `go()` の条件に追加します。
 
 ## 更新の手順
 
-1. `game/index.html` を編集します。
-2. `tests/` の関係するスクリプトを実行し、スクリーンショットで見た目を確認します。
-3. `node tools/roster.js` と `sh tools/build-release.sh` を実行します。
-4. `docs/` のドキュメントを更新し、変更を保存します。
-5. Claudeの画面で遊べる版は `release/index.html` の内容です。GitHubに保存しても自動では更新されないため、Claudeに更新を依頼します。
+1. `npm run dev` で開発サーバーを起動し、`src/` を編集します。
+2. `npm run typecheck` と、`tests/` の関係するスクリプトを実行し、スクリーンショットで見た目を確認します。
+3. `node tools/roster.js` で兵器の一覧を更新します。
+4. `npm run build:all` で公開用のファイルを作成し、`npm run test:build` で起動を確認します。
+5. `docs/` のドキュメントを更新し、変更を保存します。
+6. Claudeの画面で遊べる版は、GitHubに保存しても自動では更新されません。Claudeに更新を依頼します。先に「テスト版」を更新し、問題がなければ「安定版」を更新します。
+
+## 公開用のファイル
+
+| コマンド | 出力先 | 用途 |
+| --- | --- | --- |
+| `npm run build` | `dist/multi/` | 複数ファイル版。Claudeの画面での公開に使います |
+| `npm run build:single` | `dist/single/index.html` | 1枚HTML版。ファイルで渡すときや itch.io への登録に使います |
+
+どちらも three.js を含むため、文字のフォント以外はインターネットに接続しなくても表示できます。フォントを読み込めない場合は、端末のフォントで表示します。
 
 ## 注意点
 
-- three.js は `importmap` で 0.187.0 に固定しています。版を上げるときは、海、空、影の表示を必ず確認します。
+- three.js は `package.json` で 0.187.0 に固定しています。版を上げるときは、海、空、影の表示を必ず確認します。
 - 端末によって処理の速さが異なるため、描画の細かさ `ratio` を自動で調整しています。
 - 艦隊決戦では、同じ種類の船で形を共有し、遠くの船は `lowShip` の簡単な形で描いています。船を増やすときもこの仕組みを使います。
 - `shoot` などで材質や形を毎回作成すると動作が重くなります。共有できるものは一度だけ作成します。

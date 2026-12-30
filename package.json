@@ -2,14 +2,28 @@
   "name": "ultimate-naval-war",
   "version": "1.24.0",
   "private": true,
-  "description": "3D海戦ゲーム（three.js、単一HTML）",
+  "description": "3D海戦ゲーム（Vite、TypeScript、three.js）",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "serve": "python3 -m http.server 8000 --directory game",
-    "build": "sh tools/build-release.sh",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "build:all": "npm run typecheck && npm run build && npm run build:single",
     "roster": "node tools/roster.js",
-    "test": "sh tests/run-all.sh"
+    "test": "sh tests/run-all.sh",
+    "test:build": "node tests/build.js"
+  },
+  "dependencies": {
+    "three": "0.187.0"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "@types/three": "0.187.0",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vite-plugin-singlefile": "2.3.4"
   }
 }

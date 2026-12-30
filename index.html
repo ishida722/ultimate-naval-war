@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ULTIMATE NAVAL WAR</title>
+<meta name="claude:search" content="戦艦、空母、航空機、ヘリコプター、パトロールボートを乗り換えながら敵基地の攻略を目指す3D海戦ゲーム。大和、武蔵、長門、ビスマルク、オリジナル戦艦、空母3隻、自分で設計するオリジナル空母とオリジナル空母戦艦、戦闘機、爆撃機、プロペラ機、ヘリコプター、攻撃機の17機種、戦車4種類を選んで出撃する。上陸用ホバークラフトで島に上陸し、戦車で敵基地を攻撃できる。波のある海、空、島、爆発、水しぶきをリアルに描画し、スマートフォンのタッチ操作とPCのキーボード操作に対応する。Naval battle action game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="view"></canvas><canvas id="over"></canvas>
+<div id="game" hidden>
+ <div id="hud"><b id="who"></b><div class="row"><span>耐久力</span><span class="num" id="hpN"></span></div><div class="bar"><i id="hpB"></i></div>
+ <div class="row"><span id="baseL">敵基地</span><span class="num" id="baseN"></span></div><div class="bar foe"><i id="baseB"></i></div>
+ <div class="row"><span id="foes"></span></div></div>
+ <div id="tools"><span id="modes"><button data-m="ship">戦艦</button><button data-m="cv">空母</button><button data-m="air">航空機</button><button data-m="land">上陸</button></span><button id="cam">視点</button><button id="snd">音 ON</button><button id="open">編成</button></div>
+ <div id="pad"><span></span><button data-k="up" aria-label="前進">▲</button><span></span><button data-k="left" aria-label="左に旋回">◀</button><button data-k="down" aria-label="後退、減速">▼</button><button data-k="right" aria-label="右に旋回">▶</button></div>
+ <button id="fire">攻撃</button><button id="launch" hidden>発艦</button><button id="cargo" hidden>戦車</button><button id="rise" hidden>上昇</button><button id="sink" hidden>下降</button>
+ <div id="keys">WASD：移動　ドラッグ：照準　Space：攻撃　1 2 3 4：乗り換え　V：視点</div>
+</div>
+<div id="msg" role="status"></div><div id="radio"><b></b><span></span></div>
+<div id="menu" hidden><div id="opts"><h1>ULTIMATE NAVAL WAR</h1><div id="tabs" role="group" aria-label="設定の種類"></div><h2>遊び方</h2><div class="pick" id="pGame"></div><p id="rule" style="font-size:14px;margin-top:6px"></p><h2 id="hSol">兵士の種類</h2><div class="pick" id="pSol"></div><p id="solT" style="font-size:14px;margin-top:6px"></p>
+ <h2>戦艦</h2><div class="pick" id="pShip"></div>
+ <h2>現代の船</h2><div class="pick" id="pMod"></div>
+ <div id="buildMd" class="build" hidden><label>船の名前<input type="text" id="mName" maxlength="10" placeholder="自由に入力" autocomplete="off"></label><label>船の形<select id="mKind"></select></label><label>船体の番号<input type="number" id="mNum" min="0" max="999" inputmode="numeric"></label><label>船体の色<input type="color" id="mColor"></label><label>主砲<select id="mGun"></select></label><label>ミサイルの数 <span></span><input type="range" id="mMis" min="0" max="12"></label><label class="run">艦載機<select id="mJet"></select></label><label class="run">艦載機の数 <span></span><input type="range" id="mWing" min="1" max="8"></label><label>船体の長さ <span></span><input type="range" id="mLen" min="40" max="110"></label><label>装甲 <span></span><input type="range" id="mHp" min="60" max="300" step="5"></label><label>速力 <span></span><input type="range" id="mSpeed" min="8" max="30"></label></div>
+ <div id="build" class="build" hidden><label>船体の色<input type="color" id="cColor"></label><label>主砲の数 <span id="gN"></span><input type="range" id="cGuns" min="2" max="5"></label><label>装甲 <span id="aN"></span><input type="range" id="cArmor" min="70" max="160"></label><label>速力 <span id="sN"></span><input type="range" id="cSpeed" min="7" max="20"></label></div>
+ <h2>巡洋艦、駆逐艦</h2><div class="pick" id="pCr"></div><h2>歴史的な船</h2><div class="pick" id="pHist"></div>
+ <h2>潜水艦</h2><div class="pick" id="pSub"></div>
+ <h2>小型艇</h2><div class="pick" id="pBoat"></div>
+ <div id="buildBt" class="build" hidden><label>ボートの名前<input type="text" id="bName" maxlength="10" placeholder="自由に入力" autocomplete="off"></label><label>船体の番号<input type="number" id="bNum" min="0" max="99" inputmode="numeric"></label><label>船体の色<input type="color" id="bColor"></label><label>武器<select id="bGun"></select></label><label>ミサイルの数 <span></span><input type="range" id="bMis" min="0" max="6"></label><label>船体の長さ <span></span><input type="range" id="bL" min="14" max="30"></label><label>装甲 <span></span><input type="range" id="bHp" min="50" max="180" step="5"></label><label>速力 <span></span><input type="range" id="bSpeed" min="18" max="40"></label></div>
+ <h2>空母</h2><div class="pick" id="pCv"></div>
+ <div id="buildCv" class="build" hidden><label>艦の名前<input type="text" id="vName" maxlength="10" placeholder="自由に入力" autocomplete="off"></label><label>甲板の番号<input type="number" id="vNum" min="0" max="99" inputmode="numeric"></label><label>船体の色<input type="color" id="vColor"></label><label>甲板の種類<select id="vDeck"></select></label><label>艦載機<select id="vJet"></select></label><label>艦載機の数 <span></span><input type="range" id="vWing" min="2" max="6"></label><label id="vGunsL">主砲の数 <span></span><input type="range" id="vGuns" min="2" max="5"></label><label>船体の長さ <span></span><input type="range" id="vL" min="80" max="124" step="4"></label><label>装甲 <span></span><input type="range" id="vHp" min="200" max="480" step="10"></label><label>速力 <span></span><input type="range" id="vSpeed" min="7" max="18"></label></div><h2>戦闘機</h2><div class="pick" id="pPlane"></div><h2>プロペラ機</h2><div class="pick" id="pProp"></div><h2>急降下爆撃機</h2><div class="pick" id="pDive"></div><h2>魚雷爆撃機</h2><div class="pick" id="pTorp"></div><h2>無人攻撃機</h2><div class="pick" id="pDrone"></div><h2>プロペラ攻撃機</h2><div class="pick" id="pAtk"></div><h2>ヘリコプター</h2><div class="pick" id="pHeli"></div><h2>爆撃機、攻撃機</h2><div class="pick" id="pBomb"></div><h2>輸送機と輸送ヘリ</h2><div class="pick" id="pTr"></div><h2>上陸船</h2><div class="pick" id="pLc"></div><h2 data-nh="tank">陸上自衛隊の車両</h2><div class="pick" id="pTjp"></div><h2>アメリカ軍の車両</h2><div class="pick" id="pTus"></div><h2>ロシア軍の車両</h2><div class="pick" id="pTru"></div><h2>架空の車両</h2><div class="pick" id="pTsf"></div><h2>昔の戦車</h2><div class="pick" id="pTold"></div><h2>ロボット</h2><div class="pick" id="pRobot"></div><div class="build" id="buildRb" hidden><label>ロボットの名前<input type="text" id="rbName" maxlength="12" placeholder="機巧兵ハガネ" autocomplete="off"></label><label>機体の色<input type="color" id="rbColor"></label></div><p id="spec"></p>
+ <h2>強化</h2><div class="pick" id="pPower"></div>
+ <div id="buildUp" class="build" hidden><label>攻撃力 <span></span><input type="range" id="uAtk" min="0" max="5"></label><label>耐久力 <span></span><input type="range" id="uHp" min="0" max="5"></label><label>速力 <span></span><input type="range" id="uSpd" min="0" max="5"></label><label>連射 <span></span><input type="range" id="uRate" min="0" max="5"></label><button id="uMax">すべて最大にする</button></div>
+ <h2>怪獣イベント</h2><div class="pick" id="pKaiju"></div><h2>怪獣の種類</h2><div class="pick" id="pKj"></div><div class="build" id="buildKj"><label>空の怪獣の名前<input type="text" id="kjName" maxlength="12" placeholder="嵐獣テンガロウ" autocomplete="off"></label><label>岩の怪獣の名前<input type="text" id="iwaName" maxlength="12" placeholder="岩獣バルドガン" autocomplete="off"></label></div>
+ <h2>難易度</h2><div class="pick" id="pDiff"></div><h2>無線</h2><div class="pick" id="pRadio"></div><h2>海域</h2><div class="pick" id="pMap"></div></div>
+ <p id="team"></p><button id="go">この編成で出撃</button><button id="back" hidden>戦闘に戻る</button></div>
+<div id="end" hidden><strong id="endT"></strong><p id="endS"></p><div><button id="again">もう一度出撃</button><button id="re">編成を変更</button></div></div>
+<div id="load">海を準備しています…</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
