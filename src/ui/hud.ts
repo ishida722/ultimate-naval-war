@@ -1,5 +1,6 @@
 import type { Entity } from '../types';
 import { $, PI, abs, atan2, clamp, cos, dirOf, hypot, max, min, random, rnd, sin, wrap } from '../core/util';
+import { nearBase } from '../world/landing';
 import { heavy } from '../data/planes';
 import { shipName } from '../data/specs';
 import { cfg } from '../data/config';
@@ -152,6 +153,7 @@ export function hud() {
   if (game.state !== 'play') return;
   const me = cur(),
     altitude = mode() === 'ship' && me.stat.tower === 'sky' ? Math.round(me.pos.y * 3) : null,
+    landing = altitude !== null && (me.landing || nearBase(me)),
     nm = game.flying
       ? cfg.plane
       : game.riding
@@ -168,7 +170,7 @@ export function hud() {
     hs = [
       game.FT && [game.FT.s, game.FT.me, Math.ceil(game.FT.t)],
       game.ES && [Math.ceil(game.ES.tt.hp), Math.round(escP() * 300)],
-      nm, altitude,
+      nm, altitude, landing, me.landing,
       Math.ceil(me.hp),
       Math.ceil((game.base.hp / game.base.max) * 100),
       game.foes.length,
@@ -254,16 +256,17 @@ export function hud() {
     }
     $('sink').hidden = !sky && !hv && !sb;
     $('rise').hidden = !sky && !hv && !rb && !sb;
-    $('rise').textContent = rb ? 'ジャンプ' : sb ? '浮上' : '上昇';
-    $('sink').textContent = sb ? '潜航' : '下降';
+    if (sky && landing === 'down') $('sink').hidden = true;
+    $('rise').textContent = landing === 'down' ? '離陸' : rb ? 'ジャンプ' : sb ? '浮上' : '上昇';
+    $('sink').textContent = sb ? '潜航' : landing ? '着陸' : '下降';
     $('rise').style.cssText = rb ? 'font-size:13px;white-space:nowrap;padding:0' : '';
     if (!sky && !hv && !sb) {
       $('sink').release();
       if (!rb) $('rise').release();
     }
     $('keys').textContent =
-      `WASD：移動　ドラッグ：照準　Space：${$('fire').textContent}${sky ? '　R：上昇　F：下降' : dl ? '　E：発艦' : hl ? `　E：${lt}${hv ? '　R：上昇　F：下降' : rb ? '　R：ジャンプ' : sb ? '　R：浮上　F：潜航' : ''}` : ''}　${game.IB && game.land.cls === 'radio' ? 'G：増援　' : dcb ? 'G：爆雷　' : rw ? 'G：発艦　' : od ? 'G：爆弾　' : game.flying && game.craft.stat.tr ? `G：${$('cargo').textContent === '戦車' ? '戦車' : '戦車を降ろす'}　` : ''}${game.IB ? '' : (game.FT ? '1 2 3' : '1 2 3 4') + '：乗り換え　'}V：視点`;
-    $('who').textContent = nm + (altitude === null ? '' : '　高度 ' + altitude + 'm') + (sb ? `　${DEPN[game.P.lv]}` : '') + (cfg.power === 'on' ? ' ★強化中' : '');
+      `WASD：移動　ドラッグ：照準　Space：${$('fire').textContent}${sky ? landing === 'down' ? '　R：離陸' : landing ? '　R：上昇　F：着陸' : '　R：上昇　F：下降' : dl ? '　E：発艦' : hl ? `　E：${lt}${hv ? '　R：上昇　F：下降' : rb ? '　R：ジャンプ' : sb ? '　R：浮上　F：潜航' : ''}` : ''}　${game.IB && game.land.cls === 'radio' ? 'G：増援　' : dcb ? 'G：爆雷　' : rw ? 'G：発艦　' : od ? 'G：爆弾　' : game.flying && game.craft.stat.tr ? `G：${$('cargo').textContent === '戦車' ? '戦車' : '戦車を降ろす'}　` : ''}${game.IB ? '' : (game.FT ? '1 2 3' : '1 2 3 4') + '：乗り換え　'}V：視点`;
+    $('who').textContent = nm + (landing === 'down' ? '　着陸中' : altitude === null ? '' : '　高度 ' + altitude + 'm') + (sb ? `　${DEPN[game.P.lv]}` : '') + (cfg.power === 'on' ? ' ★強化中' : '');
     $('hpN').textContent = Math.ceil(me.hp);
     $('hpB').style.width = (me.hp / me.max) * 100 + '%';
     const g = game.FL || game.DM || game.FT || game.ES;

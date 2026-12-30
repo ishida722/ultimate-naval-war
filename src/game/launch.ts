@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { $, PI, V, abs, atan2, cos, hypot, lerp, min, random, rnd, sin, smooth } from '../core/util';
+import { $, PI, V, abs, atan2, cos, hypot, lerp, max, min, random, rnd, sin, smooth } from '../core/util';
 import { PLANES } from '../data/planes';
 import { BASEHP, DIFF, MAPS } from '../data/rules';
 import { foeHp } from '../data/specs';
@@ -9,6 +9,7 @@ import { setSky } from '../render/sky';
 import { steel } from '../render/materials';
 import { Kit, oval } from '../models/kit';
 import { island, islandMesh } from '../world/terrain';
+import { buildLandingPad } from '../world/landing';
 import { BLOCKS, buildBase, ground, landH } from '../world/base';
 import { treeG, treeM } from '../world/trees';
 import { Particles, fire, smoke } from '../render/particles';
@@ -129,6 +130,7 @@ export function launch() {
   game.base.vel = V();
   game.base.hp = game.base.max = BASEHP * foeHp();
   game.base.base = true;
+  if (cfg.game === 'base' && game.P.stat.tower === 'sky') buildLandingPad(game.base, bi);
   game.world.add(game.base.o);
   const fg = cfg.game === 'flag',
     dm = cfg.game === 'dm',
@@ -183,6 +185,7 @@ export function launch() {
         x = i.x + cos(a) * r,
         z = i.z + sin(a) * r,
         h = i.h(x, z);
+      if (game.base.pad && max(abs(x - game.base.pad.x), abs(z - game.base.pad.z)) < 50) continue;
       if (h < 1.6 || h > 38 || (i.flat && (hypot(x, z - i.flat) < 92 || (z > i.flat - 25 && random() < 0.85))))
         continue;
       q.position.set(x, h - 0.3, z);
@@ -225,6 +228,7 @@ export function launch() {
         z = bz + sin(a) * q * 0.75,
         h = landH(x, z);
       if (
+        (game.base.pad && max(abs(x - game.base.pad.x), abs(z - game.base.pad.z)) < 49) ||
         h < 2 ||
         (abs(x) < 86 && z > bz + 48) ||
         abs(landH(x + 4, z) - h) > 2 ||
