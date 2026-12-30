@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { PI, V, abs, clamp, cos, dirOf, exp, hypot, max, min, rnd, sin } from '../core/util';
+import { layers } from '../data/workshop';
 import { BULLET, DIFF, GRAV, SHELL } from '../data/rules';
 import { cfg } from '../data/config';
 import { sea } from '../render/sea';
@@ -136,11 +137,24 @@ export const lead = (from, t, sp) => {
 };
 export const inShip = (s, p, m = 0) => {
   const y = p.y - (s.stat?.tower === 'sky' ? s.pos.y : 0);
-  if (y > 9 + m || y < -3 || (s.sub && (s.depth > 3 || p.y > 4.6 + m))) return false;
+  const workshop = s.stat?.kind === 'workshop';
+  if (y > (workshop ? 21 : 9) + m || y < -3 || (s.sub && (s.depth > 3 || p.y > 4.6 + m))) return false;
   const dx = p.x - s.pos.x,
     dz = p.z - s.pos.z,
     f = -sin(s.yaw) * dx - cos(s.yaw) * dz,
     r = cos(s.yaw) * dx - sin(s.yaw) * dz;
+  if (workshop) {
+    // 高い段や左右に張り出した翼も、実際にパーツがある場所で判定。
+    for (let level = 0; level < layers.length; level++) {
+      if (abs(y - 6 * level - 2) > 4 + m) continue;
+      const grid = s.stat[layers[level]];
+      for (let i = 0; i < 49; i++) {
+        if (grid[i] !== '.' && abs(r - (i % 7 - 3) * 6) <= 3 + m &&
+            abs(f + (Math.floor(i / 7) - 3) * 6) <= 3 + m) return true;
+      }
+    }
+    return false;
+  }
   return abs(f) < s.L / 2 + m && abs(r) < s.B / 2 + 0.5 + m;
 };
 export function stepShots(dt) {

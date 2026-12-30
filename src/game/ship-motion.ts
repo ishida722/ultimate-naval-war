@@ -77,6 +77,7 @@ export function moveShip(s, thr, turn, mx, dt) {
   s.pos.x = clamp(s.pos.x, -1050, 1050);
   s.pos.z = clamp(s.pos.z, -1000, 800);
   floatShip(s, dt);
+  if (s.tracks && s.v) for (const roll of s.tracks) roll(s.v * dt);
   s.wake.step(s.pos, s.yaw, sky && s.pos.y > 0 ? 0 : s.sub ? s.v * (s.depth > 12 ? 0 : s.depth > 3 ? 0.3 : 0.8) : s.v, dt, s.L);
   s.puff -= dt;
   if (s.puff < 0) {

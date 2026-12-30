@@ -725,3 +725,13 @@ p {
   #toolsBox { flex: 1; max-width: 94px; }
   #workshop #toolsBox button { min-height: 30px; }
 }
+#levels button { flex: 1; min-height: 32px; }
+#levels button[aria-pressed=true] { color: white; background: #15566b; }
+#workshop [data-part=B] { --part: #715899; }
+#toolsBox [data-part=B] { font-size: 12px; }
+#blueprint button.ghost { color: #99bacd; outline: 1px dashed #779bb0; outline-offset: -3px; }
+#blueprint button.above { position: relative; }
+#blueprint button.above::after {
+  content: ''; position: absolute; right: 2px; top: 2px;
+  width: 6px; height: 6px; border-radius: 50%; background: #ffd267;
+}

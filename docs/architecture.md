@@ -53,7 +53,7 @@ Vite、TypeScript、three.js で作成しています。画面は `index.html`�
 
 ### 乗り物工房
 
-設計は `src/data/workshop.ts` で検証し、7×7のマスを上から順に49文字で保存します。`src/ui/workshop.ts` が編集し、`src/models/ships/workshop.ts` が同じ配置で立体化します。
+設計は `src/data/workshop.ts` で検証し、7×7のマスを1段49文字で保存します。1段目は従来の `grid`、2段目は `middle`、3段目は `top` で、古い設計の上段は空として読み込みます。`src/ui/workshop.ts` が編集し、`src/models/ships/workshop.ts` が同じ配置で立体化します。
 
 ### 船を追加する
 

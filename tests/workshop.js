@@ -23,7 +23,22 @@ const assert = require('node:assert/strict');
         for (const i of indexes) cells[i].click();
       }
     });
+    await p.evaluate(() => {
+      const add = (level, part, positions) => {
+        document.querySelectorAll('#levels button')[level].click();
+        document.querySelector('#toolsBox [data-part='+part+']').click();
+        for (const i of positions) document.querySelectorAll('#blueprint button')[i].click();
+      };
+      add(0,'B',[15,22,29,19,26,33]);
+      add(1,'W',[22,26]);
+      add(2,'G',[22,26]);
+    });
+    await p.locator('#levels button').first().click();
+    await p.click('#undoPart');
+    assert.equal(await p.locator('#blueprint button').nth(26).getAttribute('data-part'),'.');
+    await p.locator('#blueprint button').nth(26).click();
     const saved = await p.evaluate(() => JSON.parse(localStorage.unw));
+    assert.deepEqual(['grid','middle','top'].map(k => saved.designs[2][k][22]), ['B','W','G']);
     assert.equal(saved.designs[2].name,'ほし号');
     assert.equal(saved.designs[0].name,'ツバメ号');
     await p.reload();
@@ -34,13 +49,18 @@ const assert = require('node:assert/strict');
     await p.waitForSelector('#rise');
     const result = await p.evaluate(() => {
       const {P,key} = G.get;
+      const belt = P.o.children.find(m => m.isInstancedMesh);
+      const before = belt.instanceMatrix.array.slice();
       key.rise = key.up = key.fire = 1;
       for (let i=0;i<95;i++) G.step(1/30);
       key.rise = key.up = key.fire = 0;
-      return [P.stat.speed,P.hp,P.turrets.length,P.pos.y,P.stat.handling,G.get.shots.some(s=>s.own)];
+      return [P.stat.speed,P.hp,P.turrets.length,P.pos.y,P.stat.handling,G.get.shots.some(s=>s.own),
+        P.tracks.length, Math.max(...P.turrets.map(t => t.g.position.y)),
+        before.some((v,i)=>v!==belt.instanceMatrix.array[i]) ];
     });
     console.log(result);
-    assert.ok(result[0] === 18 && result[1]>0 && result[2] === 2 && result[3]>40 && result[4]>1 && result[5]);
+    assert.ok(result[0] === 18 && result[1]>0 && result[2] === 4 && result[3]>40 && result[4]>1 && result[5]);
+    assert.ok(result[6] === 2 && result[7] > 12 && result[8]);
     await p.screenshot({path:L.S+'/workshop-play.png'});
     assert.deepEqual(errs,[]);
   } finally { await b.close(); }
