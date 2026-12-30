@@ -126,16 +126,17 @@ function bombHit(p, d) {
 export const lead = (from, t, sp) => {
   const p = t.pos.clone();
   if (t.troop) p.y += 1.7;
-  if (t.ship) p.y = 2.6;
+  if (t.ship) p.y = (t.stat?.tower === 'sky' ? t.pos.y : 0) + 2.6;
   for (let i = 0; i < 2; i++) {
     const k = from.distanceTo(p) / sp;
     p.copy(t.pos).addScaledVector(t.vel, k);
-    if (t.ship) p.y = 2.6;
+    if (t.ship) p.y = (t.stat?.tower === 'sky' ? t.pos.y : 0) + 2.6;
   }
   return p;
 };
 export const inShip = (s, p, m = 0) => {
-  if (p.y > 9 + m || p.y < -3 || (s.sub && (s.depth > 3 || p.y > 4.6 + m))) return false;
+  const y = p.y - (s.stat?.tower === 'sky' ? s.pos.y : 0);
+  if (y > 9 + m || y < -3 || (s.sub && (s.depth > 3 || p.y > 4.6 + m))) return false;
   const dx = p.x - s.pos.x,
     dz = p.z - s.pos.z,
     f = -sin(s.yaw) * dx - cos(s.yaw) * dz,
@@ -151,7 +152,7 @@ export function stepShots(dt) {
     if (s.tg) {
       if (s.tg.hp > 0) {
         tmp.copy(s.tg.pos);
-        if (s.tg.ship) tmp.y = 3;
+        if (s.tg.ship) tmp.y = (s.tg.stat?.tower === 'sky' ? s.tg.pos.y : 0) + 3;
         s.v.lerp(tmp.sub(p).normalize().multiplyScalar(190), 1 - exp(-dt * 5)).setLength(190);
       }
       for (let q = 0; q < 2; q++)

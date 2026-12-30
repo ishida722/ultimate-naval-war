@@ -15,7 +15,10 @@ export const ROBO = 'ロボット',
 // 強化モード: 自分の兵器だけに掛ける倍率。1段階ごとの増加量を定める
 export const UP = { atk: 0.4, hp: 0.4, spd: 0.12, rate: 0.2 },
   pw = k => (cfg.power === 'on' ? 1 + UP[k] * cfg.up[k] : 1);
+const sky = SHIPS.空飛ぶ戦艦;
+const skyDefaults = { name: '星つばさ', color: sky.color, guns: sky.guns, armor: sky.hp, speed: sky.speed };
 export const cfg: Config = {
+  sky: { ...skyDefaults },
   game: 'base',
   kaiju: 'on',
   kj: 'both',
@@ -36,6 +39,14 @@ export const cfg: Config = {
 try {
   Object.assign(cfg, JSON.parse(localStorage.getItem('unw') || '{}'));
 } catch {}
+{
+  const u = { ...skyDefaults, ...cfg.sky };
+  u.name = typeof u.name === 'string' ? u.name.slice(0, 10) : skyDefaults.name;
+  if (!/^#[0-9a-f]{6}$/i.test(u.color)) u.color = skyDefaults.color;
+  for (const [key, lo, hi] of [['guns', 2, 5], ['armor', 70, 160], ['speed', 7, 20]] as const)
+    u[key] = Number.isFinite(u[key]) ? clamp(Math.round(u[key]), lo, hi) : skyDefaults[key];
+  cfg.sky = u;
+}
 {
   const old: any = cfg.own || {};
   cfg.own = {};

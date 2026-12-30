@@ -165,7 +165,7 @@ export function camera(dt, now) {
             : 1;
     camP
       .copy(me.pos)
-      .addScaledVector(h, (tall ? -88 : -70) * q)
+      .addScaledVector(h, (tall ? -88 : -70) * q * (me.stat.tower === 'sky' ? 1.24 : 1))
       .add(V(0, max(game.pitch > 0 ? 24 - game.pitch * 62 : 24 - game.pitch * 26, 5) * q, 0));
   }
   if (pv || uv) game.camU = 1;

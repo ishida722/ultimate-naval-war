@@ -41,9 +41,11 @@ export const boatSpec = n => {
     const u = cfg.boat;
     return { ...b, ...u, B: (u.L * 5) / 19 };
   },
-  shipName = () => (SHIPS[cfg.ship].own && (SHIPS[cfg.ship].boat ? cfg.boat : cfg.mod).name) || cfg.ship;
+  shipName = () => cfg.ship === '空飛ぶ戦艦' ? cfg.sky.name || cfg.ship : (SHIPS[cfg.ship].own && (SHIPS[cfg.ship].boat ? cfg.boat : cfg.mod).name) || cfg.ship;
 export const ownSpec = () =>
-  cfg.ship === 'オリジナル現代艦'
+  cfg.ship === '空飛ぶ戦艦'
+    ? { color: cfg.sky.color, guns: cfg.sky.guns, hp: cfg.sky.armor, speed: cfg.sky.speed }
+    : cfg.ship === 'オリジナル現代艦'
     ? modSpec()
     : cfg.ship === 'オリジナル戦艦'
       ? { color: cfg.color, guns: cfg.guns, hp: cfg.armor, speed: cfg.speed }

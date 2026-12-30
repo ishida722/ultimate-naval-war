@@ -424,9 +424,17 @@ const kjSpec = () =>
         : cfg.kj === 'gou'
           ? `${KJNAME}　耐久力 ${KJHP[cfg.diff]}　光線と爪で攻撃`
           : `${tenName()}　耐久力 ${Math.round(KJHP[cfg.diff] * 0.75)}　パンチ、キック、ビーム、突風で攻撃`);
-export function changed(k?) {
+function showTeam() {
   $('team').textContent =
     `編成：${shipName()}、${cfg.own[cfg.cv]?.name || cfg.cv}、${cfg.plane}、${cfg.tank === ROBO ? rbName() : cfg.tank}`;
+}
+$('skyName').oninput = e => {
+  cfg.sky.name = e.target.value;
+  save();
+  showTeam();
+};
+export function changed(k?) {
+  showTeam();
   if (k === 'kj' && cfg.kaiju === 'off') cfg.kaiju = 'on';
   save();
   $('buildKj').hidden = cfg.kaiju === 'off' || cfg.kj === 'gou';
@@ -503,14 +511,18 @@ export function changed(k?) {
     $(i).value = cfg.up[q];
     $(i).previousElementSibling.textContent = '×' + (1 + UP[q] * cfg.up[q]).toFixed(1);
   }
-  $('build').hidden = cfg.ship !== 'オリジナル戦艦';
-  $('cColor').value = cfg.color;
-  $('cGuns').value = cfg.guns;
-  $('cArmor').value = cfg.armor;
-  $('cSpeed').value = cfg.speed;
-  $('gN').textContent = cfg.guns;
-  $('aN').textContent = cfg.armor;
-  $('sN').textContent = cfg.speed;
+  const sky = cfg.ship === '空飛ぶ戦艦';
+  const design = sky ? cfg.sky : cfg;
+  $('build').hidden = !sky && cfg.ship !== 'オリジナル戦艦';
+  $('skyLabel').hidden = !sky;
+  if (document.activeElement !== $('skyName')) $('skyName').value = cfg.sky.name;
+  $('cColor').value = design.color;
+  $('cGuns').value = design.guns;
+  $('cArmor').value = design.armor;
+  $('cSpeed').value = design.speed;
+  $('gN').textContent = design.guns;
+  $('aN').textContent = design.armor;
+  $('sN').textContent = design.speed;
   const u = cfg.own[cfg.cv];
   $('buildCv').hidden = !u;
   if (u) {
@@ -563,7 +575,8 @@ for (const [i, k] of [
   ['cSpeed', 'speed'],
 ])
   $(i).oninput = e => {
-    cfg[k] = k === 'color' ? e.target.value : +e.target.value;
+    const design = cfg.ship === '空飛ぶ戦艦' ? cfg.sky : cfg;
+    design[k] = k === 'color' ? e.target.value : +e.target.value;
     game.focus = 'ship';
     changed(k);
   };

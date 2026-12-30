@@ -274,6 +274,7 @@ export interface Config {
   radio?: string;
   diff: string;
   map: string;
+  sky: { name: string; color: string; guns: number; armor: number; speed: number };
   /** オリジナル戦艦の設定 */
   color: string;
   guns: number;

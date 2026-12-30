@@ -60,7 +60,7 @@ export function buildShip(name, foe, own) {
           [0, -2.8, Z(t, 1.2)],
         ];
       }),
-      foe ? '#3a1512' : '#5a2018',
+      s.tower === 'sky' ? dk : foe ? '#3a1512' : '#5a2018',
     );
   }
   {
@@ -143,6 +143,34 @@ export function buildShip(name, foe, own) {
       [0.31, 0, 1],
     ],
   }[s.guns];
+  if (s.tower === 'sky') {
+    const light = new Kit(), trim = '#ffc15c', ice = '#62edff';
+    // 左右の後退翼に双発エンジン。後ろからも噴射口が見えるようにする。
+    for (const q of [-1, 1]) {
+      k.prism([[3*q,-9],[19*q,14],[19*q,19],[3*q,12]], 0, 1.1, col);
+      k.prism([[4*q,-9],[19*q,13],[19*q,15],[4*q,-6]], 1.1, 1.22, trim);
+      k.box(18*q, 2.6, 16, 0.55, 6, 5, dk, 0.42, 0, -q * 0.3);
+      light.box(19*q, 5.3, 17.3, 0.7, 0.5, 5, ice, 0.42, 0, -q * 0.3);
+      for (const [x,z,r] of [[11,14,2.1],[3.2,29,2.45]]) {
+        k.cyl(q*x, 1, z, r, r*0.7, 14, dk, PI/2);
+        k.cyl(q*x, 1, z-8, r*0.7, 0.2, 2, col, PI/2);
+        k.cyl(q*x, 1, z+6.4, r*1.04, r*1.04, 0.7, trim, PI/2);
+        light.cyl(q*x, 1, z+7.1, r*0.8, r*0.8, 0.3, ice, PI/2);
+        light.cyl(q*x, 1, z+7.3, r*0.5, r*0.5, 0.3, '#ffffff', PI/2);
+      }
+      k.box(q*4.6, 1.3, -4, 0.35, 0.5, 16, trim);
+    }
+    const bridge = s.guns === 5 ? -2.5 : 0;
+    for (let i = 0; i < 3; i++) {
+      k.prism(oval(7-i, 10-i*2), free+i*2, free+i*2+2, col, 0.8, 0, bridge+i*0.65);
+      light.box(0, free+i*2+1.6, bridge+i*0.65, 6.3-i, 0.36, 6-i, ice);
+    }
+    k.box(0, 10, bridge+2, 1.2, 6, 2, dk, 0.35);
+    k.box(0, 11, bridge+2.5, 8, 0.45, 1, trim);
+    o.add(k.mesh(steel), wd.mesh(steel), lines(ln), light.mesh(new T.MeshBasicMaterial({ vertexColors: true })));
+    const turrets = buildTurrets(o, lay, s.barrels, free, L, col, dk);
+    return { o, turrets, L, B, eye: V(0, 8.6, bridge-2), stat: s };
+  }
   const iowa = s.tower === 'iowa',
     c0 = s.guns === 5 ? -0.06 : s.guns === 4 ? -0.01 : 0.03,
     tz = (c0 - 0.085) * L,

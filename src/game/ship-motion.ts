@@ -5,12 +5,18 @@ import { sea } from '../render/sea';
 import { broadside } from './weapons';
 import { boom } from '../audio/sound';
 import { WHITE, fire, jit, muzzle, smoke, tmp, tv } from '../render/particles';
-import { game } from './state';
+import { game, key, cur } from './state';
+import { floorAt } from '../world/base';
 import { shoot } from './shots';
 import { floatSub } from './submarine';
 
 /* ---------- 船と飛行機の動き ---------- */
 function floatShip(s, dt) {
+  if (s.stat.tower === 'sky' && s.pos.y > 0) {
+    s.o.position.copy(s.pos);
+    s.o.rotation.set(s.vel.y * 0.004, s.yaw, s.turn * 0.12);
+    return;
+  }
   if (s.sub) return floatSub(s, dt);
   const f = dirOf(s.yaw),
     L = s.L * 0.36,
@@ -38,8 +44,26 @@ export function moveShip(s, thr, turn, mx, dt) {
   s.turn = lerp(s.turn, turn, 1 - exp(-dt * 2.5));
   s.yaw += s.turn * dt * (s.stat.boat ? 1.05 : 0.42) * (0.35 + 0.65 * min(1, abs(s.v) / 14));
   dirOf(s.yaw, 0, s.vel).multiplyScalar(s.v);
+  const sky = s.stat.tower === 'sky';
+  if (sky) {
+    const lift = game.state === 'play' && s === game.P && cur() === s ? key.rise - key.sink : 0;
+    s.climb = toward(s.climb || 0, lift * 22, 44 * dt);
+    s.vel.y = s.climb;
+  }
   s.pos.addScaledVector(s.vel, dt);
+  if (sky && (s.pos.y !== 0 || s.vel.y !== 0) && game.state === 'play') {
+    // 船首から船尾まで地面を調べ、島の上では着水させない。
+    let floor = 0;
+    const f = dirOf(s.yaw);
+    for (let z = -32; z <= 32; z += 8) {
+      const h = floorAt(s.pos.x + f.x * z, s.pos.z + f.z * z);
+      if (h > 0) floor = max(floor, h + 10);
+    }
+    s.pos.y = clamp(s.pos.y, floor, 180);
+    if (s.pos.y === floor || s.pos.y === 180) s.vel.y = s.climb = 0;
+  }
   for (const i of game.isles) {
+    if (sky && s.pos.y > 0) break;
     const dx = s.pos.x - i.x,
       dz = s.pos.z - i.z,
       d = hypot(dx, dz),
@@ -53,7 +77,7 @@ export function moveShip(s, thr, turn, mx, dt) {
   s.pos.x = clamp(s.pos.x, -1050, 1050);
   s.pos.z = clamp(s.pos.z, -1000, 800);
   floatShip(s, dt);
-  s.wake.step(s.pos, s.yaw, s.sub ? s.v * (s.depth > 12 ? 0 : s.depth > 3 ? 0.3 : 0.8) : s.v, dt, s.L);
+  s.wake.step(s.pos, s.yaw, sky && s.pos.y > 0 ? 0 : s.sub ? s.v * (s.depth > 12 ? 0 : s.depth > 3 ? 0.3 : 0.8) : s.v, dt, s.L);
   s.puff -= dt;
   if (s.puff < 0) {
     s.puff = s.far ? 0.7 : game.FT ? 0.2 : 0.13;
@@ -70,7 +94,7 @@ export function moveShip(s, thr, turn, mx, dt) {
         -0.6,
       );
     }
-    if (abs(s.v) > 9 && !s.far && !(s.depth > 2)) {
+    if (s.pos.y <= 0 && abs(s.v) > 9 && !s.far && !(s.depth > 2)) {
       const f = dirOf(s.yaw),
         bx = s.pos.x + f.x * s.L * 0.47,
         bz = s.pos.z + f.z * s.L * 0.47;
@@ -106,7 +130,7 @@ export function aimGuns(s, at, dt) {
     t.g.rotation.y = t.rest + t.rel;
     t.ok = abs(t.rel - rel) < 0.06;
     const d = hypot(dx, dz);
-    t.bm.rotation.x = clamp(atan2(at.y - p.y, d) + ((d * GRAV) / (2 * SHELL * SHELL)) * 1.6, -0.05, 0.75);
+    t.bm.rotation.x = clamp(atan2(at.y - p.y, d) + ((d * GRAV) / (2 * SHELL * SHELL)) * 1.6, s.stat.tower === 'sky' ? -0.8 : -0.05, 0.75);
   }
 }
 export function salvo(s, at, own, dmg, spread) {

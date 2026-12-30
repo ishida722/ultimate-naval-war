@@ -47,7 +47,7 @@ export function pickLock() {
     )
       continue;
     p.copy(t.pos);
-    if (t.ship) p.y = t.sub ? 1.5 - t.depth : 4;
+    if (t.ship) p.y = t.sub ? 1.5 - t.depth : t.stat?.tower === 'sky' ? t.pos.y + 4 : 4;
     if (t.troop) p.y += 1.7;
     p.project(cam);
     const d =
