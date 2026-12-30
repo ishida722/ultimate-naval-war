@@ -10,6 +10,7 @@ import { boatSpec, cvSpec, ownSpec, shipName } from '../data/specs';
 import { RB, RBNAME, ROBO, UP, cfg, rbName } from '../data/config';
 import { BLIM, BOATGUN, GUNS, MLIM, MODGUN, MODK } from '../data/custom';
 import { game } from '../game/state';
+import { OCTO_NAME } from '../models/kaiju/shiomaru';
 import { KJHP, KJNAME, iwaName, tenName } from '../game/kaiju';
 import { setMap, showcase } from '../game/launch';
 import { DMGOAL } from '../modes/deathmatch';
@@ -314,6 +315,7 @@ pick(
     ['gou', KJNAME],
     ['ten', '空の怪獣'],
     ['iwa', '岩の怪獣'],
+    ['octo', '大ダコ・シオマル'],
     ['both', 'すべて'],
   ],
   'kj',
@@ -432,7 +434,9 @@ $('uMax').onclick = () => {
 const kjSpec = () =>
   ($('spec').textContent =
     cfg.kj === 'both'
-      ? `${KJNAME}、${tenName()}、${iwaName()}が順番に出現`
+      ? `${KJNAME}、${tenName()}、${iwaName()}、${OCTO_NAME}が順番に出現`
+      : cfg.kj === 'octo'
+        ? `${OCTO_NAME}　耐久力 ${KJHP[cfg.diff]}　スミと8本の腕で攻撃`
       : cfg.kj === 'iwa'
         ? `${iwaName()}　耐久力 ${KJHP[cfg.diff]}　岩投げ、衝撃波、突進で攻撃`
         : cfg.kj === 'gou'
@@ -452,7 +456,7 @@ export function changed(k?) {
   showTeam();
   if (k === 'kj' && cfg.kaiju === 'off') cfg.kaiju = 'on';
   save();
-  $('buildKj').hidden = cfg.kaiju === 'off' || cfg.kj === 'gou';
+  $('buildKj').hidden = cfg.kaiju === 'off' || cfg.kj === 'gou' || cfg.kj === 'octo';
   for (const n of ['kjName', 'iwaName', 'rbName']) if ($(n) !== document.activeElement) $(n).value = cfg[n];
   $('rbColor').value = cfg.rbColor;
   $('kjName').parentElement.hidden = cfg.kj === 'iwa';

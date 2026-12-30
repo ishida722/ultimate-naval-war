@@ -22,6 +22,7 @@ import { DIFF, GRAV } from '../data/rules';
 import { cfg } from '../data/config';
 import { ac, boom, burst, master } from '../audio/sound';
 import { buildKaiju } from '../models/kaiju/gouran';
+import { buildOctopus, OCTO_NAME, poseOctopus } from '../models/kaiju/shiomaru';
 import { buildTen } from '../models/kaiju/tengarou';
 import { buildIwa } from '../models/kaiju/bardgan';
 import { floorAt, ground } from '../world/base';
@@ -69,14 +70,17 @@ export function roar(v) {
 export function mkKaiju(x, z, yaw, kind = 'gou') {
   const ten = kind === 'ten',
     iw = kind === 'iwa',
-    m = ten ? buildTen() : iw ? buildIwa() : buildKaiju();
+    octopus = kind === 'octo',
+    m = octopus ? buildOctopus() : ten ? buildTen() : iw ? buildIwa() : buildKaiju();
   m.o.rotation.order = 'YXZ';
-  game.world.add(m.o, m.beam, m.core);
+  game.world.add(m.o);
+  if ('ink' in m) game.world.add(m.ink);
+  else game.world.add(m.beam, m.core);
   const s: any = {
     ...m,
     kaiju: true,
     foe: true,
-    name: ten ? tenName() : iw ? iwaName() : KJNAME,
+    name: octopus ? OCTO_NAME : ten ? tenName() : iw ? iwaName() : KJNAME,
     gy: -11,
     pos: V(x, 24, z),
     vel: V(),
@@ -94,7 +98,7 @@ export function mkKaiju(x, z, yaw, kind = 'gou') {
   s.hp = s.max;
   return s;
 }
-const KINDS = ['gou', 'ten', 'iwa'],
+const KINDS = ['gou', 'ten', 'iwa', 'octo'],
   nextKind = () => {
     if (!game.kjNext)
       game.kjNext =
@@ -158,7 +162,7 @@ function kjSpawn() {
         ? `警報！ ${game.kj.name}が出現！`
         : game.kj.ten
           ? `警報！ 空から${game.kj.name}が襲来！`
-          : '警報！ 海の中から怪獣が出現！',
+          : `警報！ 海の中から${game.kj.name}が出現！`,
       3,
     );
     return;
@@ -168,6 +172,16 @@ function kjSpawn() {
 export const hitK = (p, m = 0) => {
   if (!game.kj || game.kj.hp <= 0 || game.kj.rise < 0.6) return false;
   const d = hypot(p.x - game.kj.pos.x, p.z - game.kj.pos.z);
+  if (game.kj.octopus) {
+    const k = game.kj;
+    const y = p.y - k.o.position.y;
+    if (y < -8-m || y > 65+m || d > 90+m) return false;
+    if (d < 23+m && y < 56+m) return true;
+    for (const arm of k.arms)
+      for (let i = 0; i < arm.points.length; i++)
+        if (p.distanceToSquared(arm.points[i]) < (7 - i*0.38 + m)**2) return true;
+    return false;
+  }
   if (game.kj.iwa) {
     const y = p.y - game.kj.gy;
     return (
@@ -214,7 +228,9 @@ export function stepKaiju(dt) {
     k.rise -= dt * 0.16;
     if (random() < dt * 5) blast(k.o.localToWorld(V(rnd(-10, 10), rnd(12, 50), rnd(-9, 9))), 1.3);
     if (k.rise <= 0) {
-      game.world.remove(k.o, k.beam, k.core);
+      game.world.remove(k.o);
+      if (k.octopus) game.world.remove(k.ink);
+      else game.world.remove(k.beam, k.core);
       game.kj = null;
       if (k.more && !game.tEnd) game.kjT = 9;
       return;
@@ -225,12 +241,13 @@ export function stepKaiju(dt) {
   }
   const w = clamp(hypot(k.vel.x, k.vel.z) / 9, 0, 1);
   k.vel.set(0, 0, 0);
+  if (k.octopus && game.state === 'menu') return poseOctopus(k);
   if (k.iwa) moveIwa(k, dt, me, d, dx, dz, r, up, live);
   else if (k.ten) moveTen(k, dt, me, d, dx, dz, r, up, live);
   else if (up && !k.fire) {
     const e = wrap(atan2(-dx, -dz) - k.yaw);
     k.yaw += clamp(e, -0.5 * dt, 0.5 * dt);
-    if (r > (game.flying ? 70 : 85) && !k.chg) dirOf(k.yaw, 0, k.vel).multiplyScalar(10 * d.speed);
+    if (r > (k.octopus ? 60 : game.flying ? 70 : 85) && !k.chg) dirOf(k.yaw, 0, k.vel).multiplyScalar(10 * d.speed);
     k.pos.addScaledVector(k.vel, dt);
     for (const i of game.isles) {
       const x = k.pos.x - i.x,
@@ -255,6 +272,7 @@ export function stepKaiju(dt) {
           e.pos.z = k.pos.z + (z / q) * m;
         }
       }
+  if (k.octopus) return stepOctopus(k, dt, me, d, r, live && up);
   // 光線
   const M = () => k.head.localToWorld(V(0, -2.4, -13));
   if (
@@ -979,4 +997,65 @@ function poseTen(k, dt, dx, dz, dead, up, w) {
       0.5,
       -0.6,
     );
+}
+
+
+// スミは発射時の位置を狙う。着弾までに動けば避けられる。
+function stepOctopus(k, dt, me, difficulty, distance, live) {
+  if (!live) {
+    k.ink.visible = false;
+    k.lift = k.swing = 0;
+    poseOctopus(k);
+    return;
+  }
+  if (!k.strike && (k.cd -= dt) < 0 && distance < 430 && !k.ink.visible) {
+    k.strike = distance < 78 && abs(me.pos.y) < 20 ? 'arm' : 'ink';
+    k.timer = 0;
+    say(k.strike === 'arm' ? '腕を振り下ろすぞ！ 離れよう' : 'スミが来るぞ！ 横によけよう', 1.6);
+  }
+  if (k.strike) k.timer += dt;
+  if (k.strike === 'arm') {
+    k.lift = smooth(0, 0.9, k.timer) * (1 - smooth(1, 1.4, k.timer));
+    k.swing = smooth(1, 1.45, k.timer) * (1 - smooth(1.6, 2.2, k.timer));
+  }
+  poseOctopus(k);
+  if (k.strike === 'arm' && k.timer >= 1.45 && !k.slammed) {
+    k.slammed = true;
+    let hit = false;
+    for (const arm of [k.arms[0], k.arms[7]]) {
+      const tip = arm.points[10];
+      splash(V(tip.x, 1, tip.z), 2.4);
+      for (const point of arm.points) if (point.distanceTo(me.pos) < 19) hit = true;
+    }
+    if (hit) {
+      hurt(me, 14 * difficulty.dmg);
+      game.shake = max(game.shake, 0.85);
+    }
+  }
+  if (k.strike === 'arm' && k.timer >= 2.2) {
+    k.slammed = false;
+    k.strike = null;
+    k.cd = 3.6;
+  }
+  if (k.strike === 'ink' && k.timer >= 1) {
+    k.inkStart = k.o.localToWorld(V(0, 16, -25));
+    k.inkTarget = me.pos.clone();
+    k.inkTime = 0;
+    k.inkDuration = clamp(distance / 125, 1.1, 3);
+    k.ink.visible = true;
+    k.strike = null;
+    k.cd = 6;
+  }
+  if (k.ink.visible) {
+    const u = min(1, (k.inkTime += dt) / k.inkDuration);
+    const p = k.ink.position.lerpVectors(k.inkStart, k.inkTarget, u);
+    p.y += 112 * u * (1-u);
+    smoke.put(p, V(), 0.62, 6, 10, [0.08,0.01,0.15], 0.8);
+    if (u === 1) {
+      k.ink.visible = false;
+      for (let i = 0; i < 22; i++)
+        smoke.put(p, V(rnd(-15,15),rnd(3,18),rnd(-15,15)), 2.4, 11, 26, [0.045,0.012,0.085], 0.85);
+      if (p.distanceTo(me.pos) < 22) hurt(me, 9 * difficulty.dmg);
+    }
+  }
 }

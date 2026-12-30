@@ -13,10 +13,10 @@ export function camera(dt, now) {
   if (game.state === 'menu') {
     if (game.focus === 'kaiju' && game.kj) {
       const a = game.kj.yaw + PI + sin(now * 0.00025) * 0.75,
-        q = (tall ? 140 : 134) * (game.kj.ten ? 1.28 : 1);
+        q = (tall ? 140 : 134) * (game.kj.octopus ? (tall ? 1.28 : 1.42) : game.kj.ten ? 1.28 : 1);
       cam.fov = tall ? 62 : 46;
-      cam.position.set(230 + sin(a) * q, game.kj.ten ? 30 : 24, 150 + cos(a) * q);
-      cam.lookAt(230, game.kj.ten ? 46 : 33, 150);
+      cam.position.set(230 + sin(a) * q, game.kj.octopus ? 51 : game.kj.ten ? 30 : 24, 150 + cos(a) * q);
+      cam.lookAt(230, game.kj.octopus ? 27 : game.kj.ten ? 46 : 33, 150);
       cam.setViewOffset(
         game.W,
         game.H,
