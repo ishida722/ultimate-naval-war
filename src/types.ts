@@ -334,6 +334,7 @@ export interface GameState {
   airCount: number;
   tankCount: number;
   front: boolean;
+  frontHold: number;
   strikes: ((dt:number)=>boolean)[];
   IB: any;
   FT: any;

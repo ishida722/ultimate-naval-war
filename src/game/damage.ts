@@ -67,7 +67,7 @@ export function hurt(e, d, ally?) {
     e.tur.position.y += 0.35;
     e.gun.rotation.x = -0.25;
     game.burnt.push(e);
-    if (game.tankCount && !game.tanks.length) return finish(true);
+    if (!game.front && game.tankCount && !game.tanks.length) return finish(true);
     say('敵戦車を撃破！');
   } else if (e.pal) {
     game.pals.splice(game.pals.indexOf(e), 1);
@@ -208,9 +208,10 @@ export function finish(win, pt?) {
     return;
   }
   if (game.front) {
-    say(win ? "敵戦車をすべて撃破！" : "作戦失敗…",3);
+    say(win ? (game.airs.length ? '空襲をしのいだ！' : '敵部隊をすべて倒した！') : '作戦失敗…', 3);
     $("endT").textContent = win ? "勝利" : "敗北";
-    $("endS").textContent = "敵の戦車を" + (game.tankCount-game.tanks.length) + "台倒しました。";
+    $('endS').textContent = `味方の戦果　戦車${5-game.tanks.length}台　歩兵${10-game.men.length}人　航空機${5-game.airs.length}機` +
+      (cur() === game.P ? `　戦艦${1-game.foes.length}隻` : '');
     return;
   }
   if (game.tankCount) {

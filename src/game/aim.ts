@@ -19,7 +19,7 @@ export function pickLock() {
     ...game.airs,
     ...game.tanks,
     ...(game.ES && !cur().stat.liner ? game.ES.bergs.filter(b => b.pos.distanceTo(cur().pos) < 340) : []),
-    ...(game.riding || game.flying ? game.men : []),
+    ...(game.front || game.riding || game.flying ? game.men : []),
     ...(game.base.hp <= 0 ? [] : game.riding && (game.land.tank || game.land.robot) ? game.parts : [game.base]),
   ]) {
     if (t.sub && hid(t) && t.pos.distanceTo(cur().pos) > SONAR) continue;
@@ -28,7 +28,7 @@ export function pickLock() {
       p.dot(f) < 0 ||
       t.pos.distanceTo(cur().pos) >
         (t.troop
-          ? game.flying
+          ? game.front && cur().ship ? 600 : game.flying
             ? 260
             : cur().cls === 'sniper'
               ? 340

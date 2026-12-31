@@ -1,3 +1,4 @@
+import { HOLD_SECONDS } from '../modes/front';
 import type { Entity } from '../types';
 import { $, PI, abs, atan2, clamp, cos, dirOf, hypot, max, min, random, rnd, sin, wrap } from '../core/util';
 import { nearBase } from '../world/landing';
@@ -184,7 +185,7 @@ export function hud() {
       game.DM && [game.DM.s, game.DM.me, Math.ceil(game.DM.t)],
       game.troops.length,
       game.men.length,
-      game.IB?.me,
+      game.IB?.me, Math.floor(game.frontHold),
       game.atanks.length,
       !!game.craft?.sling,
     ].join();
@@ -317,6 +318,14 @@ export function hud() {
       $('baseN').textContent = game.airs.length + '機';
       $('baseB').style.width = (100 * game.airs.length / game.airCount) + '%';
       $('foes').textContent = '撃墜 ' + (game.airCount - game.airs.length) + '機';
+    } else if (game.front) {
+      const left = game.tanks.length + game.men.length + game.foes.length;
+      const hold = game.frontHold > 0;
+      $('baseL').textContent = hold ? '守りきろう' : '地上と海の敵';
+      $('baseN').textContent = hold ? Math.max(0, Math.ceil(HOLD_SECONDS - game.frontHold)) + '秒' : String(left);
+      $('baseB').style.width = 100 * (hold ? Math.max(0, 1 - game.frontHold / HOLD_SECONDS) : left / (me === game.P ? 16 : 15)) + '%';
+      $('foes').textContent = `敵　戦車${game.tanks.length}　歩兵${game.men.length}　飛行機${game.airs.length}` +
+        (game.foes.length ? '　戦艦1' : '');
     } else if (game.tankCount) {
       $('baseL').textContent = '敵の戦車';
       $('baseN').textContent = game.tanks.length + '台';
@@ -519,13 +528,13 @@ export function hud() {
     if ((!game.FT || t.flag) && !(game.ES && t === game.ES.tt)) O.fillText(t.flag ? '味方の旗艦' : '味方', x, y - 5);
     O.shadowBlur = 0;
   }
-  if (game.riding || (game.flying && game.craft.stat.heli))
+  if (game.front || game.riding || (game.flying && game.craft.stat.heli))
     for (const [L, c] of [
       [game.men, '#ff4b5c'],
       [game.troops, '#6db8ff'],
     ] as [Entity[], string][])
       for (const t of L) {
-        if (t.me || t.pos.distanceTo(me.pos) > 260) continue;
+        if (t.me || t.pos.distanceTo(me.pos) > (game.front && t.foe ? 600 : 260)) continue;
         tmp.copy(t.pos);
         tmp.y += t.how === 'para' ? 14 : 4;
         if (tv.copy(tmp).sub(cam.position).dot(dirOf(cam.rotation.y, cam.rotation.x)) < 0) continue;
@@ -545,7 +554,7 @@ export function hud() {
         O.lineTo(x + 5, y - 4);
         O.fill();
       }
-  if (game.IB && game.men.length) {
+  if ((game.IB || (game.front && !game.tanks.length)) && game.men.length) {
     let n = null,
       b = 1e9;
     for (const t of game.men) {
@@ -753,7 +762,7 @@ export function hud() {
   game.pals.forEach(f => dot(f.pos, '#6db8ff', f.ship ? 4 : 2.5));
   if (!game.IB) game.troops.forEach(f => dot(f.pos, '#7dff9a', 1.6));
   else game.troops.forEach(f => f.me || dot(f.pos, '#6db8ff', 2.5));
-  if (game.riding || game.flying) game.men.forEach(f => dot(f.pos, '#ff4b5c', game.IB ? 2.5 : 1.4));
+  if (game.front || game.riding || game.flying) game.men.forEach(f => dot(f.pos, '#ff4b5c', game.IB ? 2.5 : 1.4));
   game.foes.forEach(f => {
     if (!(f.sub && hid(f) && f.pos.distanceTo(me.pos) > SONAR)) dot(f.pos, f.sub ? '#ff9d3c' : '#ff4b5c', 4);
   });

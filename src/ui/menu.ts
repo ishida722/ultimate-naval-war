@@ -518,7 +518,7 @@ export function changed(k?) {
   for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = cfg.game !== 'inf' && !(front && cfg.frontRole === 'inf');
   $('solT').textContent = MANC[cfg.sol].t;
   $('rule').textContent =
-    front ? '歩兵20人、戦車10台、航空機10機の大決戦！ 赤い輪をよけながら敵戦車5台を倒そう。戦艦に乗らないときは「援護砲撃」で助けを呼べるよ。'
+    front ? '歩兵20人、戦車10台、航空機10機の大決戦！ 敵の戦車・歩兵・戦艦を全部倒し、残った敵機から30秒守ろう。敵機も全部倒せばすぐ勝ち！戦艦に乗らないときは「援護砲撃」で助けを呼べるよ。'
       : cfg.game === 'dogfight'
       ? '「航空機」で好きな機体を選んで空からスタート！ 敵機を全部落とせば勝ち。戦闘機や空中船がおすすめ。'
       : cfg.game === 'armor'

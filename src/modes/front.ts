@@ -13,7 +13,7 @@ import { boom } from '../audio/sound';
 import { blast, muzzle } from '../render/particles';
 import { skin } from '../render/materials';
 import { bombG } from '../game/shots';
-import { hurt } from '../game/damage';
+import { finish, hurt } from '../game/damage';
 import { say } from '../ui/message';
 
 export function startFront() {
@@ -128,9 +128,20 @@ export function flyBomber(a,dt:number) {
   game.strikes.push(strike(a.foe,a.pos.clone(),t.pos,true));
 }
 
+export const HOLD_SECONDS = 30;
+export function checkFront(dt: number) {
+  if (game.tEnd || game.state !== 'play') return;
+  if (game.IB && !game.troops.length) return finish(false);
+  if (game.tanks.length || game.men.length || game.foes.length) return;
+  if (!game.airs.length) return finish(true);
+  if (!game.frontHold) say('あと30秒守ろう！ 敵機を全部落としても勝ち！', 3);
+  game.frontHold += dt;
+  if (game.frontHold >= HOLD_SECONDS) finish(true);
+}
+
 export function frontTarget(a) {
   const enemies = a.foe ? [...game.pals,...(game.flying ? [game.craft]:[])] : game.airs;
-  if (!enemies.length) enemies.push(...(a.foe ? [...game.atanks,...game.troops] : game.tanks));
+  if (!enemies.length) enemies.push(...(a.foe ? [...game.atanks,...game.troops,...(game.land?.tank ? [game.land] : [])] : [...game.tanks,...game.men]));
   return enemies.sort((b,c)=>b.pos.distanceToSquared(a.pos)-c.pos.distanceToSquared(a.pos))[0];
 }
 
@@ -139,8 +150,8 @@ export function requestSupport() {
   if (!game.front || game.state !== 'play' || game.tEnd || cur()===s || s.cd>0) return;
   const me = cur();
   const t = game.lock?.hp>0 && (game.lock.tank || game.lock.troop) ? game.lock :
-    [...game.tanks].sort((a,b)=>a.pos.distanceTo(me.pos)-b.pos.distanceTo(me.pos))[0];
-  if (!t) return;
+    [...(game.tanks.length ? game.tanks : game.men)].sort((a,b)=>a.pos.distanceTo(me.pos)-b.pos.distanceTo(me.pos))[0];
+  if (!t) return say('地上の敵はもういないよ！', 1.5);
   s.support = t.pos.clone();
   s.cd = 12;
   $('support').disabled = true;

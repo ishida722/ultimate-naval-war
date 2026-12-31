@@ -39,6 +39,7 @@ function wipe() {
   game.airCount = 0;
   game.tankCount = 0;
   game.front = false;
+  game.frontHold = 0;
   game.strikes = [];
   game.IB = null;
   game.troops = [];
@@ -298,7 +299,7 @@ export function launch() {
   game.toolsY = $('tools').getBoundingClientRect().bottom;
   view();
   say(
-    front ? '陸上大決戦！ 敵戦車5台を倒そう。赤い輪に注意！' : dogfight ? `空中戦！ 敵機${game.airCount}機を落とそう` : armor ? `戦車戦！ 敵の戦車${game.tankCount}台を倒そう` : es
+    front ? '陸上大決戦！ 敵の戦車・歩兵・戦艦を倒そう！' : dogfight ? `空中戦！ 敵機${game.airCount}機を落とそう` : armor ? `戦車戦！ 敵の戦車${game.tankCount}台を倒そう` : es
       ? 'タイタニックを目的地まで守ろう！'
       : ft
         ? '艦隊決戦！ 敵の艦隊を全部沈めよう'
