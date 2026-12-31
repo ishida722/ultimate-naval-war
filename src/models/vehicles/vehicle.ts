@@ -4,6 +4,17 @@ import { TANKS } from '../../data/vehicles';
 import { steel } from '../../render/materials';
 import { Kit, oval, shade } from '../kit';
 
+// 砲塔にまとめて描画し、発射位置を砲塔のローカル座標で返す。
+export function roofGun(u: Kit, x: number, y: number, z: number) {
+  const metal = '#24292b';
+  u.cyl(x, y - 0.24, z, 0.07, 0.12, 0.46, metal);
+  u.box(x, y, z, 0.21, 0.23, 0.65, metal);
+  u.box(x + 0.22, y - 0.06, z, 0.26, 0.29, 0.35, '#62623b');
+  u.cyl(x, y, z - 0.8, 0.05, 0.05, 1, metal, -PI / 2);
+  u.cyl(x, y, z - 1.3, 0.075, 0.075, 0.16, '#111416', -PI / 2);
+  return new T.Vector3(x, y, z - 1.38);
+}
+
 // 装甲車、自走砲、車両。[y,z] の側面の形を左右に押し出して作る
 export function buildVeh(name, foe) {
   const s = TANKS[name],
@@ -93,6 +104,7 @@ export function buildVeh(name, foe) {
     b.box(0.26, -0.02, 0.12, 0.26, 0.26, 0.36, dk);
     b.box(0, -0.05, 0.65, 0.34, 0.06, 0.05, black);
   };
+  let mg: T.Vector3 | undefined;
   let ty = 1.9,
     tz = 0,
     gy = 0.35,
@@ -305,8 +317,7 @@ export function buildVeh(name, foe) {
       hatch(u, -0.5, 0.9, 0.7);
       u.box(-0.55, 1.08, -0.55, 0.36, 0.4, 0.4, a);
       u.box(-0.55, 1.1, -0.76, 0.24, 0.24, 0.03, glass);
-      u.box(0.5, 1.25, 0.35, 0.13, 0.16, 0.55, black);
-      u.cyl(0.5, 1.27, -0.1, 0.03, 0.03, 0.9, black, -PI / 2);
+      mg = roofGun(u, 0.5, 1.34, 0.6);
       smokes(1.42, 0.55, 0.1);
       ant(u, -0.95, 0.8, 1.9);
       ant(u, 0.95, 0.8, 1.9);
@@ -370,8 +381,7 @@ export function buildVeh(name, foe) {
       u.box(-0.6, 1.18, -0.6, 0.5, 0.42, 0.5, c);
       u.box(-0.6, 1.2, -0.86, 0.34, 0.26, 0.03, glass);
       u.box(0.35, 1.12, -0.5, 0.26, 0.36, 0.3, a);
-      u.box(0.55, 1.36, 0.25, 0.13, 0.16, 0.6, black);
-      u.cyl(0.55, 1.38, -0.25, 0.03, 0.03, 1, black, -PI / 2);
+      mg = roofGun(u, 0.55, 1.42, 0.45);
       smokes(1.55, 0.6, 0.5);
       ant(u, -1.1, 0.85, 2.1);
       ant(u, 1.1, 0.85, 2.1);
@@ -413,8 +423,7 @@ export function buildVeh(name, foe) {
       u.box(0, 0.42, 1.9, 1.6, 0.42, 0.5, dk);
       hatch(u, 0.48, 0.86, 0.35, 0.42);
       hatch(u, -0.45, 0.84, 0.45, 0.36);
-      u.box(0.5, 1.2, 0.1, 0.13, 0.16, 0.55, black);
-      u.cyl(0.5, 1.22, -0.35, 0.03, 0.03, 0.95, black, -PI / 2);
+      mg = roofGun(u, 0.48, 1.3, 0.35);
       u.box(-0.98, 0.48, -1.35, 0.66, 0.62, 0.36, c);
       u.box(-0.98, 0.48, -1.545, 0.54, 0.5, 0.03, '#3b1f22');
       u.box(-0.4, 0.92, -0.35, 0.3, 0.22, 0.28, a);
@@ -1231,8 +1240,7 @@ export function buildVeh(name, foe) {
       u.cyl(0.4, 1.2, 0.3, 0.22, 0.28, 0.4, dk);
       u.box(0.4, 1.45, 0.3, 0.36, 0.34, 0.4, a);
       u.box(0.4, 1.46, 0.09, 0.26, 0.2, 0.03, glass);
-      u.box(-0.45, 1.3, 0.6, 0.24, 0.3, 0.7, dk);
-      u.cyl(-0.45, 1.34, 0, 0.035, 0.035, 1, black, -PI / 2);
+      mg = roofGun(u, -0.45, 1.36, 0.6);
       u.cyl(0, 1.5, 1.5, 0.14, 0.18, 0.6, dk);
       ant(u, 0.7, 0.9, 2);
       barrel(5.6, 0.125, 0, { sl: 1 });
@@ -1469,8 +1477,7 @@ export function buildVeh(name, foe) {
     }
     hatch(u, 0.48, 0.9, 0.3, 0.36);
     hatch(u, -0.48, 0.88, 0.35, 0.34);
-    u.box(0.48, 1.2, 0.1, 0.13, 0.16, 0.6, black);
-    u.cyl(0.48, 1.22, -0.45, 0.035, 0.035, 1.1, black, -PI / 2);
+    mg = roofGun(u, 0.48, 1.34, 0.3);
     for (const q of [-1, 1])
       for (let i = 0; i < 4; i++) u.cyl(q * 1.32, 0.4, 0.0 + i * 0.17, 0.055, 0.055, 0.32, black, -0.6, 0, -q * 0.7);
     ant(u, -0.8, 0.6, 1.4);
@@ -1493,5 +1500,5 @@ export function buildVeh(name, foe) {
   tur.position.set(tx, ty, tz);
   o.add(k.mesh(steel), tur);
   if (s.big) o.scale.setScalar(1);
-  return { o, tur, gun, gl, ...more, stat: s };
+  return { o, tur, gun, mg, gl, ...more, stat: s };
 }

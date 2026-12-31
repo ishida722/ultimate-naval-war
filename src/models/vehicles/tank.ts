@@ -3,7 +3,7 @@ import { PI } from '../../core/util';
 import { TANKS } from '../../data/vehicles';
 import { steel } from '../../render/materials';
 import { Kit, oval, shade } from '../kit';
-import { buildVeh } from './vehicle';
+import { buildVeh, roofGun } from './vehicle';
 
 /* ---------- 戦車と上陸用ホバークラフト ---------- */
 export function buildTank(name, foe) {
@@ -139,8 +139,7 @@ export function buildTank(name, foe) {
   }
   u.cyl(0.5, 1.05, 0.45, 0.38, 0.42, 0.24, dk);
   u.cyl(-0.5, 1, 0.55, 0.36, 0.36, 0.08, dk);
-  u.cyl(0.5, 1.42, 0.1, 0.035, 0.035, 1.1, black, -PI / 2);
-  u.box(0.5, 1.36, 0.45, 0.13, 0.18, 0.5, black);
+  const mg = roofGun(u, 0.5, 1.52, 0.45);
   for (const q of [-1, 1]) u.cyl(q * 0.95, 1.9, 1.5, 0.012, 0.025, 2.1, black);
   for (const side of [-1,1]) {
     if (s.turret === 'box') {
@@ -207,5 +206,5 @@ export function buildTank(name, foe) {
   }
   const belt=beltKit.mesh(steel);
   o.add(belt);
-  return { belt: name.startsWith('装甲列車') ? null : belt, extra, rail: name === '装甲列車 てつはや', o, tur, gun, gl: gl + 0.3, stat: s };
+  return { belt: name.startsWith('装甲列車') ? null : belt, extra, mg, rail: name === '装甲列車 てつはや', o, tur, gun, gl: gl + 0.3, stat: s };
 }

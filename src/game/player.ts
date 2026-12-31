@@ -264,6 +264,18 @@ export function player(dt) {
       game.lookYaw += wrap(l.yaw - y);
       const at = aimPoint(),
         ok = aimTank(l, at, dt);
+      if (l.mg) {
+        l.mgCd = max(0, (l.mgCd || 0) - dt);
+        const trigger = key.cargo || game.cargoReq > 0;
+        game.cargoReq = 0;
+        if (trigger && ok && !l.mgCd) {
+          l.mgCd = 0.09;
+          const p = l.tur.localToWorld(l.mg.clone());
+          shoot(p, at, true, 2, false, 0.005, l);
+          fire.put(p, V(), 0.06, 0.8, 1.4, [5, 3, 1], 1);
+          boom(p, 0.3, 'mg');
+        }
+      }
       if (l.stat.laser) laser(l, want && ok, dt, l.stat.laser, at, [l.gun.localToWorld(V(0, 0, -l.gl))]);
       else if (want && game.cd <= 0 && ok) {
         game.cd = l.stat.load;

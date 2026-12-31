@@ -221,6 +221,7 @@ export function hud() {
             : '攻撃';
     const sky = altitude !== null,
       hv = game.flying && game.craft.stat.heli,
+      mg = game.riding && !!game.land.mg,
       rb = game.riding && !!game.land.robot,
       dv = game.flying && !!game.craft.stat.dive,
       od = game.flying && !!game.craft.stat.ord,
@@ -267,8 +268,9 @@ export function hud() {
     {
       const tr = game.flying && game.craft.stat.tr;
       const rf = !!me.troop && game.land.cls === 'radio';
-      $('cargo').hidden = !tr && !rw && !od && !dcb && !rf;
-      if (rf) $('cargo').textContent = '増援';
+      $('cargo').hidden = !tr && !rw && !od && !dcb && !rf && !mg;
+      if (mg) $('cargo').textContent = '機銃';
+      else if (rf) $('cargo').textContent = '増援';
       else if (dcb) $('cargo').textContent = '爆雷';
       else if (rw) $('cargo').textContent = '発艦';
       else if (od) $('cargo').textContent = '爆弾';
@@ -286,7 +288,7 @@ export function hud() {
       if (!rb) $('rise').release();
     }
     $('keys').textContent =
-      `WASD：移動　ドラッグ：照準　Space：${$('fire').textContent}${sky ? landing === 'down' ? '　R：離陸' : landing ? '　R：上昇　F：着陸' : '　R：上昇　F：下降' : dl ? '　E：発艦' : hl ? `　E：${lt}${hv ? '　R：上昇　F：下降' : rb ? '　R：ジャンプ' : sb ? '　R：浮上　F：潜航' : ''}` : ''}　${game.IB && game.land.cls === 'radio' ? 'G：増援　' : dcb ? 'G：爆雷　' : rw ? 'G：発艦　' : od ? 'G：爆弾　' : game.flying && game.craft.stat.tr ? `G：${$('cargo').textContent === '戦車' ? '戦車' : '戦車を降ろす'}　` : ''}${game.IB || game.airCount || game.tankCount ? '' : (game.FT ? '1 2 3' : '1 2 3 4') + '：乗り換え　'}V：視点`;
+      `WASD：移動　ドラッグ：照準　Space：${$('fire').textContent}${sky ? landing === 'down' ? '　R：離陸' : landing ? '　R：上昇　F：着陸' : '　R：上昇　F：下降' : dl ? '　E：発艦' : hl ? `　E：${lt}${hv ? '　R：上昇　F：下降' : rb ? '　R：ジャンプ' : sb ? '　R：浮上　F：潜航' : ''}` : ''}　${mg ? 'G：機銃　' : game.IB && game.land.cls === 'radio' ? 'G：増援　' : dcb ? 'G：爆雷　' : rw ? 'G：発艦　' : od ? 'G：爆弾　' : game.flying && game.craft.stat.tr ? `G：${$('cargo').textContent === '戦車' ? '戦車' : '戦車を降ろす'}　` : ''}${game.IB || game.airCount || game.tankCount ? '' : (game.FT ? '1 2 3' : '1 2 3 4') + '：乗り換え　'}V：視点`;
     $('who').textContent = nm + (landing === 'down' ? '　着陸中' : altitude === null ? '' : '　高度 ' + altitude + 'm') + (sb ? `　${DEPN[game.P.lv]}` : '') + (cfg.power === 'on' ? ' ★強化中' : '');
     $('hpN').textContent = Math.ceil(me.hp);
     $('hpB').style.width = (me.hp / me.max) * 100 + '%';
