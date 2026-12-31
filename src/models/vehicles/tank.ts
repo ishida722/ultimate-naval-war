@@ -161,5 +161,33 @@ export function buildTank(name, foe) {
   tur.add(u.mesh(steel), gun);
   tur.position.set(0, ty, tz);
   o.add(k.mesh(steel), tur);
-  return { o, tur, gun, gl: gl + 0.3, stat: s };
+  const extra = [];
+  if (name === '五連砲戦車 ごうらい') {
+    const armor = new Kit();
+    armor.box(0,1.45,0,7.4,1.25,9.5,dk);
+    for (const x of [-2.6,2.6]) for(const z of [-3,3]) {
+      const t = tur.clone();
+      t.position.set(x,2.15,z);
+      t.scale.setScalar(0.58);
+      o.add(t);
+      extra.push(t);
+    }
+    tur.position.y += 1.5;
+    o.add(armor.mesh(steel));
+  }
+  if (name === '装甲列車 てつはや') {
+    const train = new Kit();
+    for(const z of [0,9]) {
+      train.box(0,1.75,z,4.1,1.5,8.6,c);
+      train.box(0,1.1,z,4.3,0.28,8.8,a);
+      for(const x of [-2,2]) for(const dz of [-3,-1,1,3])
+        train.cyl(x,0.65,z+dz,0.69,0.69,0.5,black,0,0,PI/2);
+    }
+    train.box(0,3.2,9,3.8,2.1,7,dk);
+    train.box(0,3.6,9,3.9,0.65,6.7,'#80d4ee');
+    train.box(0,4.4,9,4.2,0.25,7.4,a);
+    tur.position.y += 0.7;
+    o.add(train.mesh(steel));
+  }
+  return { extra, rail: name === '装甲列車 てつはや', o, tur, gun, gl: gl + 0.3, stat: s };
 }

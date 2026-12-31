@@ -292,7 +292,7 @@ export function launch() {
   document.querySelector('#modes [data-m=ship]').textContent = flag();
   document.querySelector<HTMLElement>('#modes [data-m=land]').textContent = es
     ? '客船'
-    : cfg.tank === ROBO
+    : game.P.stat.kind === 'hangar' || cfg.tank === ROBO
       ? 'ロボット'
       : '上陸';
   if (es && game.P === game.ES.tt) document.querySelector('#modes [data-m=ship]').textContent = '駆逐艦';

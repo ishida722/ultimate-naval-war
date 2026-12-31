@@ -160,6 +160,10 @@ export function buildSub(name, foe, own) {
   mast.cyl(0.12, top + sh + 1.5, sz - 0.5, 0.1, 0.12, 3.4, '#7d878b');
   mast.box(0.12, top + sh + 3.1, sz - 0.55, 0.24, 0.42, 0.3, black);
   mast.cyl(-0.25, top + sh + 1, sz + 0.35, 0.07, 0.08, 2.4, dk);
+  if (s.wing) {
+    k.box(0, top+2.5,-17,5,0.4,25,dk);
+    for(let i=-28;i<-5;i+=4) k.box(0,top+2.74,i,0.3,0.05,2,'#ffcb52');
+  }
   const ms = mast.mesh(steel);
   o.add(k.mesh(steel), ms);
   if (ln.length) o.add(lines(ln));
@@ -191,6 +195,7 @@ export function buildSub(name, foe, own) {
     eye: V(0, top + sh + 1.2, sz - 1),
     stat: s,
     sub: true,
+    runs: s.wing ? [0,1].map(()=>({a:V(0,top+2.8,-6),b:V(0,top+2.8,-29),yaw:0})) : null,
     vls: s.mis
       ? Array.from({ length: s.mis }, (_, i) => [
           (i % 2 ? 0.6 : -0.6) * (c === 'typhoon' ? 2 : 1),

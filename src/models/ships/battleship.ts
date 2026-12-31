@@ -1,3 +1,5 @@
+import { buildPlane } from '../planes/index';
+import { buildRobot } from '../robot';
 import { buildWorkshop } from './workshop';
 import * as T from 'three';
 import { PI, V, lerp, max, sin, smooth } from '../../core/util';
@@ -116,6 +118,51 @@ export function buildShip(name, foe, own) {
       k.cyl(q * 0.8, free + 0.75, -L * 0.4, 0.3, 0.36, 0.5, dk);
       k.box(q * 0.8, free + 0.8, -L * 0.44, 0.14, 0.12, L * 0.07, black);
     }
+  }
+  if (s.kind === 'cloud' || s.kind === 'hangar') {
+    const flying = s.kind === 'cloud', gold = '#ffb436', ice = '#73edff';
+    k.box(0, 3.3, 3, 10, 2.3, 55, dk);
+    k.box(0, 4.6, 3, 17, 0.5, 56, '#384957');
+    for (const q of [-1, 1]) {
+      k.box(q*8.2, 4.9, 3, 0.25, 0.1, 56, gold);
+      for (const z of [-16, 17]) {
+        k.box(q*7, 2.7, z, 7, 1, 3, col);
+        if (flying) {
+          k.cyl(q*12, 3, z, 4, 3.4, 2, dk);
+          k.cyl(q*12, 4, z, 3.6, 3.6, 0.2, ice);
+          k.cyl(q*12, 4.3, z, 1.6, 2.7, 0.4, col);
+          k.cyl(q*12, 1.8, z, 3, 2.5, 0.6, ice);
+        }
+      }
+      if (flying) {
+        for (let z=-22; z<30; z+=5) k.box(q*3, 4.88, z, 0.17, 0.05, 3, '#fff');
+        const jet = buildPlane(s.jet,false).o;
+        jet.scale.setScalar(0.48);
+        jet.position.set(q*4,5.8,23);
+        o.add(jet);
+      } else {
+        k.box(q*6,10,4,2,10,15,col);
+        k.box(q*6,15,4,2.4,0.6,16,gold);
+        k.box(q*6,9,12,1,7,0.3,ice);
+      }
+    }
+    const x = flying ? 6 : 0, z = flying ? 6 : -13;
+    k.box(x, 8, z, 3.8, 6.4, 8, col);
+    k.box(x, 11, z, 4.3, 1, 8.4, ice);
+    k.box(x, 11.8, z, 4.6, 0.6, 9, dk);
+    k.cyl(x,14,z,0.15,0.35,5,dk);
+    k.box(x,16,z,4,0.5,1,gold);
+    const cargo = flying ? null : buildRobot().o;
+    if (cargo) {
+      cargo.position.set(0,4.9,5);
+      cargo.rotation.y = PI;
+      o.add(cargo);
+      k.box(0,18,4,14,0.8,14,dk);
+    }
+    o.add(k.mesh(steel),wd.mesh(steel),lines(ln));
+    const turrets = buildTurrets(o,[[-0.39,0.5]],2,free,L,col,dk);
+    const runs = flying ? [-3,2].map(x=>({a:V(x,5,18),b:V(x,5,-24),yaw:0})) : null;
+    return { o, turrets, L, B, eye: V(x,11,z-4.5), stat:s, runs, cargo };
   }
   if (s.kind === 'supply') {
     const white = '#f2f5e8', yellow = '#ffac28', glass = '#153747';

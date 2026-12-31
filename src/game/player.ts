@@ -326,6 +326,7 @@ export function player(dt) {
     }
     if (game.P.runs && (key.cargo || game.cargoReq > 0) && game.cargoCd <= 0) {
       game.cargoReq = 0;
+      if (game.P.sub && (game.P.depth > 0.6 || game.P.lv)) return say('浮上してから発艦しよう！');
       game.cargoCd = launchWing(game.P) ? 1.8 : 1;
     }
     if (game.P.sub) {
@@ -394,6 +395,7 @@ export function go(m) {
     cur().hp <= 0
   )
     return;
+  if (m === 'air' && game.P.sub && game.P.runs && (game.P.depth > 0.6 || game.P.lv)) return say('浮上してから発艦しよう！');
   if (game.ES && !(m === 'air' && game.planeWait > 0) && !(m === 'cv' && !game.CV) && escGo(m)) return;
   if (m === 'air' && game.planeWait > 0) return say(`航空機は修理中。あと${Math.ceil(game.planeWait)}秒`);
   if (m === 'land' && !game.land && game.landWait > 0 && !game.atanks.some(t => t.st === 'go'))
@@ -452,7 +454,7 @@ export function go(m) {
     say(game.CV.turrets ? '「攻撃」で主砲、「発艦」で艦載機' : '「発艦」で艦載機を出そう', 2.4);
   } else if (m === 'land') {
     const q = game.atanks.filter(t => t.st === 'go').sort((a, b) => b.hp - a.hp)[0];
-    if (q && !game.land?.tank && !game.land?.robot && cfg.tank !== ROBO) {
+    if (game.P.stat.kind !== 'hangar' && q && !game.land?.tank && !game.land?.robot && cfg.tank !== ROBO) {
       if (game.land) {
         game.world.remove(game.land.o);
         if (game.land.wake) game.world.remove(game.land.wake.m);
@@ -463,7 +465,7 @@ export function go(m) {
       game.land = q;
       game.landWait = 0;
     }
-    const rb = cfg.tank === ROBO;
+    const rb = cfg.tank === ROBO || game.P.stat.kind === 'hangar';
     const am = !rb && !game.land && TANKS[cfg.tank].amph;
     if (am) {
       game.land = mkTank(
@@ -480,6 +482,7 @@ export function go(m) {
         game.P.pos.z + dirOf(game.P.yaw).x * 18,
         game.P.yaw,
       );
+    if (game.P.stat.kind === 'hangar') game.P.cargo.visible = false;
     game.riding = true;
     game.lookYaw = game.land.yaw;
     say(

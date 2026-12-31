@@ -1,3 +1,5 @@
+import { Kit } from '../models/kit';
+import { steel } from '../render/materials';
 import { V, abs, atan2, clamp, cos, dirOf, exp, hypot, lerp, max, random, rnd, sin, toward, wrap } from '../core/util';
 import { GRAV, SHELL } from '../data/rules';
 import { boom } from '../audio/sound';
@@ -27,6 +29,23 @@ export function poseTank(t) {
   t.o.rotation.set(t.tp, t.yaw, clamp(atan2(Q - L, 3.4), -0.5, 0.5));
 }
 export function moveTank(t, thr, turn, mx, dt) {
+  if (t.rail && t === game.land) {
+    turn = 0;
+    if (!t.track) {
+      const k = new Kit(), f = dirOf(t.yaw);
+      for (let i=-300; i<=300; i+=2) {
+        const x = t.pos.x+f.x*i, z=t.pos.z+f.z*i, h=landH(x,z);
+        if (h < 0.35) continue;
+        k.box(0,h+0.08,-i,5,0.15,0.5,'#704938');
+        const pitch = atan2(landH(x+f.x,z+f.z)-landH(x-f.x,z-f.z),2);
+        for (const side of [-2.1,2.1]) k.box(side,h+0.21,-i,0.2,0.2,2.12,'#a3acaf',pitch);
+      }
+      t.track = k.mesh(steel);
+      t.track.position.set(t.pos.x,0,t.pos.z);
+      t.track.rotation.y = t.yaw;
+      game.world.add(t.track);
+    }
+  }
   const am = t.stat?.amph,
     h = gH(t, t.pos.x, t.pos.z),
     wet = am && h < 0.4 && floorAt(t.pos.x, t.pos.z) < h,
@@ -58,7 +77,8 @@ export function moveTank(t, thr, turn, mx, dt) {
   if (ok(n, m)) {
     t.pos.x = n;
     t.pos.z = m;
-  } else if (ok(n, t.pos.z)) t.pos.x = n;
+  } else if (t.track) t.v = 0;
+  else if (ok(n, t.pos.z)) t.pos.x = n;
   else if (ok(t.pos.x, m)) t.pos.z = m;
   else t.v *= 0.5;
   poseTank(t);
@@ -107,6 +127,10 @@ export function aimTank(t, at, dt) {
     e = wrap(w - t.rel);
   t.rel = wrap(t.rel + clamp(e, -2.4 * dt, 2.4 * dt));
   t.tur.rotation.y = t.rel;
+  for (const turret of t.extra || []) {
+    turret.rotation.y = t.rel;
+    turret.children[1].rotation.x = t.gun.rotation.x;
+  }
   const d = hypot(dx, dz);
   t.gun.rotation.x =
     (t.el || 0) +
@@ -119,6 +143,11 @@ export function aimTank(t, at, dt) {
 }
 export function fireTank(t, at, own, dmg, spread) {
   const p = t.gun.localToWorld(V(0, 0, -t.gl));
+  for (const turret of t.extra || []) {
+    const from = turret.children[1].localToWorld(V(0,0,-t.gl));
+    shoot(from,at,own,dmg,true,spread,t);
+    muzzle(from,at.clone().sub(from).normalize(),0.32);
+  }
   const near = hypot(at.x - t.pos.x, at.z - t.pos.z) < 15;
   shoot(near ? t.pos.clone().setY(t.y + 2) : p, at, own, dmg, true, spread, t);
   const f = at.clone().sub(p).normalize();
