@@ -2,8 +2,9 @@ import { abs, atan2, wrap } from '../core/util';
 import { SHELL } from '../data/rules';
 import { GUNS } from '../data/custom';
 import { ac, master } from '../audio/sound';
-import { game } from './state';
-import { lead } from './shots';
+import { game, cur } from './state';
+import { muzzle } from '../render/particles';
+import { lead, shoot } from './shots';
 import { subTorps } from './submarine';
 import { lzPts, zap } from './laser';
 import { aimGuns, salvo } from './ship-motion';
@@ -72,4 +73,34 @@ export function siren(v, up) {
   o.connect(f).connect(g).connect(master);
   o.start(t);
   o.stop(t + 3.05);
+}
+
+// 左右の副砲はそれぞれ、自分の側にいる最も近い敵艦を狙う。
+export function secondaryFire(dt: number) {
+  const s = game.P;
+  if (!s.secondary || s.hp <= 0 || game.front && cur() !== s) return;
+  s.secondaryCd = (s.secondaryCd || 0) - dt;
+  if (s.secondaryCd > 0) return;
+  s.secondaryCd = 0.25;
+  for (const side of [-1, 1]) {
+    let target = null, range = 200;
+    for (const e of game.foes) {
+      if (e.hp <= 0 || e.depth > 1) continue;
+      const d = e.pos.distanceTo(s.pos);
+      if (d >= range) continue;
+      const local = s.o.worldToLocal(e.pos.clone());
+      if (side * local.x < d * 0.35) continue;
+      target = e;
+      range = d;
+    }
+    if (!target) continue;
+    for (const mount of s.secondary) {
+      if (Math.sign(mount.x) !== side) continue;
+      const p = s.o.localToWorld(mount.clone());
+      const at = lead(p, target, SHELL);
+      shoot(p, at, true, 3, true, 0.009, s);
+      muzzle(p, at.sub(p).normalize(), 0.35);
+    }
+    s.secondaryCd = 2.5;
+  }
 }

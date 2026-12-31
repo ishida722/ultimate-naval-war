@@ -1,3 +1,4 @@
+import { secondaryFire } from './ship-defense';
 import { $, PI, V, abs, max, min, random, rnd, sin } from '../core/util';
 import { stepOps } from '../modes/operations';
 import { stepRepairs } from './conditions';
@@ -85,6 +86,7 @@ export function step(dt) {
     }
     if (!game.tEnd) stepRepairs(dt);
     if (!game.tEnd) stepSupply(dt);
+    if (!game.tEnd) secondaryFire(dt);
     enemies(dt);
     stepFleet(dt);
     stepEscort(dt);

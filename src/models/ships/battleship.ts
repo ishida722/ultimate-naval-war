@@ -120,12 +120,22 @@ export function buildShip(name, foe, own) {
     }
   }
   if (s.kind === 'cloud' || s.kind === 'hangar') {
+    const heavy = s.kind === 'cloud' && s.guns === 4;
     const flying = s.kind === 'cloud', gold = '#ffb436', ice = '#73edff';
     k.box(0, 3.3, 3, 10, 2.3, 55, dk);
     k.box(0, 4.6, 3, 17, 0.5, 56, '#384957');
     for (const q of [-1, 1]) {
+      if (heavy) {
+        // 左右の張り出し甲板と船尾の推進器
+        k.box(q*10, 3.1, -4, 8, 2.4, 12, col);
+        k.box(q*10, 4.35, -4, 8, 0.2, 12, gold);
+        k.box(q*6, 2.5, 34, 4, 4, 13, dk);
+        k.box(q*6, 2.5, 40.6, 3, 2.8, 0.4, ice);
+        k.box(q*6, 6, 35, 0.5, 5, 6, col, -0.4);
+        k.box(q*6, 8.3, 34, 0.55, 0.5, 6, gold, -0.4);
+      }
       k.box(q*8.2, 4.9, 3, 0.25, 0.1, 56, gold);
-      for (const z of [-16, 17]) {
+      for (const z of heavy ? [-18, 12, 25] : [-16, 17]) {
         k.box(q*7, 2.7, z, 7, 1, 3, col);
         if (flying) {
           k.cyl(q*12, 3, z, 4, 3.4, 2, dk);
@@ -160,7 +170,8 @@ export function buildShip(name, foe, own) {
       k.box(0,18,4,14,0.8,14,dk);
     }
     o.add(k.mesh(steel),wd.mesh(steel),lines(ln));
-    const turrets = buildTurrets(o,[[-0.39,0.5]],2,free,L,col,dk);
+    const lay = heavy ? [[-0.4,0.6],[-0.31,1.9],[-0.04,1.7,0,-11],[-0.04,1.7,0,11]] : [[-0.39,0.5]];
+    const turrets = buildTurrets(o,lay,s.barrels,free,L,col,dk);
     const runs = flying ? [-3,2].map(x=>({a:V(x,5,18),b:V(x,5,-24),yaw:0})) : null;
     return { o, turrets, L, B, eye: V(x,11,z-4.5), stat:s, runs, cargo };
   }
@@ -381,12 +392,14 @@ export function buildShip(name, foe, own) {
     free + 2,
     -L * 0.47,
   );
+  const secondary = [];
   // 副砲と対空砲
   for (const q of [-1, 1]) {
     const n = 6;
     for (let i = 0; i < n; i++) {
       const z = mid - sl * 0.42 + (i * sl * 0.84) / (n - 1),
         x = q * B * 0.36;
+      if (i === 1 || i === 4) secondary.push(V(x + q * 1.6, free + 2.6, z));
       k.cyl(x, free + 1.5, z, 0.55, 0.6, 0.5, dk);
       k.prism(oval(1.05, 1.25, 8, 0.6), free + 1.7, free + 2.35, col, 0.8, x, z);
       for (const e of [-0.17, 0.17]) k.cyl(x + q * 0.95, free + 2.35, z + e, 0.055, 0.07, 1.5, black, 0, 0, -q * 1.15);
@@ -419,5 +432,5 @@ export function buildShip(name, foe, own) {
   o.children[2].castShadow = false;
   // 主砲塔
   const turrets = buildTurrets(o, lay, s.barrels, free, L, col, dk);
-  return { o, turrets, L, B, funnel: V(0, y0 + 5.8, fz + tilt * 5.5), eye: V(0, y0 + 8.2, tz - 2.4), stat: s };
+  return { o, turrets, secondary, L, B, funnel: V(0, y0 + 5.8, fz + tilt * 5.5), eye: V(0, y0 + 8.2, tz - 2.4), stat: s };
 }

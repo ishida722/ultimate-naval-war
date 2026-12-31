@@ -1,3 +1,4 @@
+import { shipStatus } from './ship-status';
 import { drawWeather } from '../game/conditions';
 import { SUPPLY_RANGE } from '../game/supply';
 import { HOLD_SECONDS } from '../modes/front';
@@ -155,6 +156,7 @@ export function hud() {
   O.clearRect(0, 0, game.W, game.H);
   if(game.state==='play') drawWeather(O);
   if (game.state !== 'play') return;
+  shipStatus(cur());
   const me = cur(),
     altitude = mode() === 'ship' && me.stat.tower === 'sky' ? Math.round(me.pos.y * 3) : null,
     landing = altitude !== null && (me.landing || nearBase(me)),

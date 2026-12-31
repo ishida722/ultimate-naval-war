@@ -2,6 +2,10 @@ import { samples, workshopSpec, WORKSHOP } from './workshop';
 import type { ShipSpec } from '../types';
 /* ---------- 性能の設定 ---------- */
 export const SHIPS: Record<string, ShipSpec> = {
+  '空飛ぶ戦艦空母 てんらい': {
+    kind: 'cloud', tower: 'sky', cat: 2, fl: '戦艦空母', hp: 260, speed: 13,
+    guns: 4, barrels: 3, L: 98, B: 17, wing: 8, jet: 'F-35', color: '#403e79',
+  },
   '空中空母 あまかぜ': { kind:'cloud', tower:'sky', cat:2, fl:'空中空母', hp:185, speed:16, guns:1, barrels:2, L:76, B:13, wing:6, jet:'F-16', color:'#385ea0' },
   'ロボット母艦 いぶき': { kind:'hangar', cat:2, fl:'母艦', hp:230, speed:13, guns:1, barrels:2, L:76, B:14, color:'#427679' },
   '潜水空母 しんかい': { subm:1, kind:'i400', fl:'潜水空母', hp:160, speed:13, guns:0, barrels:0, dg:30, tn:3, td:25, tcd:4, color:'#244764', L:70, B:8, sz:0.02, sh:4.6, sl:7, sw:2.6, wing:3, jet:'P-51' },
