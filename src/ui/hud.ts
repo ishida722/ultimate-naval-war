@@ -157,6 +157,19 @@ export function hud() {
   if(game.state==='play') drawWeather(O);
   if (game.state !== 'play') return;
   shipStatus(cur());
+  const drop = cur() === game.P && game.P.stat.airdrop && !game.tEnd && game.P.hp > 0;
+  $('airdrop').hidden = !drop;
+  if (drop) {
+    for (const [id, label, wait] of [
+      ['dropSquad', '部隊投下', game.P.squadWait],
+      ['dropTank', '戦車投下', game.P.vehicleWait],
+    ] as const) {
+      const btn = $(id);
+      btn.disabled = wait > 0;
+      const text = wait > 0 ? label.slice(0, 2) + ' ' + Math.ceil(wait) + '秒' : label;
+      if (btn.textContent !== text) btn.textContent = text;
+    }
+  }
   const me = cur(),
     altitude = mode() === 'ship' && me.stat.tower === 'sky' ? Math.round(me.pos.y * 3) : null,
     landing = altitude !== null && (me.landing || nearBase(me)),

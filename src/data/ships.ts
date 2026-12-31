@@ -3,7 +3,7 @@ import type { ShipSpec } from '../types';
 /* ---------- 性能の設定 ---------- */
 export const SHIPS: Record<string, ShipSpec> = {
   '空飛ぶ戦艦空母 てんらい': {
-    kind: 'cloud', tower: 'sky', cat: 2, fl: '戦艦空母', hp: 260, speed: 13,
+    kind: 'cloud', airdrop: true, tower: 'sky', cat: 2, fl: '戦艦空母', hp: 260, speed: 13,
     guns: 4, barrels: 3, L: 98, B: 17, wing: 8, jet: 'F-35', color: '#403e79',
   },
   '空中空母 あまかぜ': { kind:'cloud', tower:'sky', cat:2, fl:'空中空母', hp:185, speed:16, guns:1, barrels:2, L:76, B:13, wing:6, jet:'F-16', color:'#385ea0' },

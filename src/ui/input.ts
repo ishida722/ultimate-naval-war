@@ -5,6 +5,9 @@ import { say } from './message';
 import { hush } from '../game/radio';
 import { go, swap, view } from '../game/player';
 
+import { carrierDrop } from '../game/transport';
+$('dropSquad').onclick = () => carrierDrop(false);
+$('dropTank').onclick = () => carrierDrop(true);
 import { requestSupport } from '../modes/front';
 $('support').onclick = requestSupport;
 
@@ -66,6 +69,8 @@ const MAP = {
 };
 addEventListener('keydown', e => {
   if (game.state !== 'play') return;
+  if (!e.repeat && !e.ctrlKey && !e.metaKey && (e.code === 'KeyT' || e.code === 'KeyY'))
+    carrierDrop(e.code === 'KeyY');
   if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey) requestSupport();
   const k = MAP[e.code];
   if (k && !e.ctrlKey && !e.metaKey) {

@@ -25,7 +25,7 @@ import { stepRadio } from './radio';
 import { stepBeams } from './laser';
 import { stepEscort } from '../modes/escort';
 import { stepTroops } from './infantry-ai';
-import { stepAT } from './transport';
+import { stepAT, stepCarrierDrop } from './transport';
 import { aimGuns, moveShip } from './ship-motion';
 import { poseHeli, posePlane } from './flight';
 import { enemies } from './enemies';
@@ -98,6 +98,7 @@ export function step(dt) {
     stepFlags(dt);
     stepDM(dt);
     stepTroops(dt);
+    stepCarrierDrop(dt);
     stepAT(dt);
     if (game.front && !game.tEnd) stepSupport(dt);
     if (game.front && !game.tEnd) game.strikes = game.strikes.filter(step => step(dt));

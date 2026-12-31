@@ -3,6 +3,7 @@
 cd "$(dirname "$0")" || exit 1
 r(){ echo "--- $*"; timeout 280 node "$@" 2>&1 | grep -v ERR_FAILED || true; }
 r tenrai.js
+r airdrop.js
 r base-ship.js 大和 ニミッツ
 r flag.js x ship normal
 r deathmatch.js x ship normal

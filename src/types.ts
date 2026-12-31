@@ -62,6 +62,7 @@ export interface ShipSpec {
   boat?: Flag;
   rocket?: number;
   modern?: string;
+  airdrop?: boolean;
   wing?: number;
   jet?: string;
   nohel?: Flag;

@@ -217,7 +217,7 @@ export function stepOps(dt:number) {
   for(const s of p.sites){
     if(!s.own){
       const clear=![...game.men,...game.tanks].some(e=>near(s,e));
-      const troops=[...game.atanks,...game.troops,...(game.land?.tank||game.land?.robot?[game.land]:[])];
+      const troops=[...game.atanks.filter(t=>t.st==='go'),...game.troops,...(game.land?.tank||game.land?.robot?[game.land]:[])];
       s.hold=clear && troops.some(e=>e.hp>0&&near(s,e)&&(!e.how||e.how==='walk')) ? s.hold+dt : 0;
       if(s.hold>=3){s.own=true;flag(s);p.coins+=100;say('島を取った！ 100コイン獲得！');}
     }

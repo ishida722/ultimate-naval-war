@@ -24,11 +24,11 @@ import { vehShot } from './weapons';
 import { boom } from '../audio/sound';
 import { landH, solid } from '../world/base';
 import { jit, smoke, splash, tmp, tv } from '../render/particles';
-import { game } from './state';
+import { game, cur } from './state';
 import { say } from '../ui/message';
 import { mkTank } from './spawn';
-import { canopyM, clearShot, manKit } from './infantry';
-import { overIsle } from './infantry-ai';
+import { mkTroop, TROOPMAX, canopyM, clearShot, manKit } from './infantry';
+import { dryLand, overIsle } from './infantry-ai';
 import { aimTank, moveTank, poseTank } from './tanks';
 
 /* ---------- 戦車の輸送 ---------- */
@@ -71,6 +71,73 @@ export function tankSpot(p, t?, R = 1e9) {
   }
   return b;
 }
+function parachuteTank(c, p, to) {
+  const t = newCargo('para', p, c.yaw);
+  t.to = to;
+  t.vel.copy(c.vel).multiplyScalar(0.5);
+  t.age = 0;
+  const g = (t.ch = new T.Group()),
+    G = manKit(false);
+  for (const [x, z] of [
+    [-4.6, 2],
+    [4.6, 2],
+    [0, -5],
+  ]) {
+    const q = new T.Group(),
+      m = new T.Mesh(G.cp, canopyM);
+    m.castShadow = true;
+    q.add(m, new T.LineSegments(G.ln, wire));
+    q.position.set(x, 12.5, z);
+    q.scale.setScalar(2);
+    q.rotation.set(z * 0.03, 0, -x * 0.03);
+    g.add(q);
+  }
+  game.world.add(g);
+  say(`${tkN()}を投下！`, 2);
+  boom(p, 0.5, 'drop');
+}
+
+export function carrierDrop(tank: boolean) {
+  const c = game.P;
+  if (game.state !== 'play' || game.tEnd || cur() !== c || !c.stat.airdrop || c.hp <= 0) return;
+  if ((tank ? c.vehicleWait : c.squadWait) > 0) return;
+  const h = landH(c.pos.x, c.pos.z);
+  if (h < 1) return say('島の上まで飛んでから投下しよう');
+  if (c.pos.y - h < 25) return say('もう少し上昇してから投下しよう');
+  if (tank) {
+    if (game.atanks.length >= ATMAX) return say('味方の戦車がいっぱいだよ');
+    const to = tankSpot(c.pos, null, 18);
+    if (!to) return say('戦車を降ろせる広い場所へ移動しよう');
+    parachuteTank(c, c.o.localToWorld(V(0, -7, 3)), to);
+    c.vehicleWait = 14;
+    c.deckTank.visible = false;
+    return;
+  }
+  if (game.troops.length >= TROOPMAX) return say('味方の歩兵がいっぱいだよ');
+  let count = 0;
+  for (const z of [-9, 0, 9]) {
+    for (const x of [-6, 6]) {
+      if (game.troops.length >= TROOPMAX) break;
+      const p = c.o.localToWorld(V(x, -7, z));
+      if (!dryLand(p.x, p.z) || p.y < landH(p.x,p.z) + 12) continue;
+      mkTroop(p, 'para', c.yaw, false, V(p.x, 0, p.z));
+      count++;
+    }
+  }
+  if (!count) return say('歩兵を降ろせる広い場所へ移動しよう');
+  c.squadWait = 10;
+  boom(c.pos, 0.4, 'drop');
+  say('歩兵' + count + '人が降下！');
+}
+
+export function stepCarrierDrop(dt: number) {
+  const c = game.P;
+  if (!c.stat.airdrop) return;
+  c.vehicleWait = max(0, (c.vehicleWait || 0) - dt);
+  c.squadWait = max(0, (c.squadWait || 0) - dt);
+  c.deckTank.visible = !c.vehicleWait;
+}
+
 export function cargo() {
   const c = game.craft;
   if (!c.stat.heli) {
@@ -79,29 +146,7 @@ export function cargo() {
     const p = c.o.localToWorld(V(0, -1.6, 11)),
       to = tankSpot(p);
     if (!to) return 1;
-    const t = newCargo('para', p, c.yaw);
-    t.to = to;
-    t.vel.copy(c.vel).multiplyScalar(0.5);
-    t.age = 0;
-    const g = (t.ch = new T.Group()),
-      G = manKit(false);
-    for (const [x, z] of [
-      [-4.6, 2],
-      [4.6, 2],
-      [0, -5],
-    ]) {
-      const q = new T.Group(),
-        m = new T.Mesh(G.cp, canopyM);
-      m.castShadow = true;
-      q.add(m, new T.LineSegments(G.ln, wire));
-      q.position.set(x, 12.5, z);
-      q.scale.setScalar(2);
-      q.rotation.set(z * 0.03, 0, -x * 0.03);
-      g.add(q);
-    }
-    game.world.add(g);
-    say(`${tkN()}を投下！`, 2);
-    boom(p, 0.5, 'drop');
+    parachuteTank(c, p, to);
     return 14;
   }
   if (c.sling) {

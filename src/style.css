@@ -762,3 +762,24 @@ p {
   border-radius: 8px;
   margin-top: 4px;
 }
+
+#airdrop {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(36px, 9vh);
+  display: flex;
+  gap: 6px;
+}
+#airdrop button {
+  width: clamp(72px, 11vw, 104px);
+  height: 44px;
+  border: 1px solid #98e3cf;
+  background: #105a52e8;
+  color: white;
+  font-weight: bold;
+  border-radius: 10px;
+  padding: 0;
+  touch-action: manipulation;
+}
+#airdrop button:disabled { background: #253844cc; }

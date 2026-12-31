@@ -13,6 +13,11 @@ import { game } from './state';
 
 export function mkShip(name, foe, x, z, yaw, own?) {
   const m: any = buildShip(name, foe, foe ? { color: '#96807a' } : own || (name === cfg.ship ? ownSpec() : {}));
+  if (m.stat.airdrop) {
+    m.deckTank = buildTank(tkN(), false).o;
+    m.deckTank.position.set(0, 2.6, 36);
+    m.o.add(m.deckTank);
+  }
   game.world.add(m.o);
   m.o.rotation.order = 'YXZ';
   const s: any = {

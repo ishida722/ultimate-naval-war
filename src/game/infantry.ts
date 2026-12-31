@@ -415,7 +415,7 @@ export function manKit(foe, cls = 'rifle') {
   ln.setAttribute('position', new T.Float32BufferAttribute(w, 3));
   return (manG[key] = { b: b.mesh(skin).geometry, l: l.mesh(skin).geometry, shin: shin.mesh(skin).geometry, cp, ln });
 }
-export function mkTroop(p, how, yaw, foe = false) {
+export function mkTroop(p, how, yaw, foe = false, landingSpot = null) {
   const cls = MIX[game.mixN[+foe]++ % 20],
     G = manKit(foe, cls),
     o = new T.Group(),
@@ -469,7 +469,7 @@ export function mkTroop(p, how, yaw, foe = false) {
     tg: null,
     t: 0,
   };
-  if (how === 'para') t.to = dropSpot(p);
+  if (how === 'para') t.to = landingSpot ?? dropSpot(p);
   setCls(t, cls);
   (foe ? game.men : game.troops).push(t);
   return t;
