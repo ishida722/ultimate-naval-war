@@ -8,6 +8,12 @@ import { release } from './ui/input';
 import { changed, menu } from './ui/menu';
 
 $('go').onclick = () => {
+  if (cfg.game === 'front' && !cfg.frontShip) {
+    $('tabs').querySelector('[data-t=game]').click();
+    $('navalChoice').scrollIntoView({ block: 'center' });
+    $('pNaval').querySelector('button').focus({ preventScroll: true });
+    return;
+  }
   initAudio();
   launch();
 };

@@ -11,7 +11,14 @@ const assert = require('node:assert/strict');
      for(const mode of ['tank','inf','air','大和','ビスマルク']){
        const ship=['大和','ビスマルク'].includes(mode);
        click('#pRole [data-v='+(ship?'ship':mode)+']');
-       if (mode==='tank' && !document.querySelector('#go').disabled) throw Error('ship required');
+       if (mode==='tank') {
+         click('#tabs [data-t=tank]');
+         click('#go');
+         const choice=document.querySelector('#pNaval button');
+         const rect=choice.getBoundingClientRect();
+         if (document.activeElement!==choice || document.elementFromPoint(rect.x+10,rect.y+10)!==choice)
+           throw Error('ship choice not visible');
+       }
        click('#pNaval [data-v='+(ship?mode:'大和')+']');
        click('#go');
        const h=G.get;

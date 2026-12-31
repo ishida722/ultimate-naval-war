@@ -736,6 +736,5 @@ p {
   width: 6px; height: 6px; border-radius: 50%; background: #ffd267;
 }
 
-#go:disabled { opacity: .55; }
 #tools #support { background: #125378; color: white; }
 #tools #support:disabled { background: #344b5d; }

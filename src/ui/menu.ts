@@ -203,7 +203,7 @@ function pick(id, list, k) {
         $('tabs').querySelector('[data-t=workshop]').click();
         return;
       }
-      if (k==='game') cfg.frontShip = '';
+      if (k === 'game' && cfg.game !== v) cfg.frontShip = '';
       cfg[k] = v;
       if (k === 'ship' && v === TT) cfg.game = 'escort';
       game.focus =
@@ -450,6 +450,13 @@ const kjSpec = () =>
           : `${tenName()}　耐久力 ${Math.round(KJHP[cfg.diff] * 0.75)}　パンチ、キック、ビーム、突風で攻撃`);
 setupWorkshop(() => changed('ship'), () => { save(); showTeam(); });
 function showTeam() {
+  if (cfg.game === 'front') {
+    const role = cfg.frontRole === 'air' ? cfg.plane : cfg.frontRole === 'inf' ? MANC[cfg.sol].n :
+      cfg.frontRole === 'tank' ? (cfg.tank === ROBO ? '10式戦車' : cfg.tank) : '戦艦';
+    const ship = cfg.frontShip || 'まだ選んでいません';
+    $('team').textContent = cfg.frontRole === 'ship' ? '乗る戦艦：' + ship : role + '　援護する戦艦：' + ship;
+    return;
+  }
   $('team').textContent =
     `編成：${shipName()}、${cfg.own[cfg.cv]?.name || cfg.cv}、${cfg.plane}、${cfg.tank === ROBO ? rbName() : cfg.tank}`;
 }
@@ -507,7 +514,7 @@ export function changed(k?) {
   const front = cfg.game === 'front';
   $('frontOptions').hidden = !front;
   $('navalLabel').textContent = cfg.frontRole === 'ship' ? '乗る戦艦を選んでね' : '援護してくれる戦艦を選んでね';
-  $('go').disabled = front && !cfg.frontShip;
+  $('go').textContent = front && !cfg.frontShip ? '大和かビスマルクを選ぶ' : 'この編成で出撃';
   for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = cfg.game !== 'inf' && !(front && cfg.frontRole === 'inf');
   $('solT').textContent = MANC[cfg.sol].t;
   $('rule').textContent =
