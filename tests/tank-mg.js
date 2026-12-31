@@ -6,7 +6,7 @@ const L=require('./lib.js'),assert=require('node:assert/strict');
    const {hud}=await import('/src/ui/hud.ts');
    const btn=document.querySelector('#cargo');
    document.querySelector('#go').click();
-   for(const tank of ['16式機動戦闘車','10式戦車']){
+   for(const tank of ['16式機動戦闘車','10式戦車','九七式中戦車 チハ','九五式軽戦車 ハ号']){
     if(G.get.land.name!==tank){G.cfg.tank=tank;G.launch()}
     const {land,key,shots}=G.get, bullets=new Set(),shells=new Set();
     function step(n){

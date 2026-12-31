@@ -17,6 +17,9 @@ export function buildTank(name, foe) {
     a = foe ? '#5e382e' : s.alt,
     dk = shade(c, 0.6),
     black = '#17191a',
+    chiha = s.kind === 'chiha',
+    hago = s.kind === 'hago',
+    vintageJP = chiha || hago,
     md = s.kind === 'modern',
     tg = s.kind === 'tiger';
   const beltKit = new Kit();
@@ -68,8 +71,8 @@ export function buildTank(name, foe) {
     if (q>0) beltKit.prism(tr,x0,x1,black,1,0,0,0,0,0,PI/2);
     else side(tr,x0,x1,black);
     const xw = q * (W + 0.03),
-      n = tg ? 8 : md ? 6 : 5,
-      rw = tg ? 0.44 : md ? 0.36 : 0.46;
+      n = hago ? 4 : tg ? 8 : md || chiha ? 6 : 5,
+      rw = tg ? 0.44 : md || chiha ? 0.36 : 0.46;
     for (let i = 0; i < n; i++)
       (k.cyl(
         xw - (tg && i % 2 ? q * 0.1 : 0),
@@ -95,7 +98,24 @@ export function buildTank(name, foe) {
   k.cyl(tg ? -0.6 : 0.9, 1.1, 3.35, 0.12, 0.12, 0.8, black);
   const ty = md ? 1.55 : 1.75,
     tz = md ? 0.25 : tg ? 0 : -0.55;
-  if (md) {
+  if (vintageJP) {
+    const width = chiha ? 2.4 : 1.94;
+    u.prism(oval(width, 2.55, 12, 0.9), 0, 1, c, 0.8);
+    u.box(0, 0.48, -1.22, 0.86, 0.65, 0.36, dk);
+    u.cyl(-0.4, 1.13, 0.2, 0.39, 0.42, 0.32, a);
+    for (const q of [-1, 1]) {
+      k.cyl(q * 1.45, 1.52, 2.22, 0.16, 0.16, 1.32, '#684935', PI / 2);
+      for (let i = 0; i < 6; i++) {
+        k.box(q * 1.56, 1.47, i * 0.65 - 1.18, 0.05, 0.42, 0.65, [a, c, '#925e3c'][i % 3]);
+        k.box(q * 1.6, 1.57, i * 0.65 - 1.18, 0.065, 0.065, 0.065, dk);
+      }
+    }
+    if (chiha) {
+      u.add(new T.TorusGeometry(1.23, 0.035, 5, 24), dk, 0, 1.15, 0, PI / 2);
+      for (const x of [-1, 1]) for (const z of [-0.72, 0.72])
+        u.cyl(x, 0.82, z, 0.035, 0.035, 0.68, dk);
+    }
+  } else if (md) {
     u.prism(
       [
         [-0.75, -2],
@@ -140,7 +160,7 @@ export function buildTank(name, foe) {
   u.cyl(0.5, 1.05, 0.45, 0.38, 0.42, 0.24, dk);
   u.cyl(-0.5, 1, 0.55, 0.36, 0.36, 0.08, dk);
   const mg = roofGun(u, 0.5, 1.52, 0.45);
-  for (const q of [-1, 1]) u.cyl(q * 0.95, 1.9, 1.5, 0.012, 0.025, 2.1, black);
+  if (!vintageJP) for (const q of [-1, 1]) u.cyl(q * 0.95, 1.9, 1.5, 0.012, 0.025, 2.1, black);
   for (const side of [-1,1]) {
     if (s.turret === 'box') {
       u.box(side*1.28,0.52,0,0.25,0.85,2.7,a);
@@ -174,7 +194,7 @@ export function buildTank(name, foe) {
   gun.position.set(0, 0.5, md ? -1.9 : tg ? -1.45 : -1.4);
   gun.rotation.order = 'YXZ';
   tur.add(u.mesh(steel), gun);
-  tur.position.set(0, ty, tz);
+  tur.position.set(hago ? -0.32 : 0, ty, tz);
   o.add(k.mesh(steel), tur);
   const extra = [];
   if (name === '五連砲戦車 ごうらい') {

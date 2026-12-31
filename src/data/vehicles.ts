@@ -15,6 +15,8 @@ export const TANKS: Record<string, TankSpec> = {
     kind: 'modern',
   },
   '10式戦車': { speed: 14, hp: 130, damage: 30, load: 1.5, color: '#5a6440', alt: '#4a3f2c', kind: 'modern' },
+  '九七式中戦車 チハ': { g: 'jp', kind: 'chiha', speed: 10, hp: 125, damage: 32, load: 1.8, color: '#756b40', alt: '#4e5938', barrel: 1.65 },
+  '九五式軽戦車 ハ号': { g: 'jp', kind: 'hago', speed: 15, hp: 85, damage: 19, load: 1, color: '#657044', alt: '#805535', barrel: 1.95 },
   'M1 エイブラムス': { speed: 13, hp: 150, damage: 33, load: 1.8, color: '#a99569', alt: '#94815a', kind: 'modern' },
   ティーガーI: { speed: 9, hp: 200, damage: 40, load: 2.4, color: '#8b7c55', alt: '#6c6243', kind: 'tiger' },
   'T-34': { speed: 12, hp: 120, damage: 26, load: 1.5, color: '#4b5a37', alt: '#3e4b2e', kind: 'round' },
