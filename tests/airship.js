@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
   const { b, p, errs } = await L.open({ viewport: { width: 960, height: 540 } }, { map: 'island', kaiju: 'off' });
   try {
     await p.locator('#tabs button').getByText('航空機', { exact: true }).click();
-    await p.locator('#pHeli button').getByText(/そらくじら/).click();
+    await p.locator('#pHeli button').getByText(process.argv[2] === 'skyboat' ? /空中船 はやて/ : /そらくじら/).click();
     await p.click('#go');
     await p.click('#modes [data-m=air]');
     const result = await p.evaluate(() => {
@@ -31,8 +31,8 @@ const assert = require('node:assert/strict');
       return { kind: craft.stat.kind, start, high, low, hover, distance: from.distanceTo(craft.pos) };
     });
     console.log(result);
-    await p.screenshot({ path: L.S + '/airship.png', timeout: 90000 });
-    assert.equal(result.kind, 'airship');
+    await p.screenshot({ path: L.S + '/' + result.kind + '.png', timeout: 90000 });
+    assert.equal(result.kind, process.argv[2] || 'airship');
     assert.ok(result.high > result.start && result.high > result.low && result.low === result.hover);
     assert.ok(result.distance > 1);
     assert.deepEqual(errs, []);

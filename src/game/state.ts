@@ -61,6 +61,8 @@ export const game: GameState = {
   ropes: [],
   men: [],
   fallen: [],
+  airCount: 0,
+  tankCount: 0,
   IB: null,
   mixN: [0, 0],
   atanks: [],

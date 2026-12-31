@@ -73,7 +73,7 @@ export function player(dt) {
       return;
     }
   }
-  stepCarrier(dt, !game.flying && !game.riding);
+  if (!game.tankCount) stepCarrier(dt, !game.flying && !game.riding);
   const turn = key.left - key.right,
     thr = key.up - key.down;
   game.cd -= dt * pw('rate');
@@ -104,6 +104,13 @@ export function player(dt) {
       : game.land.lander
         ? moveLander(game.land, 0, 0, dt)
         : moveTank(game.land, 0, 0, 1, dt);
+  }
+  const ord = game.flying && game.craft.stat.ord;
+  if (ord && !game.craft.on && game.craft.deck === undefined &&
+      (key.cargo || game.cargoReq > 0) && game.cargoCd <= 0) {
+    game.cargoReq = 0;
+    game.cargoCd = ord.load;
+    for (let i = 0; i < ord.n; i++) game.queue.push([i * 0.11, () => dropBomb(i, ord.n)]);
   }
   const want = key.fire || game.fireReq > 0;
   if (game.flying && game.craft.stat.heli) {
@@ -150,12 +157,6 @@ export function player(dt) {
         game.launchReq = 0;
         game.launchCd = 2.6;
         missiles(game.craft, game.craft.stat.rk, 3, -0.6, game.craft.stat.rocket);
-      }
-      if ((key.cargo || game.cargoReq > 0) && game.cargoCd <= 0) {
-        game.cargoReq = 0;
-        const o = game.craft.stat.ord;
-        game.cargoCd = o.load;
-        for (let i = 0; i < o.n; i++) game.queue.push([i * 0.11, () => dropBomb(i, o.n)]);
       }
     }
     if (
@@ -386,7 +387,7 @@ export const mode = () =>
 export function go(m) {
   if (
     (game.FT && (m === 'land' || (m === 'ship' && game.P.hp <= 0))) ||
-    game.IB ||
+    game.IB || game.airCount || game.tankCount ||
     game.state !== 'play' ||
     game.tEnd ||
     m === mode() ||
@@ -501,7 +502,7 @@ export const swap = () =>
 export function view() {
   $('view').style.filter =
     game.first && game.flying && game.craft?.stat.drone ? 'grayscale(1) contrast(1.2) brightness(1.08)' : '';
-  if (game.P) game.P.o.visible = true;
+  if (game.P) game.P.o.visible = !game.tankCount;
   if (game.craft) game.craft.o.visible = game.flying && !game.first;
   document
     .querySelectorAll<HTMLElement>('#modes button')

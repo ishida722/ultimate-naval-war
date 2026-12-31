@@ -67,6 +67,7 @@ export function hurt(e, d, ally?) {
     e.tur.position.y += 0.35;
     e.gun.rotation.x = -0.25;
     game.burnt.push(e);
+    if (game.tankCount && !game.tanks.length) return finish(true);
     say('敵戦車を撃破！');
   } else if (e.pal) {
     game.pals.splice(game.pals.indexOf(e), 1);
@@ -92,6 +93,7 @@ export function hurt(e, d, ally?) {
     say('味方の戦車が撃破された…');
   } else if (e === game.land) {
     blast(e.pos, 1.2);
+    if (game.tankCount) return finish(false);
     e.lost = 2.2;
     say(e.robot ? `${e.name}が大破…` : e.lander ? 'ホバークラフトが沈没…' : `${e.name}が撃破された…`, 2);
     if (!game.riding) lose(e);
@@ -111,11 +113,13 @@ export function hurt(e, d, ally?) {
     e.t = 0;
     game.wrecks.push(e);
     blast(e.pos, e.ship ? 1.8 : 1);
+    if (game.airCount && !game.airs.length) return finish(true);
     if (!game.tEnd && (!ally || game.msgT <= 0))
       say((ally ? '味方が' : '') + (e.ship ? '敵艦を撃沈！' : '敵機を撃墜！'));
   } else if (e === game.craft) {
     blast(e.pos, 1.2);
     e.lost = 3;
+    if (game.airCount) return finish(false);
     e.deck = undefined;
     say(e.stat.drone ? '無人機との通信が途切れた！' : '撃墜された！', 2.4);
   } else {
@@ -192,11 +196,23 @@ export function stepLost(e, dt) {
     }
     if (e.lander) e.o.position.y -= dt * 1.3;
   }
-  if (e.lost <= 0) lose(e);
+  if (e.lost <= 0 && !game.airCount) lose(e);
 }
 export function finish(win, pt?) {
   if (game.tEnd || game.state !== 'play') return;
   game.tEnd = win ? 3.4 : 3;
+  if (game.airCount) {
+    say(win ? '敵機を全部落とした！' : '撃墜された！', 3);
+    $('endT').textContent = win ? '勝利' : '敗北';
+    $('endS').textContent = `${game.craft.name}で敵機を${game.airCount - game.airs.length}機落としました。`;
+    return;
+  }
+  if (game.tankCount) {
+    say(win ? '敵の戦車を全部倒した！' : '自分の車両が大破した…', 3);
+    $('endT').textContent = win ? '勝利' : '敗北';
+    $('endS').textContent = `${game.land.name}で敵の戦車を${game.tankCount - game.tanks.length}台倒しました。`;
+    return;
+  }
   const fl = game.FL && pt,
     g = game.DM || game.FT || (fl && game.FL),
     draw = (game.DM || game.FT) && g.s[0] === g.s[1],

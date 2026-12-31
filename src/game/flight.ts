@@ -103,7 +103,7 @@ export function poseHeli(a, ty, fwd, up, dt) {
   const acc = (a.v - v0) / max(dt, 0.001);
   a.tilt = lerp(a.tilt || 0, a.on ? 0 : (-a.v / mx) * 0.2 - acc * 0.006, 1 - exp(-dt * 4));
   a.roll = lerp(a.roll, a.on ? 0 : clamp(dy * 1.1, -0.45, 0.45), 1 - exp(-dt * 4));
-  if (a.stat.kind === 'airship') {
+  if (a.stat.kind === 'airship' || a.stat.kind === 'skyboat') {
     a.tilt = clamp(a.tilt, -0.07, 0.07);
     a.roll = clamp(a.roll, -0.12, 0.12);
   }

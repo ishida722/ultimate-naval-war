@@ -38,6 +38,7 @@ export function moveTank(t, thr, turn, mx, dt) {
   t.yaw += t.turn * dt * 1.15;
   dirOf(t.yaw, 0, t.vel).multiplyScalar(t.v);
   const ok = (x, z) =>
+      (!game.tankCount || hypot(x,z) < 145) &&
       (am
         ? ![game.P, game.CV, ...game.foes].some(
             s => s && s.hp > 0 && inShip(s, V(x, 1, z), 3) && !inShip(s, V(t.pos.x, 1, t.pos.z), 3),
@@ -140,7 +141,7 @@ export function fireTank(t, at, own, dmg, spread) {
 export function enemyTanks(dt, d, me, alive) {
   for (const e of game.tanks) {
     const r = hypot(me.pos.x - e.pos.x, me.pos.z - e.pos.z),
-      hot = game.riding && alive && r < 250;
+      hot = game.riding && alive && (game.tankCount || r < 250);
     let ft = null;
     if (!hot) {
       let q = 135;

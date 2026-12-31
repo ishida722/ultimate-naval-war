@@ -1,3 +1,4 @@
+import { soldier } from '../models/soldier';
 import * as T from 'three';
 import { PI, V, abs, atan2, cos, hypot, lerp, max, min, random, rnd, sin } from '../core/util';
 import { GRAV, SHELL } from '../data/rules';
@@ -370,21 +371,10 @@ export function manKit(foe, cls = 'rifle') {
     sk = '#c4946f',
     bk = '#20231f',
     b = new Kit(3),
-    l = new Kit(3);
-  b.box(0, 1.2, 0, 0.5, 0.66, 0.28, c);
-  b.box(0, 1.2, -0.05, 0.46, 0.48, 0.3, dk);
-  b.box(0, 1.26, 0.25, 0.4, 0.52, 0.22, foe ? '#6e3a30' : '#535a3c');
-  b.add(new T.SphereGeometry(0.15, 12, 10), sk, 0, 1.68, -0.02);
-  b.add(new T.SphereGeometry(0.2, 14, 8, 0, 6.3, 0, 1.75), dk, 0, 1.71, 0);
-  b.cyl(0, 1.7, 0, 0.215, 0.215, 0.04, dk);
-  for (const q of [-1, 1]) {
-    b.box(q * 0.3, 1.36, -0.1, 0.15, 0.16, 0.36, c, 0.5);
-    b.box(q * 0.2, 1.22, -0.36, 0.12, 0.12, 0.4, c, 0, q * 0.5);
-    b.add(new T.SphereGeometry(0.07, 8, 6), sk, q * 0.08, 1.24, -0.52);
-  }
+    l = new Kit(3),
+    shin = new Kit(3);
+  soldier(b, l, shin, c, dk, sk, bk);
   gear(b, l, cls, foe, dk, sk, bk);
-  l.box(0, -0.4, 0, 0.19, 0.8, 0.22, c);
-  l.box(0, -0.8, -0.05, 0.2, 0.14, 0.34, bk);
   const p = [],
     col = [],
     ix = [],
@@ -418,7 +408,7 @@ export function manKit(foe, cls = 'rifle') {
   }
   const ln = new T.BufferGeometry();
   ln.setAttribute('position', new T.Float32BufferAttribute(w, 3));
-  return (manG[key] = { b: b.mesh(skin).geometry, l: l.mesh(skin).geometry, cp, ln });
+  return (manG[key] = { b: b.mesh(skin).geometry, l: l.mesh(skin).geometry, shin: shin.mesh(skin).geometry, cp, ln });
 }
 export function mkTroop(p, how, yaw, foe = false) {
   const cls = MIX[game.mixN[+foe]++ % 20],
@@ -431,7 +421,10 @@ export function mkTroop(p, how, yaw, foe = false) {
     },
     legs = [-1, 1].map(q => {
       const l = m(G.l);
-      l.position.set(q * 0.13, 0.86, 0);
+      const lower = m(G.shin);
+      lower.position.y = -0.42;
+      l.add(lower);
+      l.position.set(q * 0.116, 0.86, 0);
       return l;
     });
   o.add(m(G.b), ...legs);

@@ -96,7 +96,7 @@ export function step(dt) {
     for (let i = game.queue.length - 1; i >= 0; i--) if ((game.queue[i][0] -= dt) <= 0) game.queue.splice(i, 1)[0][1]();
     game.base.dish.rotation.y += dt * 0.8;
     const h = game.base.hp / game.base.max;
-    if (!game.FL && !game.DM && !game.IB && !game.FT && !game.ES && h < 0.85 && random() < dt * 22 * (1 - h))
+    if (!game.airCount && !game.tankCount && !game.FL && !game.DM && !game.IB && !game.FT && !game.ES && h < 0.85 && random() < dt * 22 * (1 - h))
       smoke.put(
         V(game.base.pos.x + [-20, 14, 30][(random() * 3) | 0] + rnd(-3, 3), 9, game.base.pos.z - 15 + rnd(-9, 9)),
         V(0, 9, 0),

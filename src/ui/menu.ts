@@ -11,7 +11,7 @@ import { RB, RBNAME, ROBO, UP, cfg, rbName } from '../data/config';
 import { BLIM, BOATGUN, GUNS, MLIM, MODGUN, MODK } from '../data/custom';
 import { game } from '../game/state';
 import { OCTO_NAME } from '../models/kaiju/shiomaru';
-import { KJHP, KJNAME, iwaName, tenName } from '../game/kaiju';
+import { octopusHP, KJHP, KJNAME, iwaName, tenName } from '../game/kaiju';
 import { setMap, showcase } from '../game/launch';
 import { DMGOAL } from '../modes/deathmatch';
 import { TT } from '../modes/escort';
@@ -294,6 +294,8 @@ pick(
     ['base', '基地攻略'],
     ['flag', '旗取り合戦'],
     ['dm', 'チームデスマッチ'],
+    ['dogfight', '空中戦'],
+    ['armor', '戦車戦'],
     ['inf', '歩兵戦'],
     ['fleet', '艦隊決戦'],
     ['escort', '護衛ミッション'],
@@ -436,7 +438,7 @@ const kjSpec = () =>
     cfg.kj === 'both'
       ? `${KJNAME}、${tenName()}、${iwaName()}、${OCTO_NAME}が順番に出現`
       : cfg.kj === 'octo'
-        ? `${OCTO_NAME}　耐久力 ${KJHP[cfg.diff]}　スミと8本の腕で攻撃`
+        ? `${OCTO_NAME}　耐久力 ${octopusHP()}　スミと8本の腕で攻撃`
       : cfg.kj === 'iwa'
         ? `${iwaName()}　耐久力 ${KJHP[cfg.diff]}　岩投げ、衝撃波、突進で攻撃`
         : cfg.kj === 'gou'
@@ -501,7 +503,11 @@ export function changed(k?) {
   for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = cfg.game !== 'inf';
   $('solT').textContent = MANC[cfg.sol].t;
   $('rule').textContent =
-    cfg.game === 'flag'
+    cfg.game === 'dogfight'
+      ? '「航空機」で好きな機体を選んで空からスタート！ 敵機を全部落とせば勝ち。戦闘機や空中船がおすすめ。'
+      : cfg.game === 'armor'
+      ? '「車両」で戦車を選んで、草原で戦おう！ 敵の戦車を全部倒したら勝ち。ロボットを選んだときは10式戦車で出発します。'
+      : cfg.game === 'flag'
       ? '敵の旗を取り、自分の陣地へ持ち帰ると1点です。先に3点取ると勝ちです。敵のボートも、こちらの旗を取りに来ます。'
       : cfg.game === 'dm'
         ? `味方チームと敵チームの対戦です。1つ撃破すると1点で、先に${DMGOAL}点取るか、4分後に得点が多いチームの勝ちです。撃破されても復活できます。`
@@ -580,7 +586,7 @@ export function changed(k?) {
           : game.focus === 'tank'
             ? `${cfg.tank}　速力 ${tk.speed}　${tk.wn || '戦車砲'}　攻撃力 ${tk.damage}${tk.mis ? `　ミサイル ${tk.mis}発` : ''}　耐久力 ${tk.hp}${tk.amph ? '　海の上も移動' : ''}`
             : game.focus === 'plane'
-              ? `${cfg.plane}　速力 ${p.speed}　${p.bombs ? `爆弾 ${p.bombs}発` : p.tr ? `歩兵 ${p.troops}人と戦車を輸送` : `${p.laser ? 'レーザー　' : ''}攻撃力 ${p.damage}`}${p.torp ? `　魚雷 ${p.torp}` : ''}${p.ord ? `　${p.prop ? 'ロケット' : 'ミサイル'} ${p.rk}発　爆弾 ${p.ord.n}発` : ''}${p.heli && !p.tr ? `　ミサイル ${p.rocket}×${p.pair}発` : ''}　耐久力 ${p.hp}`
+              ? `${cfg.plane}　速力 ${p.speed}　${p.bombs ? `爆弾 ${p.bombs}発` : p.tr ? `歩兵 ${p.troops}人と戦車を輸送` : `${p.laser ? 'レーザー　' : ''}攻撃力 ${p.damage}`}${p.torp ? `　魚雷 ${p.torp}` : ''}${p.ord && !p.heli ? `　${p.prop ? 'ロケット' : 'ミサイル'} ${p.rk}発　爆弾 ${p.ord.n}発` : ''}${p.heli && !p.tr ? `　ミサイル ${p.rocket}×${p.pair}発${p.ord ? `　爆弾 ${p.ord.n}発` : ''}` : ''}　耐久力 ${p.hp}`
               : `${shipName()}　速力 ${s.speed}　耐久力 ${s.hp}　${s.liner ? '武器なしの客船　遊び方は「護衛ミッション」になります' : s.broad ? '左右の大砲 104門　横にいる敵を撃つ' : s.tor ? `${GUNS[s.gun].name}　魚雷 ${s.tor}発` : s.gun === 'cr' ? `${GUNS.cr.name} ${s.guns}門` : s.cl ? `主砲 ${s.cl.tur.reduce((n, t) => n + ((t[5] || 1) < 0.8 ? 0 : t[4] || s.barrels), 0)}門` : s.subm ? `魚雷 ${s.tn}発　${s.mis ? `ミサイル ${s.mis}発` : '甲板の大砲'}　潜航できる` : s.gun ? `${GUNS[s.gun].name}　ミサイル ${s.mis}発${s.wing ? `　艦載機 ${s.jet} ${s.wing}機　滑走路 2本` : ''}` : `主砲 ${s.guns}基${s.guns * s.barrels}門${s.mis ? `　ミサイル ${s.mis}発` : ''}${s.wing ? `　艦載機 ${s.jet} ${s.wing}機　滑走路 2本` : ''}`}`;
   if (game.state === 'menu') {
     if (k === 'map') setMap();

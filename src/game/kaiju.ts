@@ -36,6 +36,7 @@ export const KJHP = { easy: 550, normal: 780, hard: 1200, max: 1700, god: 2600 }
   KJNAME = '怪獣ゴウラン',
   tenName = () => cfg.kjName || '嵐獣テンガロウ',
   iwaName = () => cfg.iwaName || '岩獣バルドガン';
+export const octopusHP = () => Math.round(KJHP[cfg.diff] * 1.2);
 const hardUp = () => ['hard', 'max', 'god'].includes(cfg.diff);
 export function roar(v) {
   if (!ac || game.state !== 'play') return;
@@ -86,13 +87,13 @@ export function mkKaiju(x, z, yaw, kind = 'gou') {
     vel: V(),
     yaw,
     rise: 0,
-    cd: 5,
+    cd: octopus ? 4 : 5,
     sw: 2,
     t: 0,
     hy: 0,
     open: 0,
     glow: 0.5,
-    max: KJHP[cfg.diff] * (ten ? 0.75 : 1),
+    max: octopus ? octopusHP() : KJHP[cfg.diff] * (ten ? 0.75 : 1),
     fc: ten ? [0.8, 3, 4] : [4, 0.8, 2.8],
   };
   s.hp = s.max;
@@ -247,7 +248,7 @@ export function stepKaiju(dt) {
   else if (up && !k.fire) {
     const e = wrap(atan2(-dx, -dz) - k.yaw);
     k.yaw += clamp(e, -0.5 * dt, 0.5 * dt);
-    if (r > (k.octopus ? 60 : game.flying ? 70 : 85) && !k.chg) dirOf(k.yaw, 0, k.vel).multiplyScalar(10 * d.speed);
+    if (r > (k.octopus ? 60 : game.flying ? 70 : 85) && !k.chg) dirOf(k.yaw, 0, k.vel).multiplyScalar((k.octopus ? 12 : 10) * d.speed);
     k.pos.addScaledVector(k.vel, dt);
     for (const i of game.isles) {
       const x = k.pos.x - i.x,

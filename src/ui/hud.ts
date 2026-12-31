@@ -265,7 +265,7 @@ export function hud() {
       if (!rb) $('rise').release();
     }
     $('keys').textContent =
-      `WASD：移動　ドラッグ：照準　Space：${$('fire').textContent}${sky ? landing === 'down' ? '　R：離陸' : landing ? '　R：上昇　F：着陸' : '　R：上昇　F：下降' : dl ? '　E：発艦' : hl ? `　E：${lt}${hv ? '　R：上昇　F：下降' : rb ? '　R：ジャンプ' : sb ? '　R：浮上　F：潜航' : ''}` : ''}　${game.IB && game.land.cls === 'radio' ? 'G：増援　' : dcb ? 'G：爆雷　' : rw ? 'G：発艦　' : od ? 'G：爆弾　' : game.flying && game.craft.stat.tr ? `G：${$('cargo').textContent === '戦車' ? '戦車' : '戦車を降ろす'}　` : ''}${game.IB ? '' : (game.FT ? '1 2 3' : '1 2 3 4') + '：乗り換え　'}V：視点`;
+      `WASD：移動　ドラッグ：照準　Space：${$('fire').textContent}${sky ? landing === 'down' ? '　R：離陸' : landing ? '　R：上昇　F：着陸' : '　R：上昇　F：下降' : dl ? '　E：発艦' : hl ? `　E：${lt}${hv ? '　R：上昇　F：下降' : rb ? '　R：ジャンプ' : sb ? '　R：浮上　F：潜航' : ''}` : ''}　${game.IB && game.land.cls === 'radio' ? 'G：増援　' : dcb ? 'G：爆雷　' : rw ? 'G：発艦　' : od ? 'G：爆弾　' : game.flying && game.craft.stat.tr ? `G：${$('cargo').textContent === '戦車' ? '戦車' : '戦車を降ろす'}　` : ''}${game.IB || game.airCount || game.tankCount ? '' : (game.FT ? '1 2 3' : '1 2 3 4') + '：乗り換え　'}V：視点`;
     $('who').textContent = nm + (landing === 'down' ? '　着陸中' : altitude === null ? '' : '　高度 ' + altitude + 'm') + (sb ? `　${DEPN[game.P.lv]}` : '') + (cfg.power === 'on' ? ' ★強化中' : '');
     $('hpN').textContent = Math.ceil(me.hp);
     $('hpB').style.width = (me.hp / me.max) * 100 + '%';
@@ -312,6 +312,17 @@ export function hud() {
           : game.DM
             ? `あなたの撃破 ${game.DM.me}　残り ${(Math.ceil(game.DM.t) / 60) | 0}:${String(Math.ceil(game.DM.t) % 60).padStart(2, '0')}`
             : `敵艦 ${game.foes.length}　敵機 ${game.airs.length}　戦車 ${game.tanks.length}${game.men.length ? `　歩兵 ${game.men.length}` : ''}`;
+    if (game.airCount) {
+      $('baseL').textContent = '敵機';
+      $('baseN').textContent = game.airs.length + '機';
+      $('baseB').style.width = (100 * game.airs.length / game.airCount) + '%';
+      $('foes').textContent = '撃墜 ' + (game.airCount - game.airs.length) + '機';
+    } else if (game.tankCount) {
+      $('baseL').textContent = '敵の戦車';
+      $('baseN').textContent = game.tanks.length + '台';
+      $('baseB').style.width = (100 * game.tanks.length / game.tankCount) + '%';
+      $('foes').textContent = '撃破 ' + (game.tankCount - game.tanks.length) + '台';
+    }
     if (!game.IB && (game.troops.length || game.atanks.length))
       $('foes').textContent +=
         '\n味方' +
@@ -737,7 +748,7 @@ export function hud() {
     dot(game.FL.own.home, '#4be08a', 4.5);
     dot(game.FL.foe.pos, '#ffd34d', 5);
     if (!atHome(game.FL.own)) dot(game.FL.own.pos, '#6db8ff', 5);
-  } else if (!game.DM && !game.IB && !game.FT && !game.ES) dot(game.base.pos, '#ff8b95', 6);
+  } else if (!game.airCount && !game.tankCount && !game.DM && !game.IB && !game.FT && !game.ES) dot(game.base.pos, '#ff8b95', 6);
   game.atanks.forEach(f => dot(f.pos, '#7dff9a', 3));
   game.pals.forEach(f => dot(f.pos, '#6db8ff', f.ship ? 4 : 2.5));
   if (!game.IB) game.troops.forEach(f => dot(f.pos, '#7dff9a', 1.6));
@@ -762,8 +773,8 @@ export function hud() {
         dot(f.pos, '#ffd34d', 5.5);
         dot(f.pos, f.foe ? '#ff4b5c' : '#6db8ff', 3.2);
       }
-  if (me !== game.P && !game.IB && game.P.hp > 0) dot(game.P.pos, '#fff', 3.5);
-  if (game.CV && me !== game.CV && !game.IB) dot(game.CV.pos, '#8fe0ff', 4);
+  if (!game.tankCount && me !== game.P && !game.IB && game.P.hp > 0) dot(game.P.pos, '#fff', 3.5);
+  if (!game.tankCount && game.CV && me !== game.CV && !game.IB) dot(game.CV.pos, '#8fe0ff', 4);
   O.fillStyle = '#fff';
   O.beginPath();
   O.moveTo(cx, cy - 6);

@@ -737,8 +737,12 @@ export const PLANES: Record<string, PlaneSpec> = {
     gull: 1,
   },
   // ヘリコプター。空中で停止でき、上昇と下降を別に操作する。rocket=ミサイル1発の攻撃力、load=次に撃てるまでの秒数
+  '空中船 はやて': {
+    kind: 'skyboat', ord: { n: 3, dmg: 55, load: 5 }, heli: 1, size: 19, gear: 2, speed: 17, hp: 220,
+    damage: 10, rocket: 26, pair: 2, load: 2.8, color: '#107572',
+  },
   '飛行船 そらくじら': {
-    kind: 'airship', heli: 1, size: 22, gear: 2.1, speed: 12, hp: 260,
+    kind: 'airship', ord: { n: 2, dmg: 65, load: 5 }, heli: 1, size: 22, gear: 2.1, speed: 12, hp: 260,
     damage: 9, rocket: 28, pair: 2, load: 3, color: '#127ba4',
   },
   'AH-64 アパッチ': {

@@ -329,6 +329,8 @@ export interface GameState {
   /** 遊び方ごとの状態。使わないときは null */
   FL: any;
   DM: any;
+  airCount: number;
+  tankCount: number;
   IB: any;
   FT: any;
   ES: any;

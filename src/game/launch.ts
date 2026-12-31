@@ -18,6 +18,7 @@ import { mkKaiju } from './kaiju';
 import { bombG, shotG } from './shots';
 import { say } from '../ui/message';
 import { mkCarrier, mkLander, mkPlane, mkRobot, mkShip, mkTank } from './spawn';
+import { battlefield, startArmor } from '../modes/armor';
 import { setFlags } from '../modes/flag';
 import { DMGOAL, setDM } from '../modes/deathmatch';
 import { setFleet } from '../modes/fleet';
@@ -34,6 +35,8 @@ function wipe() {
   game.cargoCd = game.cargoReq = 0;
   game.men = [];
   game.fallen = [];
+  game.airCount = 0;
+  game.tankCount = 0;
   game.IB = null;
   game.troops = [];
   game.ropes = [];
@@ -122,7 +125,9 @@ export function launch() {
   game.P = mkShip(cfg.ship, false, 0, 520, 0);
   game.CV = mkCarrier(105, 440, 0);
   const eS = cfg.game === 'base' ? { easy: 0, normal: 1, hard: 1, max: 2, god: 2 }[cfg.diff] : 0;
-  const bi = island(0, m.base - 135, 195, 62, m.base - 40);
+  const dogfight = cfg.game === 'dogfight';
+  const armor = cfg.game === 'armor';
+  const bi = armor ? battlefield() : island(0, m.base - 135, 195, 62, m.base - 40);
   game.isles.push(bi);
   game.base = buildBase();
   game.base.o.position.set(0, 0, m.base - 40);
@@ -137,7 +142,7 @@ export function launch() {
     ib = cfg.game === 'inf',
     ft = cfg.game === 'fleet',
     es = cfg.game === 'escort',
-    nS = dm || ib || ft || es ? 0 : fg ? min(2, d.ships) : d.ships;
+    nS = dogfight || armor || dm || ib || ft || es ? 0 : fg ? min(2, d.ships) : d.ships;
   for (let i = 0; i < nS; i++)
     game.foes.push(
       mkShip(
@@ -157,12 +162,12 @@ export function launch() {
     game.isles.length = 0;
     setEscort(d);
   }
-  if (!dm && !ib && !ft && !es)
+  if (!armor && !dm && !ib && !ft && !es)
     for (let i = 0; i < d.planes; i++)
       game.airs.push(
         mkPlane(PLANES[cfg.plane].prop ? 'P-51' : 'F-16', true, V((i - 1) * 170, 70 + i * 12, -150 - i * 60), PI),
       );
-  for (let n = 0, t = 0; n < (ft || es ? min(5, m.isles) : m.isles) && t < 400; t++) {
+  for (let n = 0, t = 0; n < (armor ? 0 : ft || es ? min(5, m.isles) : m.isles) && t < 400; t++) {
     const r = rnd(55, 125),
       x = rnd(-850, 850),
       z = rnd(-800, 560);
@@ -186,7 +191,8 @@ export function launch() {
         z = i.z + sin(a) * r,
         h = i.h(x, z);
       if (game.base.pad && max(abs(x - game.base.pad.x), abs(z - game.base.pad.z)) < 50) continue;
-      if (h < 1.6 || h > 38 || (i.flat && (hypot(x, z - i.flat) < 92 || (z > i.flat - 25 && random() < 0.85))))
+      if (armor && hypot(x, z) < 122) continue;
+      if (h < 1.6 || h > 38 || (!armor && i.flat && (hypot(x, z - i.flat) < 92 || (z > i.flat - 25 && random() < 0.85))))
         continue;
       q.position.set(x, h - 0.3, z);
       q.rotation.y = a * 7;
@@ -200,7 +206,7 @@ export function launch() {
     t.frustumCulled = false;
     game.world.add(t);
   }
-  {
+  if (!armor && !dogfight) {
     const bz = game.base.o.position.z;
     for (const [a, b] of BLOCKS)
       game.parts.push({
@@ -252,10 +258,20 @@ export function launch() {
   game.cd = 0;
   if (cfg.game === 'base') garrison();
   if (ib) setIB();
-  $('modes').hidden = ib;
+  if (armor) startArmor(d.tanks);
+  if (dogfight) {
+    game.airCount = game.airs.length;
+    game.base.hp = 0;
+    game.base.o.visible = false;
+    game.flying = true;
+    game.craft = mkPlane(cfg.plane, false, V(0, 86, 245), 0);
+    if (game.craft.stat.heli) game.craft.v = 0;
+    game.pitch = 0;
+  }
+  $('modes').hidden = ib || armor || dogfight;
   document.querySelector<HTMLElement>('#modes [data-m=land]').hidden = ft;
   game.launchCd = game.launchReq = 0;
-  game.kjT = ib || ft || es || cfg.kaiju === 'off' ? 0 : cfg.kaiju === 'now' ? 4 : rnd(22, 38);
+  game.kjT = dogfight || armor || ib || ft || es || cfg.kaiju === 'off' ? 0 : cfg.kaiju === 'now' ? 4 : rnd(22, 38);
   game.planeWait = 0;
   game.landWait = 0;
   game.clearSaid = false;
@@ -274,7 +290,7 @@ export function launch() {
   game.toolsY = $('tools').getBoundingClientRect().bottom;
   view();
   say(
-    es
+    dogfight ? `空中戦！ 敵機${game.airCount}機を落とそう` : armor ? `戦車戦！ 敵の戦車${game.tankCount}台を倒そう` : es
       ? 'タイタニックを目的地まで守ろう！'
       : ft
         ? '艦隊決戦！ 敵の艦隊を全部沈めよう'

@@ -48,3 +48,41 @@ export function buildAirship(stat: PlaneSpec) {
   o.add(hull.mesh(skin), windows.mesh(glassM));
   return { o, flames: [], rotors, eye: V(0, 0.4, -5.3), gun: V(0, -0.6, -5.3), stat };
 }
+
+export function buildSkyboat(stat: PlaneSpec) {
+  const o = new T.Group(), hull = new Kit(), windows = new Kit();
+  const rotors: [T.Group, string, number][] = [];
+  const brass = '#efac45', dark = '#183046', ivory = '#fff2cf';
+  // 船首に向かって細くなる船体と木の甲板
+  for (const [y, width, depth, height, color] of [
+    [-1.5, 1.7, 8, 1, dark], [-0.5, 2.5, 9, 1.5, stat.color],
+    [0.28, 2.65, 9.3, 0.2, brass], [0.43, 2.55, 9.2, 0.15, '#bb7943'],
+  ] as const) {
+    hull.add(new T.CylinderGeometry(1, 0.82, height, 12).scale(width, 1, depth), color, 0, y, 0);
+  }
+  hull.box(0, 1.1, 1, 3.5, 1.3, 5, ivory);
+  windows.box(0, 2.2, 1, 3.7, 1, 4.8, '#62dcff');
+  hull.box(0, 2.8, 1, 4, 0.3, 5.2, dark);
+  hull.cyl(0, 4, 2, 0.09, 0.14, 2.5, brass);
+  hull.box(0, 4.8, 3, 0.12, 0.8, 2, '#e74431');
+  hull.cyl(0, 0.9, -5, 0.75, 1, 0.8, dark);
+  for (const s of [-1, 1]) {
+    hull.cyl(s * 0.34, 1, -6.6, 0.15, 0.18, 3.3, brass, PI / 2);
+    hull.cyl(s, 1.5, 5, 0.48, 0.6, 2, dark);
+    hull.cyl(s, 2.4, 5, 0.53, 0.53, 0.3, brass);
+    for (const z of [-4, 4]) {
+      const x = s * 5.4;
+      hull.box(x / 2, 0, z, 5.4, 0.5, 1.2, dark);
+      hull.add(new T.TorusGeometry(2.65, 0.22, 8, 32), brass, x, 0.45, z, PI / 2);
+      const prop = new T.Group(), blades = new Kit();
+      for (let i = 0; i < 3; i++) blades.box(0, 0, 0, 4.8, 0.14, 0.32, ivory, 0, i * PI / 3);
+      blades.cyl(0, 0, 0, 0.36, 0.54, 1, stat.color);
+      prop.add(blades.mesh(skin));
+      prop.position.set(x, 0.45, z);
+      o.add(prop);
+      rotors.push([prop, 'y', s * Math.sign(z) * 18]);
+    }
+  }
+  o.add(hull.mesh(skin), windows.mesh(glassM));
+  return { o, flames: [], rotors, eye: V(0, 2.2, -1.6), gun: V(0, 1, -8.3), stat };
+}

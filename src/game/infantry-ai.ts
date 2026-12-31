@@ -1,3 +1,4 @@
+import { stride } from '../models/soldier';
 import * as T from 'three';
 import {
   PI,
@@ -132,12 +133,10 @@ export function driveMan(dt, turn, thr, want) {
   }
   p.y = lerp(p.y, landH(p.x, p.z), min(1, dt * 14));
   t.step += dt * t.v * 1.15;
-  t.legs.forEach(
-    (l, i) => (l.rotation.x = run ? sin(t.step + i * PI) * 0.75 : toward(l.rotation.x, i ? -0.18 : 0.18, dt * 4)),
-  );
+  stride(t, run, dt);
   t.vel.copy(dirOf(t.yaw)).multiplyScalar(run ? t.v : 0);
   t.o.position.copy(p);
-  if (run) t.o.position.y += abs(sin(t.step)) * 0.1;
+  if (run) t.o.position.y += 0.05 * cos(t.step*2) - 0.055;
   t.o.rotation.y = t.yaw;
   t.o.visible = !game.first;
   if (t.hit > 0) t.hit -= dt;
@@ -430,11 +429,10 @@ export function stepTroops(dt) {
         manFire(t, g, from, at, ds);
       }
       t.step += dt * (run ? 10 : 0);
-      if (run) t.legs.forEach((l, i) => (l.rotation.x = sin(t.step + i * PI) * 0.75));
-      else t.legs.forEach((l, i) => (l.rotation.x = toward(l.rotation.x, i ? -0.18 : 0.18, dt * 4)));
+      stride(t, run, dt);
     }
     t.o.position.copy(p);
-    if (run) t.o.position.y += abs(sin(t.step)) * 0.1;
+    if (run) t.o.position.y += 0.05 * cos(t.step*2) - 0.055;
     t.o.rotation.y = t.yaw;
   }
 }

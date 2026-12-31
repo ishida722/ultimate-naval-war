@@ -1,4 +1,4 @@
-import { buildAirship } from './airship';
+import { buildAirship, buildSkyboat } from './airship';
 import * as T from 'three';
 import { PI, abs, cos, sin } from '../../core/util';
 import { PLANES } from '../../data/planes';
@@ -11,6 +11,7 @@ import { buildJet2 } from './jet';
 import { buildDrone } from './drone';
 
 export function buildPlane(name, foe) {
+  if (PLANES[name].kind === 'skyboat') return buildSkyboat(PLANES[name]);
   if (PLANES[name].kind === 'airship') return buildAirship(PLANES[name]);
   if (name === 'CH-47J') return buildChinook(name);
   if (PLANES[name].kind === 'hind' || PLANES[name].kind === 'alli') return buildCopter2(name);
