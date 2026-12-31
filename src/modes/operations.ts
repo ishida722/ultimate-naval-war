@@ -1,3 +1,5 @@
+import { mkKaiju } from '../game/kaiju';
+import { blast } from '../render/particles';
 import * as T from 'three';
 import { $, PI, V, smooth } from '../core/util';
 import { game } from '../game/state';
@@ -15,12 +17,17 @@ import { say } from '../ui/message';
 
 export const regions=['北アメリカ','南アメリカ','ヨーロッパ','アフリカ','アジア','オセアニア'];
 export const operations:Record<string,string>={
+  ww1:'第一次世界大戦',ww2:'第二次世界大戦',city:'怪獣から都市を守れ',space:'宇宙戦争',
   islands:'島取り合戦',build:'基地建設',world:'世界征服',survive:'サバイバル',giant:'巨大戦艦討伐'
 };
 export const rules:Record<string,string>={
+  ww1:'ドレッドノートの砲撃戦！ 味方と一緒に敵の戦艦を全滅させよう。',
+  ww2:'大和で出撃！ 敵の戦艦と戦闘機をすべて倒そう。',
+  city:'怪獣が光線で港町を攻撃する！ 街が壊れる前に怪獣を倒そう。',
+  space:'宇宙戦艦あまぎで出撃！ 敵の宇宙ステーションを破壊しよう。',
   islands:'青い島から出発！ 赤い島に近づいて「基地」で部隊を送り、2つの島を味方にしよう。',
   build:'港、砲台、滑走路、格納庫を建てよう。4つそろえて敵の船を全部倒せば勝ち！',
-  world:'地図で行き先を選び、島取り合戦に勝とう。6地域を全部集めよう！',
+  world:'基地で研究して島を取ろう！ 敵の上陸を防ぎ、6地域を全部集めよう！',
   survive:'次々に来る敵と戦って、何秒生き残れるか挑戦！ 敵を倒すたびに船が少し回復。',
   giant:'味方の船と力を合わせ、全長500mの巨大戦艦「くろがね」を沈めよう！'
 };
@@ -35,6 +42,20 @@ export function prepareOps() {
   game.base.o.position.z=-1800;
   game.beach=[];
   game.isles=[];
+  const p=game.ops;
+  p.scenario=['ww1','ww2','city','space'].includes(mode);
+  if (p.scenario) {
+    if (mode!=='city') p.flagship=game.P.name;
+    if (mode==='city') {
+      const i=island(0,-210,105,6);
+      i.h=(x,z)=>5-12*smooth(78,105,Math.hypot(x,z+210));
+      game.isles.push(i);
+    }
+    if (mode==='ww1'||mode==='space') {
+      game.world.remove(game.CV.o,game.CV.wake.m);
+      game.CV=null;
+    }
+  }
   if(!bases) return;
   game.world.remove(game.CV.o,game.CV.wake.m);
   game.CV.o.visible=false;
@@ -82,6 +103,7 @@ export function startOps() {
   $('baseBtn').hidden=!p?.bases;
   $('yard').hidden=true;
   if(!p) return;
+  if(p.scenario) return scenario(p);
   if(p.bases) {
     for(const s of p.sites) {
       flag(s);
@@ -115,7 +137,7 @@ export function award(e) {
   if(e.ship) p.sunk++;
   if(p.mode==='survive') game.P.hp=Math.min(game.P.max,game.P.hp+game.P.max*0.12);
 }
-const costs={港:40,砲台:50,滑走路:60,格納庫:50,戦艦:90,戦車:35,歩兵:15,戦闘機:55};
+const costs={主砲研究:80,装甲研究:70,港:40,砲台:50,滑走路:60,格納庫:50,戦艦:90,戦車:35,歩兵:15,戦闘機:55};
 function build(s,kind) {
   const k=new Kit(), wall='#436278', cream='#e9debc', gold='#ffbd35';
   const o=new T.Group();
@@ -162,6 +184,18 @@ function buy(kind) {
   if(!near(s,game.P,240)) return say('船を島の近くまで進めよう！');
   if(p.coins<price) return say('コインが足りないよ。少し待とう');
   const boats=game.pals.filter(o=>o.ship);
+  if(kind==='主砲研究'||kind==='装甲研究'){
+    if(!s.own||p.mode!=='world'||p[kind]) return;
+    p[kind]=true;
+    if(kind==='装甲研究'){
+      const extra=game.P.max*0.4;
+      game.P.max+=extra;
+      game.P.hp+=extra;
+    }
+    p.coins-=price;
+    say(kind==='装甲研究'?'耐久力が40％増えた！':'砲弾の威力が50％増えた！');
+    return yard();
+  }
   if(kind==='戦艦'){
     if(boats.length>=6) return say('味方の戦艦は6隻まで');
     spawnFleet('長門',s.x+55,s.z+141,true);
@@ -189,8 +223,12 @@ function yard() {
   title.textContent='島 '+(p.sites.indexOf(s)+1)+'　'+Math.floor(p.coins)+'コイン';
   el.append(title);
   const items=s.own?['港','砲台','滑走路','格納庫'].filter(n=>!b.includes(n)):[];
-  if(b.includes('港')) items.push('戦艦');
-  if(b.includes('滑走路')) items.push('戦闘機');
+  if(s.own && p.mode==='world'){
+    for(const k of ['主砲研究','装甲研究']) if(!p[k]) items.push(k);
+    if(!b.includes('格納庫')) items.push('歩兵');
+  }
+  if(s.own && b.includes('港')) items.push('戦艦');
+  if(s.own && b.includes('滑走路')) items.push('戦闘機');
   if(!s.own||b.includes('格納庫')) items.push('戦車','歩兵');
   for(const kind of items){
     const btn=document.createElement('button');
@@ -208,10 +246,30 @@ export function stepOps(dt:number) {
   const p=game.ops;
   if(!p||game.tEnd||game.state!=='play')return;
   p.time+=dt;
+  if(p.mode==='city') {
+    if(!game.kj || game.kj.hp<=0) return finish(true);
+    if(game.kj.fire && !p.firing) {
+      const block=p.blocks.pop();
+      blast(block.position,2);
+      block.visible=false;
+      say('街が攻撃された！ 残り'+p.blocks.length+'区画');
+      if(!p.blocks.length) finish(false);
+    }
+    p.firing=!!game.kj.fire;
+    return;
+  }
+  if(p.scenario && !p.boss) {
+    if(!game.foes.length && !game.airs.length) finish(true);
+    return;
+  }
   if(p.boss) {if(p.boss.hp<=0)finish(true);return;}
   if(!p.bases){
     if(!game.foes.length || (p.time>p.next && game.foes.length<8))wave();
     return;
+  }
+  if(p.mode==='world') {
+    counterattack(p,dt);
+    if(game.tEnd)return;
   }
   p.coins+=dt*p.sites.filter(s=>s.own).length*2;
   for(const s of p.sites){
@@ -219,9 +277,9 @@ export function stepOps(dt:number) {
       const clear=![...game.men,...game.tanks].some(e=>near(s,e));
       const troops=[...game.atanks.filter(t=>t.st==='go'),...game.troops,...(game.land?.tank||game.land?.robot?[game.land]:[])];
       s.hold=clear && troops.some(e=>e.hp>0&&near(s,e)&&(!e.how||e.how==='walk')) ? s.hold+dt : 0;
-      if(s.hold>=3){s.own=true;flag(s);p.coins+=100;say('島を取った！ 100コイン獲得！');}
+      if(s.hold>=3){s.own=true;s.hold=0;if(s.strip)p.airfield=s;flag(s);p.coins+=100;say('島を取った！ 100コイン獲得！');}
     }
-    if(s.gun && (s.cd-=dt)<=0){
+    if(s.own && s.gun && (s.cd-=dt)<=0){
       const at=s.gun.position;
       const t=game.foes.find(e=>e.pos.distanceTo(at)<500);
       if(t){
@@ -254,4 +312,100 @@ export function opsResult(win:boolean) {
   $('endT').textContent=survival?'第'+p.wave+'波まで生存':win?(p.mode==='world'&&cfg.territory===63?'世界征服達成！':'勝利'):'敗北';
   $('endS').textContent=survival?`${Math.floor(p.time)}秒　記録 ${cfg.record}秒　撃沈 ${p.sunk}隻`:
     (p.mode==='world'?regions[p.region]+'　':'')+operations[p.mode]+'　撃沈 '+p.sunk+'隻';
+}
+
+function scenario(p) {
+  if (p.mode==='city') {
+    p.blocks=[];
+    p.total=8;
+    for (let i=0;i<p.total;i++) {
+      const k=new Kit();
+      for(const x of [-5,5]) {
+        const h=14+(i*13+x+5)%36;
+        k.box(x,h/2,0,9,h,12,'#496687');
+        for(let y=4;y<h;y+=4) k.box(x,y,0,7,1,12.2,'#ffe091');
+        k.cyl(x,h+2,0,0.2,0.3,5,'#ffffff');
+      }
+      const block=k.mesh(steel);
+      block.position.set((i%4-1.5)*30,5,-216+Math.floor(i/4)*32);
+      p.blocks.push(block);
+      game.world.add(block);
+    }
+    game.kj=mkKaiju(0,120,0);
+    game.P.pos.set(-140,0,320);
+    return;
+  }
+  if(p.mode==='space'){
+    const stars=[];
+    for(let i=0;i<5500;i++) stars.push(...V().randomDirection().multiplyScalar(2900).toArray());
+    game.world.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3)),
+      new T.PointsMaterial({color:0xc6eeff,size:6,fog:false})));
+    const planet=new T.Mesh(new T.SphereGeometry(510,48,32),new T.MeshBasicMaterial({color:0x285386,fog:false}));
+    planet.position.set(-810,240,-1750);
+    const ring=new T.Mesh(new T.RingGeometry(600,775,72),new T.MeshBasicMaterial({color:0x899ac9,side:T.DoubleSide,fog:false}));
+    ring.rotation.x=1.28;
+    ring.rotation.z=0.3;
+    planet.add(ring);
+    game.world.add(planet);
+    const station=p.boss=spawnFleet('ビスマルク',0,-110);
+    station.name='宇宙ステーション';
+    station.hp=station.max=1550;
+    station.station=station.boss=true;
+    station.o.scale.setScalar(1.8);
+    station.L*=1.8; station.B*=1.8;
+    const k=new Kit();
+    for(const side of [-1,1]) {
+      k.box(side*27,3,0,54,2,2,'#a4bed9');
+      for(let i=0;i<7;i++) k.box(side*(14+i*6),4,0,5.6,1,24,'#286bdd');
+    }
+    k.cyl(0,11,0,4,8,20,'#abcdef');
+    k.cyl(0,20,0,6,6,2,'#ff4735');
+    station.o.add(k.mesh(steel));
+    game.P.pos.y=55;
+    for(const x of [-175,175]) spawnFleet('空飛ぶ戦艦空母 てんらい',x,20).pos.y=28;
+    return;
+  }
+  const first=p.mode==='ww1';
+  for (const x of [-170,0,170]) spawnFleet(first?'ドレッドノート':x?'ビスマルク':'アイオワ',x,x?0:-120);
+  for(const x of [-150,150]) spawnFleet(first?'ドレッドノート':'金剛',x,355,true);
+  if(!first) for(const x of [-135,135]) game.airs.push(mkPlane('P-51',true,V(x,100,30),PI));
+  p.total=game.foes.length+game.airs.length;
+}
+
+function counterattack(p,dt){
+  if(p.time>=(p.nextRaid??50) && !p.raid){
+    p.nextRaid=p.time+65;
+    const owned=p.sites.filter(s=>s.own);
+    if(!owned.length) return finish(false);
+    const s=owned.at(-1);
+    const boat=p.raid=spawnFleet('巨大揚陸艦 おおなみ',s.x,s.z-330);
+    boat.raid=s;
+    boat.hp=boat.max=100;
+    say('島'+(p.sites.indexOf(s)+1)+'に敵の揚陸艦！ 上陸前に止めよう',4);
+  }
+  const boat=p.raid;
+  if(boat && (boat.hp<=0 || !game.foes.includes(boat))) p.raid=null;
+  else if(boat && boat.pos.z>=boat.raid.z-110){
+    const s=boat.raid;
+    game.world.remove(boat.o,boat.wake.m);
+    game.foes.splice(game.foes.indexOf(boat),1);
+    p.raid=null;
+    for(let i=-2;i<=2;i++) mkTroop(V(s.x+6*i,5,s.z-51),'walk',PI,true);
+    say('敵が上陸した！ 島を守ろう！',3);
+  }
+  for(const s of p.sites){
+    if(!s.own) continue;
+    const invaders=game.men.some(t=>near(s,t));
+    const guard=game.troops.some(t=>t.how==='walk'&&near(s,t)) ||
+      game.atanks.some(t=>t.st==='go'&&near(s,t)) || game.land?.tank && near(s,game.land);
+    s.lost=invaders&&!guard?(s.lost||0)+dt:0;
+    if(s.lost>=10){
+      s.own=false;
+      s.lost=s.hold=0;
+      flag(s);
+      if(p.airfield===s) p.airfield=p.sites.find(t=>t.own&&t.strip);
+      say('島を取られた！ 部隊を送って取り返そう',3);
+      if(!p.sites.some(t=>t.own)) return finish(false);
+    }
+  }
 }

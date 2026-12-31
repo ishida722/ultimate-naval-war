@@ -27,11 +27,17 @@ import { driveRobot, moveRobot } from './robot';
 import { moveLander, reboard, tryLanding } from './lander';
 import { aimPoint, guard } from './aim';
 import { dropTorp } from './torpedo';
+import { leaveSquad } from './command';
 import { shipGuard } from './ship-defense';
 import { deckRun, grow, launchWing, stepCarrier } from './carrier-ops';
 
 export function player(dt) {
-  if (game.IB) {
+  if (!game.IB && cur().troop && game.land.hp<=0) return leaveSquad();
+  if (game.IB || cur().troop) {
+    if(!game.IB){
+      moveShip(game.P,0,0,1,dt);
+      stepCarrier(dt,false);
+    }
     if (game.land.hp <= 0) {
       if ((game.IB.sw -= dt) <= 0) takeover();
       return;
@@ -386,6 +392,10 @@ export const flag = () =>
 export const mode = () =>
   game.flying ? 'air' : game.riding ? 'land' : game.onCV ? 'cv' : game.ES && game.P === game.ES.tt ? 'land' : 'ship';
 export function go(m) {
+  if (game.state==='play' && !game.tEnd && !game.IB && cur().troop) {
+    leaveSquad();
+    if(m==='ship') return;
+  }
   const returning = m === 'land' && game.land?.landingBoat && game.land.hp > 0;
   if (
     (game.FT && (m === 'land' || (m === 'ship' && game.P.hp <= 0))) ||
@@ -397,6 +407,7 @@ export function go(m) {
     cur().hp <= 0
   )
     return;
+  if (m === 'air' && !game.CV && !game.P.runs && !game.ops?.airfield) return;
   if (m === 'air' && game.P.sub && game.P.runs && (game.P.depth > 0.6 || game.P.lv)) return say('浮上してから発艦しよう！');
   if (game.ES && !(m === 'air' && game.planeWait > 0) && !(m === 'cv' && !game.CV) && escGo(m)) return;
   if (m === 'air' && game.planeWait > 0) return say(`航空機は修理中。あと${Math.ceil(game.planeWait)}秒`);

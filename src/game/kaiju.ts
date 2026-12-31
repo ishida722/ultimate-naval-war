@@ -221,8 +221,8 @@ export function stepKaiju(dt) {
     d = DIFF[cfg.diff],
     dead = k.hp <= 0,
     live = !dead && me.hp > 0 && !game.tEnd,
-    dx = me.pos.x - k.pos.x,
-    dz = me.pos.z - k.pos.z,
+    dx = (game.ops?.blocks?.at(-1)?.position.x ?? me.pos.x) - k.pos.x,
+    dz = (game.ops?.blocks?.at(-1)?.position.z ?? me.pos.z) - k.pos.z,
     r = hypot(dx, dz),
     up = k.rise >= 1 && !dead;
   if (dead) {
@@ -305,7 +305,7 @@ export function stepKaiju(dt) {
       k.fire = 2.1;
       k.side = random() < 0.5 ? 1 : -1;
       k.hitN = 0;
-      k.at = me.pos.clone().addScaledVector(me.vel, 1);
+      k.at = game.ops?.blocks?.at(-1)?.position.clone() ?? me.pos.clone().addScaledVector(me.vel, 1);
       boom(k.pos, 1.2, 'gun');
     }
   }

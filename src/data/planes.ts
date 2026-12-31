@@ -745,6 +745,10 @@ export const PLANES: Record<string, PlaneSpec> = {
     kind: 'airship', ord: { n: 2, dmg: 65, load: 5 }, heli: 1, size: 22, gear: 2.1, speed: 12, hp: 260,
     damage: 9, rocket: 28, pair: 2, load: 3, color: '#127ba4',
   },
+  '攻撃ヘリ はやて': {
+    heli:1,size:12,speed:25,hp:165,damage:12,rocket:32,pair:4,load:2.8,
+    color:'#284a69',kind:'apache',blades:4,gear:2.15,
+  },
   'AH-64 アパッチ': {
     heli: 1,
     size: 12,

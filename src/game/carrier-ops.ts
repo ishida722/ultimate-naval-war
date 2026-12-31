@@ -13,10 +13,10 @@ import { aimGuns, moveShip, recoil, salvo } from './ship-motion';
 import { posePlane } from './flight';
 
 // 発艦: 甲板を滑走して艦首から飛び立つ。滑走中は true を返す
-// 発艦する滑走路。空母は1本、滑走路付きの戦艦は2本を交互に使う
+// 発艦する滑走路。空母は1本、滑走路付きの戦艦は各滑走路を順番に使う
 
 const runOf = (b, i) => {
-  if (b.runs) return b.runs[i % 2];
+  if (b.runs) return b.runs[i % b.runs.length];
   const [x, z0, z1] = b.stat.lane,
     { W, L } = b.stat;
   return { a: V(x * W, b.H, z0 * L), b: V(x * W, b.H, z1 * L), yaw: 0 };

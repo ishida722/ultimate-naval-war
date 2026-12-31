@@ -783,3 +783,7 @@ p {
   touch-action: manipulation;
 }
 #airdrop button:disabled { background: #253844cc; }
+#cabin { margin:auto; color:white; background:#123244; border:2px solid #77deea; border-radius:14px; text-align:center; font-size:14px; padding:12px; }
+#cabin::backdrop { background:#031723bf; }
+#floorplan { position:static; width:min(80vw,540px,148vh); height:auto; margin:8px auto; touch-action:none; }
+#exitCabin,#orders { padding:7px; background:#136b68; color:white; border-radius:6px; font-weight:bold; }

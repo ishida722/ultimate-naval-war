@@ -1,3 +1,4 @@
+import { sinkShip } from "./wreck";
 import { flyBomber, frontTarget } from '../modes/front';
 import * as T from 'three';
 import { PI, V, abs, atan2, clamp, hypot, lerp, max, min, random, rnd, smooth, wrap } from '../core/util';
@@ -55,6 +56,13 @@ export function enemies(dt) {
     if (game.ES && e === game.ES.tt) {
       driveLiner(e, dt);
       recoil(e, dt);
+      continue;
+    }
+    if(e.raid){
+      e.pos.z+=dt*10;
+      e.o.position.copy(e.pos);
+      e.o.rotation.y=PI;
+      e.wake.step(e.pos,PI,10,dt,e.L);
       continue;
     }
     if (e.sub) {
@@ -192,9 +200,7 @@ export function enemies(dt) {
     const w = game.wrecks[i];
     w.t += dt;
     if (w.ship) {
-      w.o.position.y -= dt * (0.25 + w.t * 0.17);
-      w.o.rotation.z += dt * 0.045 * w.side;
-      w.o.rotation.x += dt * 0.022;
+      sinkShip(w,dt);
       if (random() < dt * 9 && w.t < 9) {
         const p = w.o.localToWorld(V(rnd(-2, 2), 4, rnd(-14, 14)));
         p.y = max(p.y, 0.5);

@@ -25,6 +25,7 @@ export const shotG = new T.CylinderGeometry(0.5, 0.28, 1, 6).rotateX(PI / 2),
 
 /* ---------- 弾 ---------- */
 export function shoot(from, to, own, dmg, gun, spread = 0, by?) {
+  if (game.ops?.主砲研究 && by===game.P && gun && own) dmg*=1.5;
   if (game.FT && (own ? game.FT.fA : game.FT.fB).hp <= 0) dmg *= FWEAK;
   const d = to.clone().sub(from),
     len = max(d.length(), 1),

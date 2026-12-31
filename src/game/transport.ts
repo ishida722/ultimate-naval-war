@@ -99,7 +99,7 @@ function parachuteTank(c, p, to) {
 
 export function carrierDrop(tank: boolean) {
   const c = game.P;
-  if (game.state !== 'play' || game.tEnd || cur() !== c || !c.stat.airdrop || c.hp <= 0) return;
+  if (game.ops?.mode==='space' || game.state !== 'play' || game.tEnd || cur() !== c || !c.stat.airdrop || c.hp <= 0) return;
   if ((tank ? c.vehicleWait : c.squadWait) > 0) return;
   const h = landH(c.pos.x, c.pos.z);
   if (h < 1) return say('島の上まで飛んでから投下しよう');
@@ -329,6 +329,14 @@ export function stepAT(dt) {
         thr = abs(w) < 0.9 ? 1 : 0.15;
       }
     } else t.go = false;
+    t.home ||= p.clone();
+    if(game.order==='防衛') thr=0;
+    if(game.order==='撤退'||game.order==='突撃' && g){
+      const to=game.order==='撤退'?t.home:g.pos;
+      const a=wrap(atan2(p.x-to.x,p.z-to.z)-t.yaw);
+      turn=clamp(a*2,-1,1);
+      thr=abs(a)<0.85 && p.distanceTo(to)>(game.order==='撤退'?5:24)?1:0;
+    }
     moveTank(t, thr, turn, t.stat.speed * 0.8, dt);
     const at = g
         ? g.pos.clone().setY(g.pos.y + (g.troop ? 1.2 : 0))

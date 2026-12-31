@@ -341,6 +341,7 @@ export interface GameState {
   strikes: ((dt:number)=>boolean)[];
   IB: any;
   ops: any;
+  order?: string;
   FT: any;
   ES: any;
   /** 無線 */

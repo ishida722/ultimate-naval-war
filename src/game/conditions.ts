@@ -76,7 +76,7 @@ function repair(s) {
 }
 function prize() {
   if (cur()!==game.P || game.P.pos.y>5 || game.P.depth>1 || game.ops?.boss || game.DM || game.FT || game.ES || game.FL || game.front || game.tankCount || game.airCount) return;
-  return game.foes.find(e=>!e.sub && !e.boss && e.hp>0 && e.hp<=e.max*0.35 && e.pos.distanceTo(game.P.pos)<85);
+  return game.foes.find(e=>!e.raid && !e.sub && !e.boss && e.hp>0 && e.hp<=e.max*0.35 && e.pos.distanceTo(game.P.pos)<85);
 }
 export function initRepairs() {
   $('fixHull').hidden=$('boardShip').hidden=true;

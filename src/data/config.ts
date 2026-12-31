@@ -83,7 +83,7 @@ if (![0, 1, 2].includes(cfg.designSlot)) cfg.designSlot = 0;
 }
 for (const [key,cap] of [['region',5],['territory',63],['record',1e9]] as const)
   if (!Number.isInteger(cfg[key]) || cfg[key]<0 || cfg[key]>cap) cfg[key]=0;
-if (!['islands','build','world','survive','giant','flag', 'dm', 'dogfight', 'front', 'armor', 'inf', 'fleet', 'escort'].includes(cfg.game)) cfg.game = 'base';
+if (!['ww1','ww2','city','space','islands','build','world','survive','giant','flag', 'dm', 'dogfight', 'front', 'armor', 'inf', 'fleet', 'escort'].includes(cfg.game)) cfg.game = 'base';
 if (!['gou', 'ten', 'iwa', 'octo', 'both'].includes(cfg.kj)) cfg.kj = 'both';
 for (const k of ['iwaName', 'rbName']) cfg[k] = String(cfg[k] || '').slice(0, 12);
 if (!/^#[0-9a-f]{6}$/i.test(cfg.rbColor)) cfg.rbColor = '#2f7f86';

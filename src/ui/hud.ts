@@ -1,3 +1,4 @@
+import { commandHud } from '../game/command';
 import { shipStatus } from './ship-status';
 import { drawWeather } from '../game/conditions';
 import { SUPPLY_RANGE } from '../game/supply';
@@ -156,8 +157,9 @@ export function hud() {
   O.clearRect(0, 0, game.W, game.H);
   if(game.state==='play') drawWeather(O);
   if (game.state !== 'play') return;
+  commandHud();
   shipStatus(cur());
-  const drop = cur() === game.P && game.P.stat.airdrop && !game.tEnd && game.P.hp > 0;
+  const drop = game.ops?.mode!=='space' && cur() === game.P && game.P.stat.airdrop && !game.tEnd && game.P.hp > 0;
   $('airdrop').hidden = !drop;
   if (drop) {
     for (const [id, label, wait] of [
@@ -185,7 +187,7 @@ export function hud() {
               ? game.P.pal === false
                 ? game.P.name
                 : shipName()
-              : shipName(),
+              : game.ops?.flagship || shipName(),
     hs = [
       game.FT && [game.FT.s, game.FT.me, Math.ceil(game.FT.t)],
       game.ES && [Math.ceil(game.ES.tt.hp), Math.round(escP() * 300)],
@@ -233,7 +235,7 @@ export function hud() {
         od ||
         tp ||
         vm ||
-        !!game.IB ||
+        !!me.troop ||
         (mode() === 'ship' && (game.P.stat.mis > 0 || game.P.stat.tor > 0 || sb)),
       dl = game.onCV && game.CV.turrets,
       rw = mode() === 'ship' && !!game.P.runs;
@@ -255,7 +257,7 @@ export function hud() {
                 ? game.craft.stat.prop
                   ? 'ロケット'
                   : 'ミサイル'
-                : game.IB
+                : me.troop
                   ? game.land.k?.e || '手榴弾'
                   : hv && game.craft.stat.tr
                     ? '歩兵'
@@ -264,7 +266,7 @@ export function hud() {
     $('launch').classList.toggle('sm', !!hl);
     {
       const tr = game.flying && game.craft.stat.tr;
-      const rf = !!game.IB && game.land.cls === 'radio';
+      const rf = !!me.troop && game.land.cls === 'radio';
       $('cargo').hidden = !tr && !rw && !od && !dcb && !rf;
       if (rf) $('cargo').textContent = '増援';
       else if (dcb) $('cargo').textContent = '爆雷';
@@ -363,10 +365,17 @@ export function hud() {
     const owned=p.sites.filter(s=>s.own).length;
     const built=Math.max(0,...p.sites.map(s=>s.buildings.length));
     const build=p.mode==='build';
-    $('baseL').textContent=p.boss?'くろがね':p.bases?(build?'基地建設':'味方の島'):'第'+p.wave+'波';
+    $('baseL').textContent=p.boss?p.boss.name:p.bases?(build?'基地建設':'味方の島'):'第'+p.wave+'波';
     $('baseN').textContent=p.boss?Math.ceil(p.boss.hp)+'':p.bases?(build?built+'/4':owned+'/3'):Math.floor(p.time)+'秒';
     $('baseB').style.width=100*(p.boss?p.boss.hp/p.boss.max:p.bases?(build?built/4:owned/3):Math.max(0,(p.next-p.time)/42))+'%';
-    $('foes').textContent=(p.bases?Math.floor(p.coins)+'コイン　':'')+'敵艦 '+game.foes.length+'　敵機 '+game.airs.length;
+    if(p.scenario && !p.boss) {
+      const left=p.blocks?.length ?? game.foes.length+game.airs.length;
+      $('baseL').textContent=p.blocks?'街の残り':'敵部隊';
+      $('baseN').textContent=left+'/'+p.total;
+      $('baseB').style.width=100*left/p.total+'%';
+    }
+    const danger=p.sites.find(s=>s.lost>0);
+    $('foes').textContent=danger?'島'+(p.sites.indexOf(danger)+1)+'が奪われるまで '+Math.ceil(10-danger.lost)+'秒':(p.bases?Math.floor(p.coins)+'コイン　':'')+'敵艦 '+game.foes.length+'　敵機 '+game.airs.length;
   }
   if (game.tEnd) return;
   O.lineWidth = 2;

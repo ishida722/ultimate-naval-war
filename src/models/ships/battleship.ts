@@ -119,9 +119,43 @@ export function buildShip(name, foe, own) {
       k.box(q * 0.8, free + 0.8, -L * 0.44, 0.14, 0.12, L * 0.07, black);
     }
   }
+  if (s.kind === 'assault') {
+    const vehicles=new Kit();
+    k.box(0,3,5,15,2,67,dk);
+    k.box(0,4,5,16,0.35,68,col);
+    for (const q of [-1,1]) {
+      k.box(q*7,6,-11,2,5,30,dk);
+      k.box(q*7,8,-11,2.1,0.6,30,'#99ddff');
+      k.box(q*6,4.3,22,0.3,0.15,32,'#ffbc45');
+      for (let j=0;j<5;j++){
+        const z=8+j*6;
+        vehicles.box(q*3,5,z,3.5,1.5,5,'#273837');
+        vehicles.cyl(q*3,6,z,1,1.3,1,'#859260');
+        vehicles.box(q*3,6,z-2,0.23,0.25,3,black);
+      }
+    }
+    k.box(0,9,-14,15,3,8,col);
+    k.box(0,10,-14,15.3,0.8,8.3,'#9adeee');
+    k.box(0,11,-14,16,0.6,9,dk);
+    o.add(k.mesh(steel),wd.mesh(steel),lines(ln));
+    const convoy=vehicles.mesh(steel);
+    o.add(convoy);
+    return {o,convoy,stat:s,L,B,eye:V(0,10,-18),turrets:buildTurrets(o,[[-0.38,0.5]],2,free,L,col,dk)};
+  }
   if (s.kind === 'cloud' || s.kind === 'hangar') {
-    const heavy = s.kind === 'cloud' && s.guns === 4;
     const flying = s.kind === 'cloud', gold = '#ffb436', ice = '#73edff';
+    const fortress = s.kind === 'cloud' && s.guns === 5;
+    const heavy = fortress || s.kind === 'cloud' && s.guns === 4;
+    if (fortress) for (const q of [-1,1]) {
+      k.box(q*17,2,3,21,2,44,dk);
+      k.box(q*22,4.55,3,10,0.65,68,'#394652');
+      for (const side of [-1,1]) k.box(q*22+side*4.6,4.92,3,0.25,0.1,68,ice);
+      for (let z=-28;z<36;z+=5) k.box(q*22,4.92,z,0.3,0.1,3,gold);
+      for (const z of [-14,17]) {
+        k.cyl(q*29,2,z,4,3,2,col);
+        k.cyl(q*29,3,z,3.6,3.6,0.4,ice);
+      }
+    }
     k.box(0, 3.3, 3, 10, 2.3, 55, dk);
     k.box(0, 4.6, 3, 17, 0.5, 56, '#384957');
     for (const q of [-1, 1]) {
@@ -171,8 +205,9 @@ export function buildShip(name, foe, own) {
     }
     o.add(k.mesh(steel),wd.mesh(steel),lines(ln));
     const lay = heavy ? [[-0.4,0.6],[-0.31,1.9],[-0.04,1.7,0,-11],[-0.04,1.7,0,11]] : [[-0.39,0.5]];
+    if (fortress) lay.push([0.39,0.7,1]);
     const turrets = buildTurrets(o,lay,s.barrels,free,L,col,dk);
-    const runs = flying ? [-3,2].map(x=>({a:V(x,5,18),b:V(x,5,-24),yaw:0})) : null;
+    const runs = flying ? (fortress ? [-3,2,-22,22] : [-3,2]).map(x=>({a:V(x,5,18),b:V(x,5,-24),yaw:0})) : null;
     return { o, turrets, L, B, eye: V(x,11,z-4.5), stat:s, runs, cargo };
   }
   if (s.kind === 'supply') {

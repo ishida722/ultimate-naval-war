@@ -1,3 +1,4 @@
+import { inside } from "../ui/inside";
 import { secondaryFire } from './ship-defense';
 import { $, PI, V, abs, max, min, random, rnd, sin } from '../core/util';
 import { stepOps } from '../modes/operations';
@@ -147,6 +148,7 @@ export function frame(now) {
   const dt = min(raw, 0.05),
     run = !lostGL && (game.state === 'menu' || game.state === 'play');
   if (lostGL) return;
+  if (inside(dt)) return;
   if (run && !document.hidden) step(dt);
   else if (game.state === 'over') {
     clock.value += dt;
@@ -194,7 +196,10 @@ export function frame(now) {
         : 90 + abs(cur().v) * 4;
   }
   sceneUnder();
+  const space=game.ops?.mode==='space';
+  if(space) ocean.visible=dome.visible=false;
   R.render(scene, cam);
+  if(space) ocean.visible=dome.visible=true;
   hud();
   // 動作が重い端末では、描画の細かさを自動で下げる
   frames++;

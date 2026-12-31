@@ -43,6 +43,8 @@ function wipe() {
   game.tankCount = 0;
   game.front = false;
   game.ops = null;
+  game.order = null;
+  $('orders').value='';
   game.frontHold = 0;
   game.strikes = [];
   game.IB = null;
@@ -133,7 +135,7 @@ export function launch() {
   const m = MAPS[cfg.map],
     d = DIFF[cfg.diff];
   setMap();
-  game.P = mkShip(front ? cfg.frontShip : cfg.ship, false, 0, 520, 0);
+  game.P = mkShip(front ? cfg.frontShip : ({ww1:'ドレッドノート',ww2:'大和',space:'空飛ぶ要塞 あまぎ'}[cfg.game] || cfg.ship), false, 0, 520, 0);
   game.CV = mkCarrier(105, 440, 0);
   const eS = cfg.game === 'base' ? { easy: 0, normal: 1, hard: 1, max: 2, god: 2 }[cfg.diff] : 0;
   const dogfight = cfg.game === 'dogfight';
@@ -283,12 +285,12 @@ export function launch() {
     if (game.craft.stat.heli) game.craft.v = 0;
     game.pitch = 0;
   }
-  document.querySelector<HTMLElement>('#modes [data-m=cv]').hidden=!!game.ops?.bases;
-  document.querySelector<HTMLElement>('#modes [data-m=air]').hidden=!!game.ops?.bases && !game.P.runs;
+  document.querySelector<HTMLElement>('#modes [data-m=cv]').hidden=!game.CV;
+  document.querySelector<HTMLElement>('#modes [data-m=air]').hidden=!game.CV && !game.P.runs;
   $('modes').hidden = ib || armor || dogfight;
   document.querySelector<HTMLElement>('#modes [data-m=land]').hidden = ft || (!!game.ops && !game.ops.bases);
   game.launchCd = game.launchReq = 0;
-  game.kjT = dogfight || armor || ib || ft || es || cfg.kaiju === 'off' ? 0 : cfg.kaiju === 'now' ? 4 : rnd(22, 38);
+  game.kjT = game.ops?.scenario || dogfight || armor || ib || ft || es || cfg.kaiju === 'off' ? 0 : cfg.kaiju === 'now' ? 4 : rnd(22, 38);
   game.planeWait = 0;
   game.landWait = 0;
   game.clearSaid = false;

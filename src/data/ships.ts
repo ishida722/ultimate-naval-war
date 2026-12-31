@@ -2,6 +2,17 @@ import { samples, workshopSpec, WORKSHOP } from './workshop';
 import type { ShipSpec } from '../types';
 /* ---------- 性能の設定 ---------- */
 export const SHIPS: Record<string, ShipSpec> = {
+  '空飛ぶ要塞 あまぎ': {
+    kind:'cloud',tower:'sky',airdrop:true,cat:2,fl:'空中要塞',hp:380,speed:10,
+    guns:5,barrels:4,L:116,B:25,wing:12,jet:'F-22 ラプター',color:'#264458',
+  },
+  '巨大揚陸艦 おおなみ': {
+    kind:'assault',cat:2,fl:'揚陸艦',hp:270,speed:14,guns:1,barrels:2,L:89,B:16,color:'#536b68',
+  },
+  '潜水戦艦 くろしお': {
+    subm:1,kind:'i400',fl:'潜水戦艦',hp:225,speed:12,guns:3,barrels:3,dg:12,tn:4,td:32,tcd:4,
+    color:'#424d62',L:83,B:11,sz:0.02,sh:5,sl:8,sw:3,
+  },
   '空飛ぶ戦艦空母 てんらい': {
     kind: 'cloud', airdrop: true, tower: 'sky', cat: 2, fl: '戦艦空母', hp: 260, speed: 13,
     guns: 4, barrels: 3, L: 98, B: 17, wing: 8, jet: 'F-35', color: '#403e79',

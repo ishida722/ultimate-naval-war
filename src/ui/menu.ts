@@ -531,7 +531,7 @@ export function changed(k?) {
   $('frontOptions').hidden = !front;
   $('navalLabel').textContent = cfg.frontRole === 'ship' ? '乗る戦艦を選んでね' : '援護してくれる戦艦を選んでね';
   $('go').textContent = front && !cfg.frontShip ? '大和かビスマルクを選ぶ' : 'この編成で出撃';
-  for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = cfg.game !== 'inf' && !(front && cfg.frontRole === 'inf');
+  for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = !['inf','base','islands','world','build'].includes(cfg.game) && !(front && cfg.frontRole === 'inf');
   $('solT').textContent = MANC[cfg.sol].t;
   $('rule').textContent =
     rules[cfg.game] || (front ? '歩兵20人、戦車10台、航空機10機の大決戦！ 敵の戦車・歩兵・戦艦を全部倒し、残った敵機から30秒守ろう。敵機も全部倒せばすぐ勝ち！戦艦に乗らないときは「援護砲撃」で助けを呼べるよ。'
@@ -619,7 +619,7 @@ export function changed(k?) {
             ? `${cfg.tank}　速力 ${tk.speed}　${tk.wn || '戦車砲'}　攻撃力 ${tk.damage}${tk.mis ? `　ミサイル ${tk.mis}発` : ''}　耐久力 ${tk.hp}${tk.amph ? '　海の上も移動' : ''}`
             : game.focus === 'plane'
               ? `${cfg.plane}　速力 ${p.speed}　${p.bombs ? `爆弾 ${p.bombs}発` : p.tr ? `歩兵 ${p.troops}人と戦車を輸送` : `${p.laser ? 'レーザー　' : ''}攻撃力 ${p.damage}`}${p.torp ? `　魚雷 ${p.torp}` : ''}${p.ord && !p.heli ? `　${p.prop ? 'ロケット' : 'ミサイル'} ${p.rk}発　爆弾 ${p.ord.n}発` : ''}${p.heli && !p.tr ? `　ミサイル ${p.rocket}×${p.pair}発${p.ord ? `　爆弾 ${p.ord.n}発` : ''}` : ''}　耐久力 ${p.hp}`
-              : `${shipName()}　速力 ${s.speed}　耐久力 ${s.hp}　${s.kind === 'hangar' ? '「ロボット」で出動！' : s.wing && s.subm ? '浮上して「発艦」 最大3機' : s.kind === 'cloud' ? `上昇・下降　主砲${s.guns*s.barrels}門　「発艦」最大${s.wing}機${s.airdrop ? "　部隊・戦車投下" : ""}` : s.kind === 'supply' ? '600m以内の味方の船を自動修理。次の砲撃も早くなるよ！' : s.liner ? '武器なしの客船　遊び方は「護衛ミッション」になります' : s.broad ? '左右の大砲 104門　横にいる敵を撃つ' : s.tor ? `${GUNS[s.gun].name}　魚雷 ${s.tor}発` : s.gun === 'cr' ? `${GUNS.cr.name} ${s.guns}門` : s.cl ? `主砲 ${s.cl.tur.reduce((n, t) => n + ((t[5] || 1) < 0.8 ? 0 : t[4] || s.barrels), 0)}門` : s.subm ? `魚雷 ${s.tn}発　${s.mis ? `ミサイル ${s.mis}発` : '甲板の大砲'}　潜航できる` : s.gun ? `${GUNS[s.gun].name}　ミサイル ${s.mis}発${s.wing ? `　艦載機 ${s.jet} ${s.wing}機　滑走路 2本` : ''}` : `主砲 ${s.guns}基${s.guns * s.barrels}門${s.mis ? `　ミサイル ${s.mis}発` : ''}${s.wing ? `　艦載機 ${s.jet} ${s.wing}機　滑走路 2本` : ''}`}`;
+              : `${shipName()}　速力 ${s.speed}　耐久力 ${s.hp}　${s.kind === 'assault' ? '砂浜の近くで「一斉上陸」 戦車10両と歩兵30人' : s.kind === 'hangar' ? '「ロボット」で出動！' : s.wing && s.subm ? '浮上して「発艦」 最大3機' : s.kind === 'cloud' ? `上昇・下降　主砲${s.guns*s.barrels}門　「発艦」最大${s.wing}機${s.airdrop ? "　部隊・戦車投下" : ""}` : s.kind === 'supply' ? '600m以内の味方の船を自動修理。次の砲撃も早くなるよ！' : s.liner ? '武器なしの客船　遊び方は「護衛ミッション」になります' : s.broad ? '左右の大砲 104門　横にいる敵を撃つ' : s.tor ? `${GUNS[s.gun].name}　魚雷 ${s.tor}発` : s.gun === 'cr' ? `${GUNS.cr.name} ${s.guns}門` : s.cl ? `主砲 ${s.cl.tur.reduce((n, t) => n + ((t[5] || 1) < 0.8 ? 0 : t[4] || s.barrels), 0)}門` : s.subm ? `魚雷 ${s.tn}発　${s.mis ? `ミサイル ${s.mis}発` : '甲板の大砲'}　潜航できる` : s.gun ? `${GUNS[s.gun].name}　ミサイル ${s.mis}発${s.wing ? `　艦載機 ${s.jet} ${s.wing}機　滑走路 2本` : ''}` : `主砲 ${s.guns}基${s.guns * s.barrels}門${s.mis ? `　ミサイル ${s.mis}発` : ''}${s.wing ? `　艦載機 ${s.jet} ${s.wing}機　滑走路 2本` : ''}`}`;
   if (game.state === 'menu') {
     if (k === 'map') setMap();
     showcase();

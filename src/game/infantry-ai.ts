@@ -319,6 +319,7 @@ export function stepTroops(dt) {
         t.out = 0.8;
       }
     } else {
+      t.home ||= p.clone();
       if ((t.think -= dt) <= 0) {
         t.think = rnd(0.9, 1.9);
         const L = t.foe
@@ -366,6 +367,15 @@ export function stepTroops(dt) {
           hypot(g.pos.x - p.x, g.pos.z - p.z) > (g.troop ? t.k.stop : g.foe === false ? 95 : g.tank ? 62 : 36) + t.wide
             ? 1
             : !t.see;
+      }
+      if(!t.foe && game.order){
+        if(game.order==='防衛') go=0;
+        if(game.order==='突撃' && g) go=g.pos.distanceTo(p)>10;
+        if(game.order==='撤退'){
+          const home=t.home ||= p.clone();
+          go=home.distanceTo(p)>3;
+          a=atan2(p.x-home.x,p.z-home.z);
+        }
       }
       let yaw = a;
       if (go) {

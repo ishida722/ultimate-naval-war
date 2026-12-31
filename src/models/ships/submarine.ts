@@ -1,3 +1,4 @@
+import { buildTurrets } from '../turret';
 import * as T from 'three';
 import { PI, V, cos, lerp, max, sin } from '../../core/util';
 import { SHIPS } from '../../data/ships';
@@ -168,7 +169,9 @@ export function buildSub(name, foe, own) {
   o.add(k.mesh(steel), ms);
   if (ln.length) o.add(lines(ln));
   let turrets = [];
-  if (s.dg) {
+  if (s.guns === 3) {
+    turrets = buildTurrets(o,[[-0.31,0],[-0.19,1.2],[0.26,0,1]],3,top,L,col,dk);
+  } else if (s.dg) {
     const t = new T.Group(),
       a = new Kit(),
       b = new Kit(),
