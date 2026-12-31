@@ -47,6 +47,13 @@ const assert = require('node:assert/strict');
      }
      click('#pRole [data-v=tank]');
      click('#go');
+     for(const a of [...G.get.airs]) G.hurt(a,10000);
+     for(let i=0;i<90;i++){
+       G.step(1/30);
+       if(G.get.airs.length) throw Error('Ground units added to aircraft list: '+G.get.airs.length);
+     }
+     if(G.get.tEnd || !G.get.tanks.length) throw Error('Ground battle stopped');
+     click('#go');
      for(const t of [...G.get.tanks]) G.hurt(t,10000);
      G.step(1/30);
      if(G.get.tEnd || G.get.frontHold) throw Error('Infantry still fighting');

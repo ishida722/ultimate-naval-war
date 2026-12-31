@@ -140,9 +140,20 @@ export function checkFront(dt: number) {
 }
 
 export function frontTarget(a) {
-  const enemies = a.foe ? [...game.pals,...(game.flying ? [game.craft]:[])] : game.airs;
-  if (!enemies.length) enemies.push(...(a.foe ? [...game.atanks,...game.troops,...(game.land?.tank ? [game.land] : [])] : [...game.tanks,...game.men]));
-  return enemies.sort((b,c)=>b.pos.distanceToSquared(a.pos)-c.pos.distanceToSquared(a.pos))[0];
+  // 空の敵がいなくなっても、地上部隊を航空機の一覧に加えない。
+  const air = a.foe ? [...game.pals, ...(game.flying ? [game.craft] : [])] : game.airs;
+  const targets = air.length ? air : a.foe
+    ? [...game.atanks, ...game.troops, ...(game.land?.tank ? [game.land] : [])]
+    : [...game.tanks, ...game.men];
+  let nearest = null, distance = Infinity;
+  for (const target of targets) {
+    const d = target.pos.distanceToSquared(a.pos);
+    if (target.hp > 0 && d < distance) {
+      nearest = target;
+      distance = d;
+    }
+  }
+  return nearest;
 }
 
 export function requestSupport() {
