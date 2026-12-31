@@ -1,3 +1,5 @@
+import { initRepairs, weather } from './conditions';
+import { prepareOps, startOps, operations } from '../modes/operations';
 import { startFront } from '../modes/front';
 import * as T from 'three';
 import { $, PI, V, abs, atan2, cos, hypot, lerp, max, min, random, rnd, sin, smooth } from '../core/util';
@@ -30,6 +32,7 @@ import { poseTank } from './tanks';
 import { flag, view } from './player';
 
 function wipe() {
+  weather(false);
   game.torps = [];
   game.kjNext = null;
   game.atanks = [];
@@ -39,6 +42,7 @@ function wipe() {
   game.airCount = 0;
   game.tankCount = 0;
   game.front = false;
+  game.ops = null;
   game.frontHold = 0;
   game.strikes = [];
   game.IB = null;
@@ -144,12 +148,13 @@ export function launch() {
   game.base.base = true;
   if (cfg.game === 'base' && game.P.stat.tower === 'sky') buildLandingPad(game.base, bi);
   game.world.add(game.base.o);
+  prepareOps();
   const fg = cfg.game === 'flag',
     dm = cfg.game === 'dm',
     ib = cfg.game === 'inf',
     ft = cfg.game === 'fleet',
     es = cfg.game === 'escort',
-    nS = dogfight || armor || dm || ib || ft || es ? 0 : fg ? min(2, d.ships) : d.ships;
+    nS = game.ops || dogfight || armor || dm || ib || ft || es ? 0 : fg ? min(2, d.ships) : d.ships;
   for (let i = 0; i < nS; i++)
     game.foes.push(
       mkShip(
@@ -169,12 +174,12 @@ export function launch() {
     game.isles.length = 0;
     setEscort(d);
   }
-  if (!armor && !dm && !ib && !ft && !es)
+  if (!game.ops && !armor && !dm && !ib && !ft && !es)
     for (let i = 0; i < d.planes; i++)
       game.airs.push(
         mkPlane(PLANES[cfg.plane].prop ? 'P-51' : 'F-16', true, V((i - 1) * 170, 70 + i * 12, -150 - i * 60), PI),
       );
-  for (let n = 0, t = 0; n < (armor ? 0 : ft || es ? min(5, m.isles) : m.isles) && t < 400; t++) {
+  for (let n = 0, t = 0; n < (game.ops || armor ? 0 : ft || es ? min(5, m.isles) : m.isles) && t < 400; t++) {
     const r = rnd(55, 125),
       x = rnd(-850, 850),
       z = rnd(-800, 560);
@@ -198,7 +203,7 @@ export function launch() {
         z = i.z + sin(a) * r,
         h = i.h(x, z);
       if (game.base.pad && max(abs(x - game.base.pad.x), abs(z - game.base.pad.z)) < 50) continue;
-      if (armor && hypot(x, z) < 122) continue;
+      if (game.ops || armor && hypot(x, z) < 122) continue;
       if (h < 1.6 || h > 38 || (!armor && i.flat && (hypot(x, z - i.flat) < 92 || (z > i.flat - 25 && random() < 0.85))))
         continue;
       q.position.set(x, h - 0.3, z);
@@ -213,7 +218,7 @@ export function launch() {
     t.frustumCulled = false;
     game.world.add(t);
   }
-  if (!armor && !dogfight) {
+  if (!game.ops && !armor && !dogfight) {
     const bz = game.base.o.position.z;
     for (const [a, b] of BLOCKS)
       game.parts.push({
@@ -268,6 +273,7 @@ export function launch() {
   if (armor) startArmor(front ? 5 : d.tanks,!front || cfg.frontRole==='tank');
   $('support').hidden = !front || naval;
   if (front) startFront();
+  startOps();
   if (dogfight) {
     game.airCount = game.airs.length;
     game.base.hp = 0;
@@ -277,8 +283,10 @@ export function launch() {
     if (game.craft.stat.heli) game.craft.v = 0;
     game.pitch = 0;
   }
+  document.querySelector<HTMLElement>('#modes [data-m=cv]').hidden=!!game.ops?.bases;
+  document.querySelector<HTMLElement>('#modes [data-m=air]').hidden=!!game.ops?.bases && !game.P.runs;
   $('modes').hidden = ib || armor || dogfight;
-  document.querySelector<HTMLElement>('#modes [data-m=land]').hidden = ft;
+  document.querySelector<HTMLElement>('#modes [data-m=land]').hidden = ft || (!!game.ops && !game.ops.bases);
   game.launchCd = game.launchReq = 0;
   game.kjT = dogfight || armor || ib || ft || es || cfg.kaiju === 'off' ? 0 : cfg.kaiju === 'now' ? 4 : rnd(22, 38);
   game.planeWait = 0;
@@ -286,6 +294,8 @@ export function launch() {
   game.clearSaid = false;
   game.tEnd = 0;
   game.lastHud = '';
+  weather(true);
+  initRepairs();
   game.state = 'play';
   $('menu').hidden = $('end').hidden = true;
   $('game').hidden = false;
@@ -299,6 +309,7 @@ export function launch() {
   game.toolsY = $('tools').getBoundingClientRect().bottom;
   view();
   say(
+    game.ops ? operations[game.ops.mode]+(game.ops.bases?'！ 「基地」で建設・部隊を配置':'！') :
     front ? '陸上大決戦！ 敵の戦車・歩兵・戦艦を倒そう！' : dogfight ? `空中戦！ 敵機${game.airCount}機を落とそう` : armor ? `戦車戦！ 敵の戦車${game.tankCount}台を倒そう` : es
       ? 'タイタニックを目的地まで守ろう！'
       : ft

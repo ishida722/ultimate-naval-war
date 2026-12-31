@@ -15,13 +15,14 @@ const WAVES = [
   const k = (2 * PI) / l;
   return [a, k * sin(g), k * cos(g), Math.sqrt(9.8 * k) * 0.8];
 });
+export const swell = {value:1};
 export const sea = (x, z, t = clock.value) => {
   let h = 0;
   for (const [a, kx, kz, w] of WAVES) h += a * (2 * exp(sin(kx * x + kz * z + w * t) - 1) - 0.93);
-  return h;
+  return h*swell.value;
 };
-const waveGL = `uniform float t;const vec4 W[5]=vec4[5](${WAVES.map(w => `vec4(${w.map(v => v.toFixed(6))})`)});
-vec3 wv(vec2 p){vec3 r=vec3(0.);for(int i=0;i<5;i++){float q=W[i].y*p.x+W[i].z*p.y+W[i].w*t,e=2.*exp(sin(q)-1.)*W[i].x,c=e*cos(q);r+=vec3(e-.93*W[i].x,c*W[i].y,c*W[i].z);}return r;}`;
+const waveGL = `uniform float t,swell;const vec4 W[5]=vec4[5](${WAVES.map(w => `vec4(${w.map(v => v.toFixed(6))})`)});
+vec3 wv(vec2 p){vec3 r=vec3(0.);for(int i=0;i<5;i++){float q=W[i].y*p.x+W[i].z*p.y+W[i].w*t,e=2.*exp(sin(q)-1.)*W[i].x,c=e*cos(q);r+=vec3(e-.93*W[i].x,c*W[i].y,c*W[i].z);}return r*swell;}`;
 const seaMesh = () => {
   const pos = [0, 0, 0],
     idx = [],
@@ -45,7 +46,7 @@ const seaMesh = () => {
     g,
     new T.ShaderMaterial({
       uniforms: {
-        t: clock,
+        t: clock, swell,
         sky: { value: skyRT.texture },
         nt: { value: noise },
         sun: { value: sunDir },

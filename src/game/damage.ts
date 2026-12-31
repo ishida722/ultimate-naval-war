@@ -1,4 +1,6 @@
 import { $, V, exp, max, min, random, rnd, toward } from '../core/util';
+import { award, opsResult } from '../modes/operations';
+import { damagePart } from './conditions';
 import { shipName } from '../data/specs';
 import { pw } from '../data/config';
 import { sea } from '../render/sea';
@@ -20,6 +22,7 @@ export function hurt(e, d, ally?) {
   if (e.hp <= 0) return;
   if ((e.foe || e.base) && !ally) d *= pw('atk');
   e.hp -= d;
+  damagePart(e,e.hp+d);
   e.hit = 0.18;
   if (e.hp > 0) {
     if (!e.foe && !e.base && !e.kaiju && !e.rl && e.hp < e.max * 0.38) {
@@ -29,6 +32,7 @@ export function hurt(e, d, ally?) {
     return;
   }
   e.hp = 0;
+  if(game.ops) award(e);
   radioDead(e, ally);
   if (e.troop) {
     dropMan(e);
@@ -201,6 +205,7 @@ export function stepLost(e, dt) {
 export function finish(win, pt?) {
   if (game.tEnd || game.state !== 'play') return;
   game.tEnd = win ? 3.4 : 3;
+  if (game.ops) return opsResult(win);
   if (game.airCount) {
     say(win ? '敵機を全部落とした！' : '撃墜された！', 3);
     $('endT').textContent = win ? '勝利' : '敗北';

@@ -40,7 +40,7 @@ export function moveLander(l, thr, turn, dt) {
   dirOf(l.yaw, 0, tv).multiplyScalar(l.v);
   l.vel.lerp(tv, 1 - exp(-dt * 3));
   l.pos.addScaledVector(l.vel, dt);
-  for (const i of game.isles.slice(1)) {
+  for (const i of game.ops ? [] : game.isles.slice(1)) {
     const dx = l.pos.x - i.x,
       dz = l.pos.z - i.z,
       d = hypot(dx, dz),

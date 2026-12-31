@@ -21,7 +21,8 @@ const skyDefaults = { name: '星つばさ', color: sky.color, guns: sky.guns, ar
 export const cfg: Config = {
   designs: loadDesigns(null), designSlot: 0,
   sky: { ...skyDefaults },
-  game: 'base',
+  region:0, territory:0, record:0,
+  game: 'base', weather:'clear',
   frontRole: 'tank', frontShip: '',
   kaiju: 'on',
   kj: 'both',
@@ -43,6 +44,7 @@ try {
   Object.assign(cfg, JSON.parse(localStorage.getItem('unw') || '{}'));
 } catch {}
 cfg.designs = loadDesigns(cfg.designs);
+if (!['clear','night','storm','waves','snow'].includes(cfg.weather)) cfg.weather='clear';
 cfg.frontShip = '';
 if (!['tank','air','inf','ship'].includes(cfg.frontRole)) cfg.frontRole = 'tank';
 if (![0, 1, 2].includes(cfg.designSlot)) cfg.designSlot = 0;
@@ -79,7 +81,9 @@ if (![0, 1, 2].includes(cfg.designSlot)) cfg.designSlot = 0;
   u.name = String(u.name).slice(0, 10);
   cfg.boat = u;
 }
-if (!['flag', 'dm', 'dogfight', 'front', 'armor', 'inf', 'fleet', 'escort'].includes(cfg.game)) cfg.game = 'base';
+for (const [key,cap] of [['region',5],['territory',63],['record',1e9]] as const)
+  if (!Number.isInteger(cfg[key]) || cfg[key]<0 || cfg[key]>cap) cfg[key]=0;
+if (!['islands','build','world','survive','giant','flag', 'dm', 'dogfight', 'front', 'armor', 'inf', 'fleet', 'escort'].includes(cfg.game)) cfg.game = 'base';
 if (!['gou', 'ten', 'iwa', 'octo', 'both'].includes(cfg.kj)) cfg.kj = 'both';
 for (const k of ['iwaName', 'rbName']) cfg[k] = String(cfg[k] || '').slice(0, 12);
 if (!/^#[0-9a-f]{6}$/i.test(cfg.rbColor)) cfg.rbColor = '#2f7f86';

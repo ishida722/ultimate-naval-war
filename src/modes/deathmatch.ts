@@ -64,12 +64,12 @@ export function setDM(d) {
 }
 // 自動で動く船と飛行機の標的。近い相手を優先し、ときどき選び直す
 export function tgt(e, dt) {
-  if (!game.DM && !game.FT && !game.ES) return cur();
+  if (!game.ops && !game.DM && !game.FT && !game.ES && !e.pal) return cur();
   if (game.FT && e.tg?.hp > 0 && (e.tgT -= dt) > 0) return e.tg;
   const L = (
     e.pal
       ? [...game.foes, ...game.airs]
-      : game.FT || game.ES
+      : game.ops || game.FT || game.ES
         ? [...new Set([cur(), game.P, game.CV, ...game.pals])].filter(Boolean)
         : [cur(), ...game.pals]
   ).filter(t => t.hp > 0);

@@ -1,3 +1,4 @@
+import { drawWeather } from '../game/conditions';
 import { SUPPLY_RANGE } from '../game/supply';
 import { HOLD_SECONDS } from '../modes/front';
 import type { Entity } from '../types';
@@ -152,6 +153,7 @@ function torpHud() {
 export const O = $('over').getContext('2d');
 export function hud() {
   O.clearRect(0, 0, game.W, game.H);
+  if(game.state==='play') drawWeather(O);
   if (game.state !== 'play') return;
   const me = cur(),
     altitude = mode() === 'ship' && me.stat.tower === 'sky' ? Math.round(me.pos.y * 3) : null,
@@ -162,7 +164,7 @@ export function hud() {
         ? game.land.name
         : game.onCV
           ? game.CV.name
-          : game.ES || game.front
+          : game.P.captured || game.ES || game.front
             ? game.P.name
             : game.FT
               ? game.P.pal === false
@@ -341,6 +343,16 @@ export function hud() {
   }
   $('launch').style.opacity = game.launchCd > 0 ? 0.5 : 1;
   $('cargo').style.opacity = game.cargoCd > 1.6 ? 0.5 : 1;
+  if (game.ops) {
+    const p=game.ops;
+    const owned=p.sites.filter(s=>s.own).length;
+    const built=Math.max(0,...p.sites.map(s=>s.buildings.length));
+    const build=p.mode==='build';
+    $('baseL').textContent=p.boss?'くろがね':p.bases?(build?'基地建設':'味方の島'):'第'+p.wave+'波';
+    $('baseN').textContent=p.boss?Math.ceil(p.boss.hp)+'':p.bases?(build?built+'/4':owned+'/3'):Math.floor(p.time)+'秒';
+    $('baseB').style.width=100*(p.boss?p.boss.hp/p.boss.max:p.bases?(build?built/4:owned/3):Math.max(0,(p.next-p.time)/42))+'%';
+    $('foes').textContent=(p.bases?Math.floor(p.coins)+'コイン　':'')+'敵艦 '+game.foes.length+'　敵機 '+game.airs.length;
+  }
   if (game.tEnd) return;
   O.lineWidth = 2;
   O.textAlign = 'center';
@@ -769,7 +781,9 @@ export function hud() {
     O.fillText(label, cx, cy+r+18);
     O.restore();
   }
-  if (game.FL) {
+  if (game.ops) {
+    for(const s of game.ops.sites) dot(s,s.own?'#39dafc':'#ff5949',6);
+  } else if (game.FL) {
     dot(game.FL.own.home, '#4be08a', 4.5);
     dot(game.FL.foe.pos, '#ffd34d', 5);
     if (!atHome(game.FL.own)) dot(game.FL.own.pos, '#6db8ff', 5);

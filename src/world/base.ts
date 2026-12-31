@@ -24,6 +24,7 @@ export const solid = (x, z, m) =>
     ([a, b, w, d]) => abs(x - game.base.o.position.x - a) < w + m && abs(z - game.base.o.position.z - b) < d + m,
   );
 export function landH(x, z) {
+  if (game.ops) return ground(x,z);
   const i = game.isles[0];
   if (!i?.hs) return -9;
   let h = hypot(x - i.x, z - i.z) < i.r * 1.14 ? meshH(i, x, z) : -9;

@@ -388,6 +388,7 @@ export const mode = () =>
 export function go(m) {
   if (
     (game.FT && (m === 'land' || (m === 'ship' && game.P.hp <= 0))) ||
+    (game.ops && (m==='land' && !game.ops.bases || m==='air' && game.ops.bases && !game.P.runs && !game.ops.airfield)) ||
     game.IB || game.airCount || game.tankCount ||
     game.state !== 'play' ||
     game.tEnd ||
@@ -401,7 +402,7 @@ export function go(m) {
   if (m === 'land' && !game.land && game.landWait > 0 && !game.atanks.some(t => t.st === 'go'))
     return say(`上陸部隊は準備中。あと${Math.ceil(game.landWait)}秒`);
   if (m === 'cv' && !game.CV) return say('空母は沈没しました');
-  const hb = game.P.runs && !game.onCV ? game.P : game.CV;
+  const hb = game.P.runs && !game.onCV ? game.P : game.CV || game.ops?.airfield?.strip;
   if (game.craft) game.craft.o.visible = false;
   game.flying = game.riding = game.onCV = false;
   game.pitch = -0.05;
@@ -446,7 +447,7 @@ export function go(m) {
       game.craft.yaw = game.lookYaw = hb.yaw;
       game.pitch = 0.02;
     }
-    say(hb && !big ? (hb === game.P ? '戦艦の滑走路から発艦！' : '空母から発艦！') : '航空機で発進！');
+    say(hb && !big ? (hb === game.P ? '船の滑走路から発艦！' : hb === game.CV ? '空母から発艦！' : '島の滑走路から離陸！') : '航空機で発進！');
     if (game.craft.stat.drone) say('無人機の遠隔操作を開始！ 船は自動で戦う', 2.6);
   } else if (m === 'cv') {
     game.onCV = true;

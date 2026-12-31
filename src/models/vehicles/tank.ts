@@ -19,6 +19,7 @@ export function buildTank(name, foe) {
     black = '#17191a',
     md = s.kind === 'modern',
     tg = s.kind === 'tiger';
+  const beltKit = new Kit();
   const side = (p, x0, x1, col) => k.prism(p, x0, x1, col, 1, 0, 0, 0, 0, 0, PI / 2); // 横から見た形を左右に押し出す
   const W = 1.65;
   side(
@@ -64,7 +65,8 @@ export function buildTank(name, foe) {
         [0.45, 3.2],
         [0.05, 2.4],
       ];
-    side(tr, x0, x1, black);
+    if (q>0) beltKit.prism(tr,x0,x1,black,1,0,0,0,0,0,PI/2);
+    else side(tr,x0,x1,black);
     const xw = q * (W + 0.03),
       n = tg ? 8 : md ? 6 : 5,
       rw = tg ? 0.44 : md ? 0.36 : 0.46;
@@ -189,5 +191,7 @@ export function buildTank(name, foe) {
     tur.position.y += 0.7;
     o.add(train.mesh(steel));
   }
-  return { extra, rail: name === '装甲列車 てつはや', o, tur, gun, gl: gl + 0.3, stat: s };
+  const belt=beltKit.mesh(steel);
+  o.add(belt);
+  return { belt: name.startsWith('装甲列車') ? null : belt, extra, rail: name === '装甲列車 てつはや', o, tur, gun, gl: gl + 0.3, stat: s };
 }

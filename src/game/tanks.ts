@@ -29,6 +29,11 @@ export function poseTank(t) {
   t.o.rotation.set(t.tp, t.yaw, clamp(atan2(Q - L, 3.4), -0.5, 0.5));
 }
 export function moveTank(t, thr, turn, mx, dt) {
+  if(t.trackTime>0) {
+    t.trackTime-=dt;
+    t.v=0; thr=turn=0;
+    if(t.trackTime<=0) { t.belt.position.set(0,0,0); t.belt.rotation.y=0; }
+  }
   if (t.rail && t === game.land) {
     turn = 0;
     if (!t.track) {

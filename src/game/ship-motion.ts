@@ -79,6 +79,10 @@ export function moveShip(s, thr, turn, mx, dt) {
   s.pos.x = clamp(s.pos.x, -1050, 1050);
   s.pos.z = clamp(s.pos.z, -1000, 800);
   floatShip(s, dt);
+  if(s.leak) {
+    s.o.position.y -= min(2.7,s.leak*0.11);
+    s.o.rotation.z += min(0.32,s.leak*0.012);
+  }
   if (s.tracks && s.v) for (const roll of s.tracks) roll(s.v * dt);
   s.wake.step(s.pos, s.yaw, sky && s.pos.y > 0 ? 0 : s.sub ? s.v * (s.depth > 12 ? 0 : s.depth > 3 ? 0.3 : 0.8) : s.v, dt, s.L);
   s.puff -= dt;
@@ -124,6 +128,7 @@ export function moveShip(s, thr, turn, mx, dt) {
 }
 export function aimGuns(s, at, dt) {
   for (const t of s.turrets) {
+    if (t.broken) { t.ok = false; continue; }
     const p = s.o.localToWorld(t.g.position.clone()),
       dx = at.x - p.x,
       dz = at.z - p.z,
@@ -140,7 +145,7 @@ export function salvo(s, at, own, dmg, spread) {
   if (s.stat.broad) return broadside(s, at, own, dmg);
   let n = 0;
   s.turrets.forEach(t => {
-    if (!t.ok) return;
+    if (t.broken || !t.ok) return;
     const k = n++;
     game.queue.push([
       k * 0.09,

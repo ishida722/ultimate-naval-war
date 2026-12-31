@@ -141,7 +141,7 @@ export function enemies(dt) {
           { ...e, turrets: e.turrets.filter(t => t.ok).slice(0, 2) },
           at,
           !!e.pal,
-          e.pal ? PALD : d.dmg,
+          e.pal ? PALD : d.dmg * (e.power || 1),
           e.pal ? 0.034 : d.spread,
         )
       ) {

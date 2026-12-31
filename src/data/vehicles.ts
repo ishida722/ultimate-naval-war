@@ -1,7 +1,7 @@
 import type { LanderSpec, TankSpec } from '../types';
 export const TANKS: Record<string, TankSpec> = {
   '五連砲戦車 ごうらい': { g:'sf', kind:'modern', speed:9, hp:240, damage:15, load:2.7, wn:'五連砲', color:'#455e68',alt:'#344355' },
-  '装甲列車 てつはや': { g:'sf', kind:'modern', speed:23, hp:210, damage:43, load:1.9, wn:'列車砲', color:'#35475d',alt:'#c68a39' },
+  '装甲列車 てつはや': { g:'sf', kind:'modern', cam:1.95, speed:23, hp:210, damage:43, load:1.9, wn:'列車砲', color:'#35475d',alt:'#c68a39' },
   'レーザー戦車（架空）': {
     g: 'sf',
     laser: 36,

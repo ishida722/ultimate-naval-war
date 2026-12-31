@@ -18,7 +18,7 @@ $('go').onclick = () => {
   launch();
 };
 $('again').onclick = () => {
-  if (game.front) return menu();
+  if (game.front || game.ops?.mode==='world') return menu();
   initAudio();
   launch();
 };

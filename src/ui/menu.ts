@@ -9,6 +9,7 @@ import { DIFF, MAPS } from '../data/rules';
 import { boatSpec, cvSpec, ownSpec, shipName } from '../data/specs';
 import { RB, RBNAME, ROBO, UP, cfg, rbName } from '../data/config';
 import { BLIM, BOATGUN, GUNS, MLIM, MODGUN, MODK } from '../data/custom';
+import { operations, regions, rules } from '../modes/operations';
 import { game } from '../game/state';
 import { OCTO_NAME } from '../models/kaiju/shiomaru';
 import { octopusHP, KJHP, KJNAME, iwaName, tenName } from '../game/kaiju';
@@ -105,6 +106,7 @@ export const TABS = { game: '遊び方', ship: '船', workshop: '工房', plane:
     怪獣イベント: 'more',
     怪獣の種類: 'more',
     難易度: 'more',
+    天気: 'more',
     海域: 'more',
     無線: 'more',
     兵士の種類: 'game',
@@ -289,12 +291,14 @@ pick(
   Object.entries(MANC).map(([k, v]) => [k, v.n]),
   'sol',
 );
+pick('pWeather',[['clear','晴れ'],['night','夜戦'],['storm','雷雨'],['waves','大波'],['snow','雪']],'weather');
 pick('pRole',[['inf','歩兵'],['tank','戦車'],['air','航空機'],['ship','戦艦']],'frontRole');
 pick('pNaval',[['大和','大和'],['ビスマルク','ビスマルク']],'frontShip');
 pick(
   'pGame',
   [
     ['base', '基地攻略'],
+    ...Object.entries(operations),
     ['flag', '旗取り合戦'],
     ['dm', 'チームデスマッチ'],
     ['dogfight', '空中戦'],
@@ -506,11 +510,23 @@ export function changed(k?) {
     ['pRadio', 'radio'],
     ['pSol', 'sol'],
     ['pTsf', 'tank'],
+    ['pWeather','weather'],
     ['pMap', 'map'],
   ])
     $(id)
       .querySelectorAll('button')
       .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === cfg[q])));
+  $('chart').hidden = cfg.game !== 'world';
+  if(cfg.game==='world') {
+    $('pRegion').replaceChildren();
+    regions.forEach((name,i)=>{
+      const b=document.createElement('button');
+      b.textContent=(cfg.territory & (1<<i) ? '★ ' : '')+name;
+      b.setAttribute('aria-pressed',String(cfg.region===i));
+      b.onclick=()=>{cfg.region=i;changed();};
+      $('pRegion').append(b);
+    });
+  }
   const front = cfg.game === 'front';
   $('frontOptions').hidden = !front;
   $('navalLabel').textContent = cfg.frontRole === 'ship' ? '乗る戦艦を選んでね' : '援護してくれる戦艦を選んでね';
@@ -518,7 +534,7 @@ export function changed(k?) {
   for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = cfg.game !== 'inf' && !(front && cfg.frontRole === 'inf');
   $('solT').textContent = MANC[cfg.sol].t;
   $('rule').textContent =
-    front ? '歩兵20人、戦車10台、航空機10機の大決戦！ 敵の戦車・歩兵・戦艦を全部倒し、残った敵機から30秒守ろう。敵機も全部倒せばすぐ勝ち！戦艦に乗らないときは「援護砲撃」で助けを呼べるよ。'
+    rules[cfg.game] || (front ? '歩兵20人、戦車10台、航空機10機の大決戦！ 敵の戦車・歩兵・戦艦を全部倒し、残った敵機から30秒守ろう。敵機も全部倒せばすぐ勝ち！戦艦に乗らないときは「援護砲撃」で助けを呼べるよ。'
       : cfg.game === 'dogfight'
       ? '「航空機」で好きな機体を選んで空からスタート！ 敵機を全部落とせば勝ち。戦闘機や空中船がおすすめ。'
       : cfg.game === 'armor'
@@ -533,7 +549,7 @@ export function changed(k?) {
             ? '味方の艦隊20隻と敵の艦隊20隻の勝負です。あなたは1隻を操縦し、沈むと近くの味方の船に交代します。先に相手を全部沈めるか、10分後に残りの隻数が多いチームの勝ちです。旗艦が沈むと、そのチームの攻撃力が下がります。'
             : cfg.game === 'escort'
               ? '客船タイタニックを、敵の攻撃と氷山から守り、目的地の港まで送り届けます。氷山は大砲で壊せます。「客船」のボタンを押すと、自分で操縦できます。タイタニックに武器はありません。'
-              : '敵基地を攻略すると作戦成功です。';
+              : '敵基地を攻略すると作戦成功です。');
   $('buildBt').hidden = !SHIPS[cfg.ship].boat || !SHIPS[cfg.ship].own;
   $('buildMd').hidden = cfg.ship !== 'オリジナル現代艦';
   for (const [i, k] of MDIN) {
