@@ -203,6 +203,7 @@ function pick(id, list, k) {
         $('tabs').querySelector('[data-t=workshop]').click();
         return;
       }
+      if (k==='game') cfg.frontShip = '';
       cfg[k] = v;
       if (k === 'ship' && v === TT) cfg.game = 'escort';
       game.focus =
@@ -288,6 +289,8 @@ pick(
   Object.entries(MANC).map(([k, v]) => [k, v.n]),
   'sol',
 );
+pick('pRole',[['inf','歩兵'],['tank','戦車'],['air','航空機'],['ship','戦艦']],'frontRole');
+pick('pNaval',[['大和','大和'],['ビスマルク','ビスマルク']],'frontShip');
 pick(
   'pGame',
   [
@@ -295,6 +298,7 @@ pick(
     ['flag', '旗取り合戦'],
     ['dm', 'チームデスマッチ'],
     ['dogfight', '空中戦'],
+    ['front', '陸上大決戦'],
     ['armor', '戦車戦'],
     ['inf', '歩兵戦'],
     ['fleet', '艦隊決戦'],
@@ -491,7 +495,7 @@ export function changed(k?) {
     ['pPower', 'power'],
     ['pKaiju', 'kaiju'],
     ['pKj', 'kj'],
-    ['pGame', 'game'],
+    ['pGame', 'game'], ['pRole','frontRole'], ['pNaval','frontShip'],
     ['pRadio', 'radio'],
     ['pSol', 'sol'],
     ['pTsf', 'tank'],
@@ -500,10 +504,15 @@ export function changed(k?) {
     $(id)
       .querySelectorAll('button')
       .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === cfg[q])));
-  for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = cfg.game !== 'inf';
+  const front = cfg.game === 'front';
+  $('frontOptions').hidden = !front;
+  $('navalLabel').textContent = cfg.frontRole === 'ship' ? '乗る戦艦を選んでね' : '援護してくれる戦艦を選んでね';
+  $('go').disabled = front && !cfg.frontShip;
+  for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = cfg.game !== 'inf' && !(front && cfg.frontRole === 'inf');
   $('solT').textContent = MANC[cfg.sol].t;
   $('rule').textContent =
-    cfg.game === 'dogfight'
+    front ? '歩兵20人、戦車10台、航空機10機の大決戦！ 赤い輪をよけながら敵戦車5台を倒そう。戦艦に乗らないときは「援護砲撃」で助けを呼べるよ。'
+      : cfg.game === 'dogfight'
       ? '「航空機」で好きな機体を選んで空からスタート！ 敵機を全部落とせば勝ち。戦闘機や空中船がおすすめ。'
       : cfg.game === 'armor'
       ? '「車両」で戦車を選んで、草原で戦おう！ 敵の戦車を全部倒したら勝ち。ロボットを選んだときは10式戦車で出発します。'
@@ -618,6 +627,7 @@ for (const [i, k] of OWNIN)
   };
 $('vNum').onblur = () => changed('cv');
 export function menu() {
+  cfg.frontShip = '';
   release();
   game.state = 'menu';
   game.flying = false;

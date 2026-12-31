@@ -1,3 +1,4 @@
+import { flyBomber, frontTarget } from '../modes/front';
 import * as T from 'three';
 import { PI, V, abs, atan2, clamp, hypot, lerp, max, min, random, rnd, smooth, wrap } from '../core/util';
 import { BULLET, DIFF, SHELL } from '../data/rules';
@@ -149,11 +150,13 @@ export function enemies(dt) {
     }
   }
   for (const a of [...game.airs, ...game.pals.filter(a => !a.ship)]) {
-    const me = tgt(a, dt),
-      alive = me.hp > 0 && !game.tEnd && !hid(me),
+    if (a.run) { flyBomber(a,dt); continue; }
+    const me = game.front ? frontTarget(a) : tgt(a,dt);
+    if (!me) continue;
+    const alive = me.hp > 0 && !game.tEnd && !hid(me),
       at = lead(a.pos, me, BULLET),
       x = at.x - a.pos.x,
-      y = at.y + ((game.DM || game.FT || game.ES ? !me.ship : game.flying || me.tank) ? 0 : 4) - a.pos.y,
+      y = at.y + ((game.front || game.DM || game.FT || game.ES ? !me.ship : game.flying || me.tank) ? 0 : 4) - a.pos.y,
       z = at.z - a.pos.z,
       r = hypot(x, y, z);
     let ty = atan2(-x, -z),
@@ -162,7 +165,7 @@ export function enemies(dt) {
       a.away -= dt;
       ty = a.ay;
       tp = a.pos.y < 75 ? 0.35 : 0;
-    } else if (r < ((game.DM || game.FT || game.ES ? !me.ship : game.flying) ? 60 : 120)) {
+    } else if (r < ((game.front || game.DM || game.FT || game.ES ? !me.ship : game.flying) ? 60 : 120)) {
       a.away = rnd(3, 5);
       a.ay = a.yaw + rnd(-0.9, 0.9);
     }

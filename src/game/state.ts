@@ -63,6 +63,7 @@ export const game: GameState = {
   fallen: [],
   airCount: 0,
   tankCount: 0,
+  front: false, strikes: [],
   IB: null,
   mixN: [0, 0],
   atanks: [],

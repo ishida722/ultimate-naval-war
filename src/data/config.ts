@@ -22,6 +22,7 @@ export const cfg: Config = {
   designs: loadDesigns(null), designSlot: 0,
   sky: { ...skyDefaults },
   game: 'base',
+  frontRole: 'tank', frontShip: '',
   kaiju: 'on',
   kj: 'both',
   kjName: '',
@@ -42,6 +43,8 @@ try {
   Object.assign(cfg, JSON.parse(localStorage.getItem('unw') || '{}'));
 } catch {}
 cfg.designs = loadDesigns(cfg.designs);
+cfg.frontShip = '';
+if (!['tank','air','inf','ship'].includes(cfg.frontRole)) cfg.frontRole = 'tank';
 if (![0, 1, 2].includes(cfg.designSlot)) cfg.designSlot = 0;
 {
   const u = { ...skyDefaults, ...cfg.sky };
@@ -76,7 +79,7 @@ if (![0, 1, 2].includes(cfg.designSlot)) cfg.designSlot = 0;
   u.name = String(u.name).slice(0, 10);
   cfg.boat = u;
 }
-if (!['flag', 'dm', 'dogfight', 'armor', 'inf', 'fleet', 'escort'].includes(cfg.game)) cfg.game = 'base';
+if (!['flag', 'dm', 'dogfight', 'front', 'armor', 'inf', 'fleet', 'escort'].includes(cfg.game)) cfg.game = 'base';
 if (!['gou', 'ten', 'iwa', 'octo', 'both'].includes(cfg.kj)) cfg.kj = 'both';
 for (const k of ['iwaName', 'rbName']) cfg[k] = String(cfg[k] || '').slice(0, 12);
 if (!/^#[0-9a-f]{6}$/i.test(cfg.rbColor)) cfg.rbColor = '#2f7f86';

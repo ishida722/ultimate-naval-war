@@ -67,7 +67,7 @@ export function player(dt) {
   {
     const m = cur();
     if (m !== game.P && m.hp <= 0) {
-      moveShip(game.P, 0, 0, 1, dt);
+      if (!game.front) moveShip(game.P, 0, 0, 1, dt);
       if (m !== game.CV) stepCarrier(dt, false);
       stepLost(m, dt);
       return;
@@ -114,15 +114,15 @@ export function player(dt) {
   }
   const want = key.fire || game.fireReq > 0;
   if (game.flying && game.craft.stat.heli) {
-    moveShip(game.P, 0, 0, 1, dt);
+    if (!game.front) moveShip(game.P, 0, 0, 1, dt);
     flyHeli(dt, turn, thr, want);
   } else if (game.flying && deckRun(game.craft, dt)) {
-    moveShip(game.P, 0, 0, 1, dt);
+    if (!game.front) moveShip(game.P, 0, 0, 1, dt);
   } else if (game.flying) {
     grow(game.craft, dt);
     game.craft.air = (game.craft.air || 0) + dt;
     const hb =
-      heavy(game.craft.stat) || game.craft.hp >= game.craft.max || game.craft.air <= 5 || game.craft.pos.y >= 55
+      game.front || heavy(game.craft.stat) || game.craft.hp >= game.craft.max || game.craft.air <= 5 || game.craft.pos.y >= 55
         ? null
         : [game.P.runs && game.P, game.CV].find(
             b => b && b.hp > 0 && hypot(game.craft.pos.x - b.pos.x, game.craft.pos.z - b.pos.z) < 45,
@@ -139,7 +139,7 @@ export function player(dt) {
       game.pitch = 0.1;
       say('着艦して修理完了。もう一度発艦！', 2);
     } else if (
-      (game.CV || game.P.runs) &&
+      !game.front && (game.CV || game.P.runs) &&
       !heavy(game.craft.stat) &&
       game.craft.hp < game.craft.max * 0.5 &&
       !game.craft.tip
@@ -147,7 +147,7 @@ export function player(dt) {
       game.craft.tip = 1;
       say((game.P.runs ? '自分の戦艦か' : '') + '空母の上を低く飛ぶと、着艦して修理できる', 2.6);
     }
-    if (game.craft.stat.drone) shipGuard(dt);
+    if (game.craft.stat.drone && !game.front) shipGuard(dt);
     if (game.craft.stat.torp && (key.launch || game.launchReq > 0) && game.launchCd <= 0) {
       game.launchReq = 0;
       game.launchCd = dropTorp();
@@ -184,7 +184,7 @@ export function player(dt) {
       game.craft.pos.z = clamp(game.craft.pos.z, -1250, 1250);
       if (game.msgT <= 0) say('作戦海域の端です。引き返そう');
     }
-    moveShip(game.P, 0, 0, 1, dt);
+    if (!game.front) moveShip(game.P, 0, 0, 1, dt);
     if (game.craft.stat.tr) {
       if (want && game.cd <= 0) {
         game.fireReq = 0;
@@ -215,7 +215,7 @@ export function player(dt) {
       boom(p, 0.5, 'mg');
     }
   } else if (game.riding) {
-    moveShip(game.P, 0, 0, 1, dt);
+    if (!game.front) moveShip(game.P, 0, 0, 1, dt);
     const l = game.land,
       y = l.yaw;
     if (l.robot) {
@@ -279,7 +279,7 @@ export function player(dt) {
       }
     }
   } else if (game.onCV) {
-    moveShip(game.P, 0, 0, 1, dt);
+    if (!game.front) moveShip(game.P, 0, 0, 1, dt);
     const y = game.CV.yaw;
     moveShip(game.CV, thr, turn, game.CV.stat.speed * K * pw('spd'), dt);
     game.lookYaw += wrap(game.CV.yaw - y);
@@ -502,7 +502,7 @@ export const swap = () =>
 export function view() {
   $('view').style.filter =
     game.first && game.flying && game.craft?.stat.drone ? 'grayscale(1) contrast(1.2) brightness(1.08)' : '';
-  if (game.P) game.P.o.visible = !game.tankCount;
+  if (game.P) game.P.o.visible = !game.tankCount || game.front;
   if (game.craft) game.craft.o.visible = game.flying && !game.first;
   document
     .querySelectorAll<HTMLElement>('#modes button')

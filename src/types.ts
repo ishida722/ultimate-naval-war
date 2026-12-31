@@ -257,6 +257,8 @@ export type Limits = Record<string, [number, number]>;
  */
 export interface Config {
   game: string;
+  frontRole: string;
+  frontShip: string;
   kaiju: string;
   kj: string;
   kjName: string;
@@ -331,6 +333,8 @@ export interface GameState {
   DM: any;
   airCount: number;
   tankCount: number;
+  front: boolean;
+  strikes: ((dt:number)=>boolean)[];
   IB: any;
   FT: any;
   ES: any;

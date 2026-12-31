@@ -140,8 +140,13 @@ export function fireTank(t, at, own, dmg, spread) {
 }
 export function enemyTanks(dt, d, me, alive) {
   for (const e of game.tanks) {
+    if (game.front) {
+      const targets = [...game.atanks,...game.troops,...(game.land?.tank ? [game.land] : [])];
+      me = targets.sort((a,b)=>a.pos.distanceTo(e.pos)*(a.tank?0.65:1)-b.pos.distanceTo(e.pos)*(b.tank?0.65:1))[0];
+      if (!me) continue;
+    }
     const r = hypot(me.pos.x - e.pos.x, me.pos.z - e.pos.z),
-      hot = game.riding && alive && (game.tankCount || r < 250);
+      hot = (game.front || game.riding) && alive && (game.tankCount || r < 250);
     let ft = null;
     if (!hot) {
       let q = 135;

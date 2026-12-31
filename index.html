@@ -15,13 +15,13 @@
  <div id="hud"><b id="who"></b><div class="row"><span>耐久力</span><span class="num" id="hpN"></span></div><div class="bar"><i id="hpB"></i></div>
  <div class="row"><span id="baseL">敵基地</span><span class="num" id="baseN"></span></div><div class="bar foe"><i id="baseB"></i></div>
  <div class="row"><span id="foes"></span></div></div>
- <div id="tools"><span id="modes"><button data-m="ship">戦艦</button><button data-m="cv">空母</button><button data-m="air">航空機</button><button data-m="land">上陸</button></span><button id="cam">視点</button><button id="snd">音 ON</button><button id="open">編成</button></div>
+ <div id="tools"><span id="modes"><button data-m="ship">戦艦</button><button data-m="cv">空母</button><button data-m="air">航空機</button><button data-m="land">上陸</button></span><button id="support" hidden>援護砲撃</button><button id="cam">視点</button><button id="snd">音 ON</button><button id="open">編成</button></div>
  <div id="pad"><span></span><button data-k="up" aria-label="前進">▲</button><span></span><button data-k="left" aria-label="左に旋回">◀</button><button data-k="down" aria-label="後退、減速">▼</button><button data-k="right" aria-label="右に旋回">▶</button></div>
  <button id="fire">攻撃</button><button id="launch" hidden>発艦</button><button id="cargo" hidden>戦車</button><button id="rise" hidden>上昇</button><button id="sink" hidden>下降</button>
  <div id="keys">WASD：移動　ドラッグ：照準　Space：攻撃　1 2 3 4：乗り換え　V：視点</div>
 </div>
 <div id="msg" role="status"></div><div id="radio"><b></b><span></span></div>
-<div id="menu" hidden><div id="opts"><h1>ULTIMATE NAVAL WAR</h1><div id="tabs" role="group" aria-label="設定の種類"></div><section id="workshop" hidden></section><h2>遊び方</h2><div class="pick" id="pGame"></div><p id="rule" style="font-size:14px;margin-top:6px"></p><h2 id="hSol">兵士の種類</h2><div class="pick" id="pSol"></div><p id="solT" style="font-size:14px;margin-top:6px"></p>
+<div id="menu" hidden><div id="opts"><h1>ULTIMATE NAVAL WAR</h1><div id="tabs" role="group" aria-label="設定の種類"></div><section id="workshop" hidden></section><h2>遊び方</h2><div class="pick" id="pGame"></div><p id="rule" style="font-size:14px;margin-top:6px"></p><div id="frontOptions" hidden><h3>何で出撃する？</h3><div class="pick" id="pRole"></div><div id="navalChoice"><h3 id="navalLabel">味方の戦艦を選んでね</h3><div class="pick" id="pNaval"></div></div></div><h2 id="hSol">兵士の種類</h2><div class="pick" id="pSol"></div><p id="solT" style="font-size:14px;margin-top:6px"></p>
  <h2>戦艦</h2><div class="pick" id="pShip"></div>
  <div id="build" class="build" hidden><label id="skyLabel">船の名前<input id="skyName" type="text" maxlength="10" placeholder="自由に入力" autocomplete="off"></label><label>船体の色<input type="color" id="cColor"></label><label>主砲の数 <span id="gN"></span><input type="range" id="cGuns" min="2" max="5"></label><label>装甲 <span id="aN"></span><input type="range" id="cArmor" min="70" max="160"></label><label>速力 <span id="sN"></span><input type="range" id="cSpeed" min="7" max="20"></label></div>
  <h2>現代の船</h2><div class="pick" id="pMod"></div>

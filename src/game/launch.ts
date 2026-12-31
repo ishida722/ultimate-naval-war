@@ -1,3 +1,4 @@
+import { startFront } from '../modes/front';
 import * as T from 'three';
 import { $, PI, V, abs, atan2, cos, hypot, lerp, max, min, random, rnd, sin, smooth } from '../core/util';
 import { PLANES } from '../data/planes';
@@ -37,6 +38,8 @@ function wipe() {
   game.fallen = [];
   game.airCount = 0;
   game.tankCount = 0;
+  game.front = false;
+  game.strikes = [];
   game.IB = null;
   game.troops = [];
   game.ropes = [];
@@ -118,16 +121,19 @@ export function showcase() {
   }
 }
 export function launch() {
+  const front = cfg.game === 'front';
+  const naval = front && cfg.frontRole === 'ship';
+  if (front && !['大和','ビスマルク'].includes(cfg.frontShip)) return;
   wipe();
   const m = MAPS[cfg.map],
     d = DIFF[cfg.diff];
   setMap();
-  game.P = mkShip(cfg.ship, false, 0, 520, 0);
+  game.P = mkShip(front ? cfg.frontShip : cfg.ship, false, 0, 520, 0);
   game.CV = mkCarrier(105, 440, 0);
   const eS = cfg.game === 'base' ? { easy: 0, normal: 1, hard: 1, max: 2, god: 2 }[cfg.diff] : 0;
   const dogfight = cfg.game === 'dogfight';
-  const armor = cfg.game === 'armor';
-  const bi = armor ? battlefield() : island(0, m.base - 135, 195, 62, m.base - 40);
+  const armor = front || cfg.game === 'armor';
+  const bi = armor ? battlefield(front) : island(0, m.base - 135, 195, 62, m.base - 40);
   game.isles.push(bi);
   game.base = buildBase();
   game.base.o.position.set(0, 0, m.base - 40);
@@ -258,7 +264,9 @@ export function launch() {
   game.cd = 0;
   if (cfg.game === 'base') garrison();
   if (ib) setIB();
-  if (armor) startArmor(d.tanks);
+  if (armor) startArmor(front ? 5 : d.tanks,!front || cfg.frontRole==='tank');
+  $('support').hidden = !front || naval;
+  if (front) startFront();
   if (dogfight) {
     game.airCount = game.airs.length;
     game.base.hp = 0;
@@ -290,7 +298,7 @@ export function launch() {
   game.toolsY = $('tools').getBoundingClientRect().bottom;
   view();
   say(
-    dogfight ? `空中戦！ 敵機${game.airCount}機を落とそう` : armor ? `戦車戦！ 敵の戦車${game.tankCount}台を倒そう` : es
+    front ? '陸上大決戦！ 敵戦車5台を倒そう。赤い輪に注意！' : dogfight ? `空中戦！ 敵機${game.airCount}機を落とそう` : armor ? `戦車戦！ 敵の戦車${game.tankCount}台を倒そう` : es
       ? 'タイタニックを目的地まで守ろう！'
       : ft
         ? '艦隊決戦！ 敵の艦隊を全部沈めよう'

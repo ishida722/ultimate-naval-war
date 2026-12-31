@@ -1,3 +1,4 @@
+import { strike } from '../modes/front';
 import { soldier } from '../models/soldier';
 import * as T from 'three';
 import { PI, V, abs, atan2, cos, hypot, lerp, max, min, random, rnd, sin } from '../core/util';
@@ -268,6 +269,10 @@ export function medicTo(t, dt): any {
 }
 // 通信兵が呼ぶ砲撃。上空から砲弾が落ちる
 function barrage(t, at, n, d) {
+  if (game.front) {
+    for (const x of [-8,8]) game.strikes.push(strike(t.foe,t.pos.clone(),at.clone().add(V(x,0,0)),false));
+    return;
+  }
   const own = !t.foe;
   if (own) radio(t.me ? '砲撃部隊' : t.name, LINES.fire, 'fire', 2, 12);
   for (let i = 0; i < n; i++)

@@ -67,7 +67,7 @@ export const MEN = 20,
 export function garrison() {
   for (let i = 0; i < MEN; i++) mkTroop(spotIn(-115, 115, -40, 72), 'walk', rnd(0, 6.28), true).hp = 18;
 }
-function control(t) {
+export function control(t) {
   t.me = true;
   t.max = 60 * t.k.hp;
   t.hp = t.max;
@@ -260,7 +260,7 @@ export function stepTroops(dt) {
       game.fallen.splice(i, 1);
     }
   }
-  if (game.IB && !game.tEnd && (!game.men.length || !game.troops.length)) finish(!game.men.length, 1);
+  if (game.IB && !game.tEnd && ((!game.front && !game.men.length) || !game.troops.length)) finish(!game.front && !game.men.length, 1);
   for (const t of [...game.troops, ...game.men]) {
     if (t.me) continue;
     t.t += dt;
@@ -328,7 +328,7 @@ export function stepTroops(dt) {
               ...(cur().troop || cur().ship || cur().hp <= 0 ? [] : [cur()]),
             ]
           : [...game.tanks, ...game.men];
-        let d = game.IB ? 1e9 : t.foe ? 95 : 150;
+        let d = game.IB || game.front ? 1e9 : t.foe ? 95 : 150;
         t.tg = null;
         for (const e of L) {
           const q = e.pos.distanceTo(p);

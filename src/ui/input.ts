@@ -5,6 +5,9 @@ import { say } from './message';
 import { hush } from '../game/radio';
 import { go, swap, view } from '../game/player';
 
+import { requestSupport } from '../modes/front';
+$('support').onclick = requestSupport;
+
 /* ---------- 操作 ---------- */
 // ボタンごとに指を記録するため、前進しながら攻撃できる
 function hold(b, k) {
@@ -63,6 +66,7 @@ const MAP = {
 };
 addEventListener('keydown', e => {
   if (game.state !== 'play') return;
+  if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey) requestSupport();
   const k = MAP[e.code];
   if (k && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();

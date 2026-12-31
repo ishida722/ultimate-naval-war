@@ -1,4 +1,5 @@
 import { $, PI, V, abs, max, min, random, rnd, sin } from '../core/util';
+import { stepSupport } from '../modes/front';
 import { ocean } from '../render/sea';
 import { R, cam, clock, scene, sun, sunDir } from '../render/scene';
 import { dome } from '../render/sky';
@@ -91,6 +92,8 @@ export function step(dt) {
     stepDM(dt);
     stepTroops(dt);
     stepAT(dt);
+    if (game.front && !game.tEnd) stepSupport(dt);
+    if (game.front && !game.tEnd) game.strikes = game.strikes.filter(step => step(dt));
     stepWings(dt);
     stepShots(dt);
     for (let i = game.queue.length - 1; i >= 0; i--) if ((game.queue[i][0] -= dt) <= 0) game.queue.splice(i, 1)[0][1]();

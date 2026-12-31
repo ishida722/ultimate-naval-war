@@ -119,7 +119,7 @@ export function hurt(e, d, ally?) {
   } else if (e === game.craft) {
     blast(e.pos, 1.2);
     e.lost = 3;
-    if (game.airCount) return finish(false);
+    if (game.airCount || game.front) return finish(false);
     e.deck = undefined;
     say(e.stat.drone ? '無人機との通信が途切れた！' : '撃墜された！', 2.4);
   } else {
@@ -196,7 +196,7 @@ export function stepLost(e, dt) {
     }
     if (e.lander) e.o.position.y -= dt * 1.3;
   }
-  if (e.lost <= 0 && !game.airCount) lose(e);
+  if (e.lost <= 0 && !game.airCount && !game.front) lose(e);
 }
 export function finish(win, pt?) {
   if (game.tEnd || game.state !== 'play') return;
@@ -205,6 +205,12 @@ export function finish(win, pt?) {
     say(win ? '敵機を全部落とした！' : '撃墜された！', 3);
     $('endT').textContent = win ? '勝利' : '敗北';
     $('endS').textContent = `${game.craft.name}で敵機を${game.airCount - game.airs.length}機落としました。`;
+    return;
+  }
+  if (game.front) {
+    say(win ? "敵戦車をすべて撃破！" : "作戦失敗…",3);
+    $("endT").textContent = win ? "勝利" : "敗北";
+    $("endS").textContent = "敵の戦車を" + (game.tankCount-game.tanks.length) + "台倒しました。";
     return;
   }
   if (game.tankCount) {

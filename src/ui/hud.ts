@@ -160,7 +160,7 @@ export function hud() {
         ? game.land.name
         : game.onCV
           ? game.CV.name
-          : game.ES
+          : game.ES || game.front
             ? game.P.name
             : game.FT
               ? game.P.pal === false
@@ -323,7 +323,7 @@ export function hud() {
       $('baseB').style.width = (100 * game.tanks.length / game.tankCount) + '%';
       $('foes').textContent = '撃破 ' + (game.tankCount - game.tanks.length) + '台';
     }
-    if (!game.IB && (game.troops.length || game.atanks.length))
+    if ((!game.IB || game.front) && (game.troops.length || game.atanks.length))
       $('foes').textContent +=
         '\n味方' +
         (game.troops.length ? `　歩兵 ${game.troops.length}` : '') +
@@ -398,7 +398,7 @@ export function hud() {
     );
     O.shadowBlur = 0;
   }
-  if (game.riding && (game.land.lander || (game.land.stat?.amph && game.land.pos.y < 1.5)) && game.beach)
+  if (!game.tankCount && game.riding && (game.land.lander || (game.land.stat?.amph && game.land.pos.y < 1.5)) && game.beach)
     for (const p of game.beach) {
       tmp.copy(p).setY(9);
       if (tv.copy(tmp).sub(cam.position).dot(dirOf(game.lookYaw)) < 0) continue;
@@ -760,7 +760,7 @@ export function hud() {
   game.airs.forEach(f => dot(f.pos, '#ffb0b6', 2.5));
   if (game.kj && game.kj.hp > 0) dot(game.kj.pos, '#ff5fc4', 7);
   game.tanks.forEach(f => dot(f.pos, '#ffb347', 2.5));
-  if (game.riding && (game.land.lander || game.land.stat?.amph)) game.beach.forEach(p => dot(p, '#4be08a', 4));
+  if (!game.tankCount && game.riding && (game.land.lander || game.land.stat?.amph)) game.beach.forEach(p => dot(p, '#4be08a', 4));
   game.wings.forEach(f => dot(f.pos, '#8fe0ff', 2.5));
   if (game.ES) {
     for (const b of game.ES.bergs) dot(b.pos, '#dff4ff', b.r > 18 ? 3 : 2);
@@ -773,7 +773,7 @@ export function hud() {
         dot(f.pos, '#ffd34d', 5.5);
         dot(f.pos, f.foe ? '#ff4b5c' : '#6db8ff', 3.2);
       }
-  if (!game.tankCount && me !== game.P && !game.IB && game.P.hp > 0) dot(game.P.pos, '#fff', 3.5);
+  if ((game.front || (!game.tankCount && !game.IB)) && me !== game.P && game.P.hp > 0) dot(game.P.pos, '#fff', 3.5);
   if (!game.tankCount && game.CV && me !== game.CV && !game.IB) dot(game.CV.pos, '#8fe0ff', 4);
   O.fillStyle = '#fff';
   O.beginPath();

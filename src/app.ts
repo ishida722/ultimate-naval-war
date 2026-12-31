@@ -12,6 +12,7 @@ $('go').onclick = () => {
   launch();
 };
 $('again').onclick = () => {
+  if (game.front) return menu();
   initAudio();
   launch();
 };
