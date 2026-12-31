@@ -934,3 +934,27 @@ PLANES['レーザー戦闘機（架空）'] = {
   color: '#c9d6dc',
   alt: '#2f5f78',
 };
+
+PLANES['ホーカー ハリケーン'] = {
+  prop:1,speed:24,hp:105,damage:12,turn:1.85,color:'#71734e',mark:'raf',cowl:'#594c34',blades:3,spin:'#d7c695',fat:1.05,
+};
+PLANES['シーフューリー'] = {
+  prop:1,speed:28,hp:105,damage:14,turn:1.62,color:'#475b69',mark:'raf',radial:1,cowl:'#526672',blades:5,stripes:1,
+};
+PLANES['タイフーン FGR4'] = {
+  speed:34,hp:95,damage:12,turn:1.9,rk:4,rocket:32,ord:{n:2,dmg:68,load:5},
+  eng:2,tails:1,tail:2.15,cant:0,color:'#9daab4',canard:true,mark:'raf',
+  wing:[[0.85,-2.1],[4.4,2.4],[4.4,3.1],[0.8,3.45]],
+};
+PLANES['JAS 39 グリペン'] = {
+  speed:32,hp:85,damage:11,turn:2.05,rk:3,rocket:29,eng:1,tails:1,tail:1.85,cant:0,
+  color:'#76838b',canard:true,wing:[[0.6,-1.8],[3.95,2.1],[3.95,2.85],[0.65,3.2]],
+};
+PLANES['ミラージュ2000'] = {
+  speed:33,hp:90,damage:12,turn:1.8,rk:3,rocket:33,eng:1,tails:1,tail:2.1,cant:0,
+  color:'#7192ad',delta:true,wing:[[0.65,-2.25],[4.15,2.9],[4.15,3.45],[0.65,3.6]],
+};
+PLANES['MiG-31 フォックスハウンド'] = {
+  speed:39,hp:125,damage:13,turn:1.12,rk:4,rocket:36,eng:2,tails:2,tail:2.3,cant:0.1,
+  color:'#89979c',ru:1,wing:[[0.9,-1.5],[4.6,1.1],[4.4,2.3],[0.8,2.65]],
+};

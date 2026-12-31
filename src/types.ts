@@ -96,6 +96,8 @@ export interface PlaneSpec {
   /** ジェット機の形 */
   j?: Record<string, any>;
   tails?: number;
+  delta?: boolean;
+  canard?: boolean;
   cant?: number;
   eng?: number;
   wing?: any[];
@@ -145,6 +147,8 @@ export interface TankSpec {
   kind: string;
   /** 画面での分類 */
   g?: string;
+  turret?: "box" | "skirt" | "wedge" | "basket";
+  barrel?: number;
   v?: Flag;
   /** 武器の種類 */
   wp?: string;

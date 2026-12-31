@@ -344,3 +344,15 @@ export const LCS: Record<string, LanderSpec> = {
   ホバークラフト: { L: 17, B: 9, hp: 140, speed: 40, h: 6, cars: 1, men: 6 },
   大型ホバークラフト: { big: 1, L: 36, B: 17, hp: 300, speed: 38, h: 13, cars: 3, men: 12, mis: 8, misd: 26 },
 };
+
+// turret は砲塔の追加装甲、barrel はモデル上の砲身の長さ。
+Object.assign(TANKS, {
+  'チャレンジャー2': {g:'gb',kind:'modern',speed:11,hp:195,damage:38,load:2.2,color:'#68704b',alt:'#393f32',barrel:5.1,turret:'skirt'},
+  'チャーチル VII': {g:'gb',kind:'tiger',speed:7,hp:220,damage:29,load:1.8,color:'#535e42',alt:'#374234',barrel:2.7,turret:'box'},
+  クロムウェル: {g:'gb',kind:'tiger',speed:16,hp:105,damage:25,load:1.3,color:'#72724b',alt:'#565735',barrel:3.3,turret:'box'},
+  センチュリオン: {g:'gb',kind:'round',speed:10,hp:165,damage:36,load:2,color:'#747454',alt:'#454936',barrel:4.7,turret:'basket'},
+  'レオパルト2A6': {g:'de',kind:'modern',speed:15,hp:160,damage:37,load:2,color:'#51674b',alt:'#453e31',barrel:5.4,turret:'wedge'},
+  ルクレール: {g:'fr',kind:'modern',speed:16,hp:145,damage:32,load:1.45,color:'#697955',alt:'#403c2a',barrel:4.9,turret:'skirt'},
+  'メルカバ Mk.4': {g:'il',kind:'modern',speed:11,hp:205,damage:36,load:2.3,color:'#92896d',alt:'#645d47',barrel:4.4,turret:'basket'},
+  'M4 シャーマン': {g:'us',kind:'round',speed:12,hp:125,damage:28,load:1.55,color:'#637149',alt:'#454b32',barrel:3.1,turret:'basket'},
+} satisfies Record<string,TankSpec>);

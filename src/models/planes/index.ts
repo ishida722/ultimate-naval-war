@@ -70,7 +70,13 @@ export function buildPlane(name, foe) {
       c,
       1,
     );
-    k.prism(
+    if (s.mark==='raf' && !foe) {
+      k.cyl(q*3.1,0.075,2.05,0.34,0.34,0.02,'#294477');
+      k.cyl(q*3.1,0.09,2.05,0.17,0.17,0.02,'#b63639');
+    }
+    if (s.canard) {
+      k.prism([[q*0.38,-3.15],[q*2.02,-1.98],[q*1.94,-1.51],[q*0.38,-2.1]],0.12,0.21,c);
+    } else if (!s.delta) k.prism(
       [
         [q * w * 0.8, 2.7],
         [q * 2.5, 4],

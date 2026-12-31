@@ -142,7 +142,21 @@ export function buildTank(name, foe) {
   u.cyl(0.5, 1.42, 0.1, 0.035, 0.035, 1.1, black, -PI / 2);
   u.box(0.5, 1.36, 0.45, 0.13, 0.18, 0.5, black);
   for (const q of [-1, 1]) u.cyl(q * 0.95, 1.9, 1.5, 0.012, 0.025, 2.1, black);
-  const gl = md ? 4.6 : tg ? 4.3 : 3.5;
+  for (const side of [-1,1]) {
+    if (s.turret === 'box') {
+      u.box(side*1.28,0.52,0,0.25,0.85,2.7,a);
+      for (let i=0;i<5;i++) u.box(side*1.42,0.62,i*0.47-1,0.07,0.09,0.09,dk);
+      if (name==='チャーチル VII') k.box(side*1.45,1.52,0,0.76,0.46,7.7,c);
+    } else if (s.turret === 'basket') {
+      for(let i=0;i<4;i++) u.box(side*0.62,0.12+i*0.21,md?2.7:1.7,1.24,0.09,0.12,dk);
+      u.box(side*1.2,0.42,md?2.45:1.45,0.1,0.86,0.6,a);
+    } else if (s.turret) {
+      for(let i=0;i<7;i++) k.box(side*1.74,1.05,i*0.91-2.72,0.19,0.92,0.86,i%3===0?a:c);
+      if(s.turret==='wedge') u.box(side*1.03,0.54,-1.73,1.65,0.85,0.58,a,0,-side*0.56);
+      else u.box(side*1.46,0.49,0.08,0.31,0.77,2.38,a);
+    }
+  }
+  const gl = s.barrel ?? (md ? 4.6 : tg ? 4.3 : 3.5);
   b.cyl(0, 0, -gl / 2, 0.1, 0.14, gl, shade(c, 0.85), -PI / 2);
   b.cyl(0, 0, -0.35, 0.26, 0.3, 0.7, dk, -PI / 2);
   if (md) b.cyl(0, 0, -gl * 0.55, 0.18, 0.18, 0.75, c, -PI / 2);

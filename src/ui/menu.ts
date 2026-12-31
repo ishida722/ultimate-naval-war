@@ -21,10 +21,11 @@ import { release } from './input';
 
 // 国と種類の分類。どこにも入らないものは「その他」
 const NAT = {
-  jp: '金剛 雪風 三笠 こんごう あたご かが そうりゅう型 たいげい型 伊400型 大和 武蔵 長門 まや もがみ いずも 赤城 F-2 零戦 紫電改 彗星 九九式艦爆 九七式艦攻 C-2 CH-47J 10式戦車'.split(
+  jp: '陸奥 金剛 雪風 三笠 こんごう あたご かが そうりゅう型 たいげい型 伊400型 大和 武蔵 長門 まや もがみ いずも 赤城 F-2 零戦 紫電改 彗星 九九式艦爆 九七式艦攻 C-2 CH-47J 10式戦車'.split(
     ' ',
   ),
   us: [
+    'ミズーリ',
     'タイコンデロガ級',
     'ジェラルド・R・フォード',
     'エンタープライズ',
@@ -58,7 +59,10 @@ const NAT = {
     'M1 エイブラムス',
   ],
   ru: ['オーロラ', 'タイフーン級', 'キーロフ級', 'アドミラル・クズネツォフ', 'T-34'],
+  se: ['JAS 39 グリペン'],
   gb: [
+    'ウォースパイト', 'キング・ジョージ5世', 'ロドニー', 'ベルファスト', 'アスチュート級',
+    'プリンス・オブ・ウェールズ（空母）', 'ホーカー ハリケーン', 'シーフューリー', 'タイフーン FGR4', 'ソードフィッシュ',
     'ドレッドノート',
     'フッド',
     'プリンス・オブ・ウェールズ',
@@ -69,15 +73,15 @@ const NAT = {
     'クイーン・エリザベス',
     'スピットファイア',
   ],
-  de: ['ビスマルク', 'シャルンホルスト', 'Uボート VII型', 'Ju 87 スツーカ', 'ティーガーI'],
-  fr: ['リシュリュー', 'シャルル・ド・ゴール', 'ラファール'],
+  de: ['ティルピッツ', 'ビスマルク', 'シャルンホルスト', 'Uボート VII型', 'Ju 87 スツーカ', 'ティーガーI'],
+  fr: ['ミラージュ2000', 'リシュリュー', 'シャルル・ド・ゴール', 'ラファール'],
   it: ['ヴィットリオ・ヴェネト'],
 };
 export const natOf = n =>
     TANKS[n]?.g === 'sf'
       ? 'etc'
       : TANKS[n]?.g || (PLANES[n]?.ru ? 'ru' : Object.keys(NAT).find(k => NAT[k].includes(n)) || 'etc'),
-  tkG = n => TANKS[n].g || { '10式戦車': 'jp', 'M1 エイブラムス': 'us' }[n] || 'old';
+  tkG = n => ['de','fr','il'].includes(TANKS[n].g) ? 'world' : TANKS[n].g || { '10式戦車': 'jp', 'M1 エイブラムス': 'us' }[n] || 'old';
 export const TABS = { game: '遊び方', ship: '船', workshop: '工房', plane: '航空機', tank: '車両', more: '難易度' },
   NATS = {
     all: 'すべて',
@@ -88,6 +92,8 @@ export const TABS = { game: '遊び方', ship: '船', workshop: '工房', plane:
     de: 'ドイツ',
     fr: 'フランス',
     it: 'イタリア',
+    se: 'スウェーデン',
+    il: 'イスラエル',
     etc: 'その他',
   },
   TABH = {
@@ -258,7 +264,7 @@ for (const [id, b] of [
       .map(n => [n, n]),
     'plane',
   );
-for (const g of ['jp', 'us', 'ru', 'old', 'sf'])
+for (const g of ['jp', 'us', 'ru', 'gb', 'world', 'old', 'sf'])
   pick(
     'pT' + g,
     Object.keys(TANKS)
@@ -499,6 +505,8 @@ export function changed(k?) {
     ['pTjp', 'tank'],
     ['pTus', 'tank'],
     ['pTru', 'tank'],
+    ['pTgb', 'tank'],
+    ['pTworld', 'tank'],
     ['pTold', 'tank'],
     ['pLc', 'lc'],
     ['pRobot', 'tank'],

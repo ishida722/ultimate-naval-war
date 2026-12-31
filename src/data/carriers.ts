@@ -165,3 +165,7 @@ export const JETS = Object.keys(PLANES).filter(
 export const RAMP = 3.1,
   rampY = (h, z) =>
     h.stat.kind === 'kuz' || h.stat.kind === 'qe' ? RAMP * clamp((-h.L * 0.31 - z) / (h.L * 0.19), 0, 1) ** 2 : 0;
+
+CARRIERS['プリンス・オブ・ウェールズ（空母）'] = {
+  ...CARRIERS['クイーン・エリザベス'], num:'R09', wing:5, hp:285, color:'#7d919f',
+};
