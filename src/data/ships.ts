@@ -2,6 +2,10 @@ import { samples, workshopSpec, WORKSHOP } from './workshop';
 import type { ShipSpec } from '../types';
 /* ---------- 性能の設定 ---------- */
 export const SHIPS: Record<string, ShipSpec> = {
+  '補給艦 みなと': {
+    kind: 'supply', cat: 2, fl: '補給艦', hp: 145, speed: 15, guns: 1, barrels: 2,
+    L: 52, B: 9.5, color: '#136d78', sd: 9,
+  },
   // 潜水艦。fat=丸い船体、dg=甲板の大砲の威力、tn=1回に撃つ魚雷の数、td=魚雷の威力
   そうりゅう型: {
     subm: 1,

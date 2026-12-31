@@ -1,4 +1,5 @@
 import { $, PI, V, abs, max, min, random, rnd, sin } from '../core/util';
+import { stepSupply } from './supply';
 import { checkFront, stepSupport } from '../modes/front';
 import { ocean } from '../render/sea';
 import { R, cam, clock, scene, sun, sunDir } from '../render/scene';
@@ -80,6 +81,7 @@ export function step(dt) {
         $('game').hidden = true;
       }
     }
+    if (!game.tEnd) stepSupply(dt);
     enemies(dt);
     stepFleet(dt);
     stepEscort(dt);

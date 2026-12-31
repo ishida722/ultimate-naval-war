@@ -1,3 +1,4 @@
+import { SUPPLY_RANGE } from '../game/supply';
 import { HOLD_SECONDS } from '../modes/front';
 import type { Entity } from '../types';
 import { $, PI, abs, atan2, clamp, cos, dirOf, hypot, max, min, random, rnd, sin, wrap } from '../core/util';
@@ -753,6 +754,21 @@ export function hud() {
   O.clip();
   for (const i of game.isles) dot(i, '#8fa77a99', i.r * sc, 1);
   O.restore();
+  if (me.stat.kind === 'supply') {
+    O.save();
+    O.strokeStyle = '#6effbb';
+    O.beginPath();
+    O.arc(cx, cy, SUPPLY_RANGE * sc, 0, 2 * PI);
+    O.stroke();
+    const label = me.supplied ? `補給中 ${me.supplied}隻` : '補給 600m';
+    O.fillStyle = '#082b36eb';
+    O.fillRect(cx-44, cy+r+3, 88, 21);
+    O.fillStyle = '#8affca';
+    O.textAlign = 'center';
+    O.font = 'bold 13px sans-serif';
+    O.fillText(label, cx, cy+r+18);
+    O.restore();
+  }
   if (game.FL) {
     dot(game.FL.own.home, '#4be08a', 4.5);
     dot(game.FL.foe.pos, '#ffd34d', 5);

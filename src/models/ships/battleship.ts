@@ -117,6 +117,39 @@ export function buildShip(name, foe, own) {
       k.box(q * 0.8, free + 0.8, -L * 0.44, 0.14, 0.12, L * 0.07, black);
     }
   }
+  if (s.kind === 'supply') {
+    const white = '#f2f5e8', yellow = '#ffac28', glass = '#153747';
+    // 船尾の艦橋と見張り台
+    k.box(0, 4.1, 12, 6.2, 4, 6, white);
+    k.box(0, 6.25, 11.5, 7.2, 0.55, 4.8, col);
+    k.box(0, 7, 11.5, 6.6, 1, 4.1, glass);
+    k.box(0, 7.65, 11.5, 7.1, 0.35, 4.6, white);
+    k.cyl(0, 9.8, 12, 0.12, 0.22, 4.2, dk);
+    k.box(0, 11.4, 12, 3, 0.45, 0.5, white);
+    k.cyl(0, 6, 15.6, 1, 1.1, 3.5, yellow);
+    k.cyl(0, 7.8, 15.6, 1, 1, 0.65, black);
+    // 貨物コンテナと左右に張り出した補給クレーン
+    for (const side of [-1, 1]) {
+      for (const [z, paint] of [[-10, '#dc552f'], [-2, '#32ada0'], [5.4, yellow]] as const) {
+        const x = side * 1.65;
+        k.box(x, 3.35, z, 2.7, 2.2, 4.8, paint);
+        for (let i=-2; i<=2; i+=0.5)
+          k.box(x + side*1.36, 3.35, z+i, 0.08, 1.9, 0.1, shade(paint, 0.7));
+      }
+      const z = side === 1 ? -6 : 1.8;
+      k.cyl(0, 5, z, 0.32, 0.52, 5.8, yellow);
+      k.box(side*3, 7.8, z, 7, 0.45, 0.45, yellow, 0, 0, side*0.2);
+      k.cyl(side*6, 7.4, z, 0.05, 0.05, 2.4, black);
+      k.box(side*6, 6.2, z, 0.45, 0.6, 0.5, yellow);
+    }
+    // 船尾の荷役区画
+    k.box(0, 2.35, 19.5, 5, 0.14, 5, '#247362');
+    for (const x of [-1, 1]) k.box(x, 2.45, 19.5, 0.4, 0.06, 3, white);
+    k.box(0, 2.45, 19.5, 2, 0.06, 0.4, white);
+    o.add(k.mesh(steel), wd.mesh(steel), lines(ln));
+    const turrets = buildTurrets(o, [[-0.33, 0.25]], 2, free, L, col, dk);
+    return { o, turrets, L, B, eye: V(0, 7, 9), funnel: V(0, 8.2, 15.6), stat: s };
+  }
   if (s.modern) return buildModern({ s, o, k, wd, ln, free, beam, deckY, Z, col, dk, lt, black });
   if (s.tower === 'dread') return buildDread({ s, o, k, wd, ln, free, beam, deckY, Z, col, dk, lt, black });
   if (s.cl) return buildClassic({ s, o, k, wd, ln, free, beam, deckY, Z, col, dk, lt, black });
