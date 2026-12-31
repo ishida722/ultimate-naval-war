@@ -24,7 +24,7 @@ import { flyHeli, posePlane, startDive, stepDive } from './flight';
 import { missiles } from './enemies';
 import { aimTank, moveTank, poseTank } from './tanks';
 import { driveRobot, moveRobot } from './robot';
-import { moveLander, tryLanding } from './lander';
+import { moveLander, reboard, tryLanding } from './lander';
 import { aimPoint, guard } from './aim';
 import { dropTorp } from './torpedo';
 import { shipGuard } from './ship-defense';
@@ -386,13 +386,14 @@ export const flag = () =>
 export const mode = () =>
   game.flying ? 'air' : game.riding ? 'land' : game.onCV ? 'cv' : game.ES && game.P === game.ES.tt ? 'land' : 'ship';
 export function go(m) {
+  const returning = m === 'land' && game.land?.landingBoat && game.land.hp > 0;
   if (
     (game.FT && (m === 'land' || (m === 'ship' && game.P.hp <= 0))) ||
     (game.ops && (m==='land' && !game.ops.bases || m==='air' && game.ops.bases && !game.P.runs && !game.ops.airfield)) ||
     game.IB || game.airCount || game.tankCount ||
     game.state !== 'play' ||
     game.tEnd ||
-    m === mode() ||
+    (m === mode() && !returning) ||
     cur().hp <= 0
   )
     return;
@@ -454,7 +455,8 @@ export function go(m) {
     game.lookYaw = game.CV.yaw;
     say(game.CV.turrets ? '「攻撃」で主砲、「発艦」で艦載機' : '「発艦」で艦載機を出そう', 2.4);
   } else if (m === 'land') {
-    const q = game.atanks.filter(t => t.st === 'go').sort((a, b) => b.hp - a.hp)[0];
+    if (returning) reboard(game.land);
+    const q = game.ops?.bases ? null : game.atanks.filter(t => t.st === 'go').sort((a, b) => b.hp - a.hp)[0];
     if (game.P.stat.kind !== 'hangar' && q && !game.land?.tank && !game.land?.robot && cfg.tank !== ROBO) {
       if (game.land) {
         game.world.remove(game.land.o);
@@ -492,7 +494,7 @@ export function go(m) {
         : game.land.robot
           ? '近くの敵は拳で攻撃する'
           : game.land.lander
-            ? '緑の印の砂浜に上陸しよう'
+            ? game.ops?.bases ? '上陸船で行きたい島の浜へ向かおう' : '緑の印の砂浜に上陸しよう'
             : q && game.land === q
               ? '送り込んだ戦車に乗った！'
               : `${game.land.name}に戻った`,
@@ -508,7 +510,11 @@ export function view() {
     game.first && game.flying && game.craft?.stat.drone ? 'grayscale(1) contrast(1.2) brightness(1.08)' : '';
   if (game.P) game.P.o.visible = !game.tankCount || game.front;
   if (game.craft) game.craft.o.visible = game.flying && !game.first;
+  if (game.ops?.bases && cfg.tank !== ROBO && game.P.stat.kind !== 'hangar') {
+    document.querySelector('#modes [data-m=land]').textContent = game.land?.landingBoat ? '上陸船に戻る' : '上陸';
+    game.toolsY = $('tools').getBoundingClientRect().bottom;
+  }
   document
     .querySelectorAll<HTMLElement>('#modes button')
-    .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === mode())));
+    .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === mode() && !(game.riding && game.land?.landingBoat))));
 }

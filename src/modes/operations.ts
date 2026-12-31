@@ -151,8 +151,7 @@ function build(s,kind) {
   if(kind==='滑走路') s.strip={o,hp:1,yaw:0,stat:{},runs:[0,1].map(()=>({a:V(0,0.4,40),b:V(0,0.4,-44),yaw:0}))};
   s.buildings.push(kind);
 }
-function nearest() {
-  const a=game.P.pos;
+export function nearest(a=game.P.pos) {
   return [...game.ops.sites].sort((s,t)=>Math.hypot(s.x-a.x,s.z-a.z)-Math.hypot(t.x-a.x,t.z-a.z))[0];
 }
 const near=(s,e,r=91)=>Math.hypot(s.x-e.pos.x,s.z-e.pos.z)<r;

@@ -27,6 +27,7 @@ import { TROOPMAX, mkTroop } from './infantry';
 import { dryLand } from './infantry-ai';
 import { ATMAX, newCargo, tankSpot } from './transport';
 import { poseTank } from './tanks';
+import { nearest } from '../modes/operations';
 import { view } from './player';
 
 // 上陸用ホバークラフト: 海面を走り、敵基地の島の砂浜に着くと戦車を降ろす
@@ -96,6 +97,26 @@ export function moveLander(l, thr, turn, dt) {
       }
   if (l.hp < l.max * 0.5 && random() < dt * 12) smoke.put(l.pos, V(0, 5, 0), 2, 1.5, 7, [0.07, 0.07, 0.07], 0.5, -1);
 }
+export function reboard(t) {
+  const l = t.landingBoat;
+  game.world.remove(t.o);
+  if (t.track) game.world.remove(t.track);
+  l.tankHp = t.hp;
+  l.cargo.visible = true;
+  // 浜から少し離し、次のフレームですぐ再上陸しないよう沖へ向ける。
+  const s = nearest(l.pos);
+  l.yaw = atan2(s.x - l.pos.x, s.z - l.pos.z);
+  l.pos.set(s.x, 0, s.z).addScaledVector(dirOf(l.yaw), 112);
+  l.turn = 0;
+  l.y = undefined;
+  if (l.wake) {
+    l.wake.h.length = 0;
+    game.world.add(l.wake.m);
+  }
+  moveLander(l, 0, 0, 0);
+  game.land = l;
+}
+
 export function tryLanding() {
   const l = game.land,
     f = dirOf(l.yaw);
@@ -116,7 +137,13 @@ export function tryLanding() {
   l.cargo.visible = false;
   l.v = 0;
   l.vel.set(0, 0, 0);
-  const t = mkTank(tkN(), false, q[0], q[1], atan2(q[0] - game.base.o.position.x, q[1] - game.base.o.position.z - 24)); // 敵基地に向けて降ろす
+  const site = game.ops?.bases ? nearest(l.pos) : null;
+  const target = site || game.base.o.position;
+  const t = mkTank(tkN(), false, q[0], q[1], atan2(q[0] - target.x, q[1] - target.z - (site ? 0 : 24)));
+  if (site) {
+    t.landingBoat = l;
+    t.hp = l.tankHp ?? t.hp;
+  }
   poseTank(t);
   if (l.wake) game.world.remove(l.wake.m);
   game.land = t;
@@ -124,6 +151,8 @@ export function tryLanding() {
   game.pitch = -0.06;
   game.cd = 0.5;
   view();
+  if (site?.deployed) return say('再上陸！ 「上陸船に戻る」で海へ出られるよ');
+  if (site) site.deployed = true;
   const n = min(l.lc.men, TROOPMAX - game.troops.length);
   for (let i = 0; i < n; i++) {
     const a = t.yaw + PI / 2,
@@ -141,5 +170,6 @@ export function tryLanding() {
       e.o.rotation.set(0, t.yaw, 0);
       poseTank(e);
     }
+  if (site) return say('上陸成功！ 「上陸船に戻る」で次の島へ行こう', 3);
   say(X ? '上陸成功！ 車両3両と歩兵で敵基地へ進もう' : '上陸成功！ 歩兵と一緒に敵基地へ進もう', 2.4);
 }
