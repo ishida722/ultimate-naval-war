@@ -335,8 +335,10 @@ export function player(dt) {
       if (game.P.sub && (game.P.depth > 0.6 || game.P.lv)) return say('浮上してから発艦しよう！');
       game.cargoCd = launchWing(game.P) ? 1.8 : 1;
     }
-    if (game.P.sub) {
-    } else if (game.P.stat.tor && (key.launch || game.launchReq > 0) && game.launchCd <= 0) {
+    if (game.P.catapult && (key.launch || game.launchReq > 0) && game.launchCd <= 0) {
+      game.launchReq = 0;
+      game.launchCd = launchWing(game.P) ? 2 : 1;
+    } else if (!game.P.sub && game.P.stat.tor && (key.launch || game.launchReq > 0) && game.launchCd <= 0) {
       game.launchReq = 0;
       game.launchCd = 6.5;
       const t = game.lock && game.lock.ship ? game.lock : null;
@@ -349,7 +351,7 @@ export function player(dt) {
         1,
       );
       say('魚雷を発射！', 1.2);
-    } else if (game.P.stat.mis && (key.launch || game.launchReq > 0) && game.launchCd <= 0) {
+    } else if (!game.P.sub && game.P.stat.mis && (key.launch || game.launchReq > 0) && game.launchCd <= 0) {
       game.launchReq = 0;
       game.launchCd = 2.6;
       missiles(game.P, game.P.stat.mis, 0.95, 2.8, game.P.stat.misd || (game.P.runs ? 20 : 30));

@@ -16,6 +16,7 @@ import { posePlane } from './flight';
 // 発艦する滑走路。空母は1本、滑走路付きの戦艦は各滑走路を順番に使う
 
 const runOf = (b, i) => {
+  if (b.catapult) return b.catapult;
   if (b.runs) return b.runs[i % b.runs.length];
   const [x, z0, z1] = b.stat.lane,
     { W, L } = b.stat;
@@ -24,19 +25,21 @@ const runOf = (b, i) => {
 export function deckRun(a, dt) {
   if (a.deck === undefined) return false;
   const h = a.hb || game.CV;
-  if (!h || h.hp <= 0 || (a.deck += dt) > 2.1) {
+  const rail = h?.catapult;
+  const wait = rail ? 0.22 : 0.55, duration = rail ? 0.52 : 1.55;
+  if (!h || h.hp <= 0 || (a.deck += dt) > wait + duration) {
     a.deck = undefined;
     a.grow = 0;
     a.v = 70;
-    a.pitch = 0.1;
+    a.pitch = rail ? 0.28 : 0.1;
     return false;
   }
   const q = runOf(h, a.rn || 0),
-    u = clamp((a.deck - 0.55) / 1.55, 0, 1),
+    u = clamp((a.deck - wait) / duration, 0, 1),
     y = a.yaw;
   a.o.scale.setScalar(0.62);
   a.yaw = h.yaw + q.yaw;
-  a.pitch = u > 0.9 ? 0.08 : 0;
+  a.pitch = rail ? 0.22*u*u : u > 0.9 ? 0.08 : 0;
   a.roll = 0;
   tmp.copy(q.a).lerp(q.b, u * u);
   {
@@ -80,11 +83,12 @@ export const grow = (a, dt) => {
 };
 // 空母の艦載機: 指定した敵を自動で攻撃し、時間がたつと帰艦する
 export function launchWing(b = game.CV) {
-  if (game.wings.filter(w => w.hb === b).length >= b.stat.wing) {
-    say(`艦載機は${b.stat.wing}機とも出撃中`, 1.2);
+  const rail=b.catapult, jet=rail?.jet ?? b.stat.jet, limit=rail?2:b.stat.wing;
+  if (game.wings.filter(w => w.hb === b).length >= limit) {
+    say(`艦載機は${limit}機とも出撃中`, 1.2);
     return false;
   }
-  const m = buildPlane(b.stat.jet, false),
+  const m = buildPlane(jet, false),
     a = {
       ...m,
       hb: b,
@@ -107,10 +111,16 @@ export function launchWing(b = game.CV) {
   game.world.add(a.o);
   a.o.rotation.order = 'YXZ';
   game.wings.push(a);
-  say(`${b.stat.jet}、発艦！`, 1.2);
+  if (rail) rail.ready.visible=false;
+  say(`${jet}、発艦！`, 1.2);
   return true;
 }
 export function stepWings(dt) {
+  const rail = game.P.catapult;
+  if (rail) {
+    const active = game.wings.filter(w=>w.hb===game.P);
+    rail.ready.visible = active.length<2 && !active.some(w=>w.deck!==undefined || w.land);
+  }
   for (let i = game.wings.length - 1; i >= 0; i--) {
     const a = game.wings[i];
     if (deckRun(a, dt)) continue;
@@ -143,12 +153,12 @@ export function stepWings(dt) {
     if (home && (a.land || hypot(a.pos.x - B.pos.x, a.pos.z - B.pos.z) < 60)) {
       a.land = (a.land || 0) + dt;
       const w = min(1, a.land / 1.3),
-        R = B.runs && runOf(B, a.rn),
+        R = (B.runs || B.catapult) && runOf(B, a.rn),
         t = B.o.localToWorld(
           R
             ? R.a
                 .clone()
-                .lerp(R.b, lerp(0, 0.7, w))
+                .lerp(R.b, B.catapult ? 0 : lerp(0, 0.7, w))
                 .setY(R.a.y + 0.8)
             : V(B.stat.lane[0] * B.stat.W, B.H + 0.8, lerp(0.38, 0.05, w) * B.L),
         ),

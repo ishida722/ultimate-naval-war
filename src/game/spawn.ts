@@ -2,6 +2,7 @@ import { V, random, rnd } from '../core/util';
 import { LCS } from '../data/vehicles';
 import { foeHp, ownSpec } from '../data/specs';
 import { RB, cfg, pw, rbName, tkN } from '../data/config';
+import { catapultPlane, mountCatapult } from '../models/ships/catapult';
 import { buildShip } from '../models/ships/battleship';
 import { buildPlane } from '../models/planes/index';
 import { buildRobot } from '../models/robot';
@@ -13,6 +14,8 @@ import { game } from './state';
 
 export function mkShip(name, foe, x, z, yaw, own?) {
   const m: any = buildShip(name, foe, foe ? { color: '#96807a' } : own || (name === cfg.ship ? ownSpec() : {}));
+  const jet = !foe && catapultPlane(m.stat,cfg.plane);
+  if (jet && !m.runs) mountCatapult(m,jet);
   if (m.stat.airdrop) {
     m.deckTank = buildTank(tkN(), false).o;
     m.deckTank.position.set(0, 2.6, 36);

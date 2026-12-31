@@ -2,6 +2,7 @@
 # 主な遊び方を自動操作で確認する。通常は数分で終わる。勝敗ではなく、エラーと NaN がないことを確認する
 cd "$(dirname "$0")" || exit 1
 r(){ echo "--- $*"; timeout 280 node "$@" 2>&1 | grep -v ERR_FAILED || true; }
+r catapult.js
 r britain.js
 r campaign.js
 r tenrai.js

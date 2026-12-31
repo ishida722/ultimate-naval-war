@@ -237,7 +237,7 @@ export function hud() {
         vm ||
         !!me.troop ||
         (mode() === 'ship' && (game.P.stat.mis > 0 || game.P.stat.tor > 0 || sb)),
-      dl = game.onCV && game.CV.turrets,
+      dl = (game.onCV && game.CV.turrets) || (mode() === 'ship' && game.P.catapult),
       rw = mode() === 'ship' && !!game.P.runs;
     $('launch').hidden = !(dl || hl);
     if (sb) $('fire').textContent = '魚雷';
