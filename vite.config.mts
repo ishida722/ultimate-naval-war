@@ -6,7 +6,20 @@ export default defineConfig(({ mode }) => {
   const single = mode === 'single';
   return {
     base: './',
-    plugins: single ? [viteSingleFile()] : [],
+    // 読み込み失敗時の案内を残しつつ、ゲーム本体とThree.jsをHTMLから並行取得する。
+    plugins: single ? [viteSingleFile()] : [{
+      name: 'preload-game',
+      apply: 'build',
+      transformIndexHtml(_, { bundle }) {
+        return Object.values(bundle ?? {})
+          .filter(file => file.type === 'chunk' && !file.isEntry &&
+            (file.name === 'app' || file.name === 'three'))
+          .map(file => ({
+            tag: 'link',
+            attrs: { rel: 'modulepreload', crossorigin: true, href: './' + file.fileName },
+          }));
+      },
+    }],
     build: {
       outDir: single ? 'dist/single' : 'dist/multi',
       emptyOutDir: true,

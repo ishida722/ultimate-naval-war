@@ -51,20 +51,26 @@ export function step(dt) {
       q.x -= game.P.vel.x * dt;
       q.z -= game.P.vel.z * dt;
     });
-    moveShip(game.CV, 0.55, 0, 24, dt);
-    game.CV.pos.set(-190, 0, -120);
-    game.CV.wake.h.forEach(q => {
-      q.x -= game.CV.vel.x * dt;
-      q.z -= game.CV.vel.z * dt;
-    });
-    game.craft.v = 0;
-    game.craft.stat.heli ? poseHeli(game.craft, 0.5, 0, 0, dt) : posePlane(game.craft, 0.5, 0, 1, dt);
-    game.craft.pos.set(0, 60, 0);
-    game.craft.roll = sin(clock.value) * 0.25;
-    if (game.land.lander) moveLander(game.land, 0.4, 0, dt);
-    if (!game.land.tank) {
-      game.land.pos.x = 55;
-      game.land.pos.z = -30;
+    if (game.CV) {
+      moveShip(game.CV, 0.55, 0, 24, dt);
+      game.CV.pos.set(-190, 0, -120);
+      game.CV.wake.h.forEach(q => {
+        q.x -= game.CV.vel.x * dt;
+        q.z -= game.CV.vel.z * dt;
+      });
+    }
+    if (game.craft) {
+      game.craft.v = 0;
+      game.craft.stat.heli ? poseHeli(game.craft, 0.5, 0, 0, dt) : posePlane(game.craft, 0.5, 0, 1, dt);
+      game.craft.pos.set(0, 60, 0);
+      game.craft.roll = sin(clock.value) * 0.25;
+    }
+    if (game.land) {
+      if (game.land.lander) moveLander(game.land, 0.4, 0, dt);
+      if (!game.land.tank) {
+        game.land.pos.x = 55;
+        game.land.pos.z = -30;
+      }
     }
     aimGuns(game.P, V(500 * sin(clock.value * 0.12 + 0.5), 20, -900), dt);
     if (game.kj) stepKaiju(dt);
@@ -162,7 +168,7 @@ export function frame(now) {
     game.state === 'menu'
       ? (game.focus === 'plane'
           ? game.craft
-          : game.focus === 'tank'
+          : game.focus === 'tank' || game.focus === 'lc'
             ? game.land
             : game.focus === 'cv'
               ? game.CV

@@ -3,7 +3,7 @@ import { lerp, smooth } from '../core/util';
 import { R, cam, scene, sun, sunDir } from './scene';
 
 /* 空: 起動時に1枚の全天画像に描き、背景、海の反射、機体への映り込みで共有する */
-export const skyRT = new T.WebGLRenderTarget(2048, 1024, {
+export const skyRT = new T.WebGLRenderTarget(1024, 512, {
   type: T.HalfFloatType,
   minFilter: T.LinearFilter,
   magFilter: T.LinearFilter,
@@ -39,7 +39,10 @@ quad.frustumCulled = false;
 const quadScene = new T.Scene();
 quadScene.add(quad);
 const pm = new T.PMREMGenerator(R);
-let envRT;
+let envRT: T.WebGLCubeRenderTarget;
+const renderedSun = new T.Vector3();
+let valid = false;
+R.domElement.addEventListener('webglcontextlost', () => { valid = false; });
 export const EQ = 'vec2 eq(vec3 d){return vec2(atan(d.z,d.x)*.1591549+.5,asin(clamp(d.y,-1.,1.))*.3183099+.5);}';
 export const dome = new T.Mesh(
   new T.SphereGeometry(8000, 32, 16),
@@ -59,12 +62,17 @@ dome.frustumCulled = false;
 scene.add(dome);
 export function setSky(s) {
   sunDir.fromArray(s).normalize();
-  R.setRenderTarget(skyRT);
-  R.render(quadScene, cam);
-  R.setRenderTarget(null);
-  envRT?.dispose();
-  envRT = pm.fromEquirectangular(skyRT.texture);
-  scene.environment = envRT.texture;
+  // 同じ海域での出撃や再戦では、全天画像と反射用のマップを再利用する。
+  if (!valid || !renderedSun.equals(sunDir)) {
+    R.setRenderTarget(skyRT);
+    R.render(quadScene, cam);
+    R.setRenderTarget(null);
+    envRT?.dispose();
+    envRT = pm.fromEquirectangular(skyRT.texture);
+    scene.environment = envRT.texture;
+    renderedSun.copy(sunDir);
+    valid = true;
+  }
   scene.environmentIntensity = 1.05;
   const low = 1 - smooth(0.12, 0.5, sunDir.y);
   scene.fog.color.setRGB(lerp(0.52, 0.8, low), lerp(0.68, 0.62, low), lerp(0.82, 0.5, low));

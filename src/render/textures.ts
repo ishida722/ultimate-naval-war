@@ -13,26 +13,34 @@ function noiseTex() {
     w.push([Math.round(cos(a) * k), Math.round(sin(a) * k), random() * 6.28, 1 / k ** 1.1]);
   }
   for (let i = 0; i < 46; i++) f.push([Math.round(rnd(-22, 22)), Math.round(rnd(-22, 22)), random() * 6.28]);
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
-      let h = 0,
-        dx = 0,
-        dy = 0,
-        g = 0;
-      for (const [a, b, p, m] of w) {
-        const q = (6.2832 * (a * x + b * y)) / n + p;
-        h += sin(q) * m;
-        const c = cos(q) * m;
-        dx += c * a;
-        dy += c * b;
-      }
-      for (const [a, b, p] of f) g += sin((6.2832 * (a * x + b * y)) / n + p);
-      const i = (y * n + x) * 4;
-      d[i] = clamp(128 + dx * 8, 0, 255);
-      d[i + 1] = clamp(128 + dy * 8, 0, 255);
-      d[i + 2] = clamp(128 + h * 70, 0, 255);
-      d[i + 3] = clamp(255 - abs(g) * 34, 0, 255);
+  // 波数は整数なので、各波の位相は256通り。周期分だけ三角関数を計算する。
+  const height = new Float32Array(n*n), slopeX = new Float32Array(n*n),
+    slopeY = new Float32Array(n*n), foam = new Float32Array(n*n);
+  const sine = new Float32Array(n), cosine = new Float32Array(n);
+  for (const [a,b,phase,weight] of [...w,...f]) {
+    for (let j=0; j<n; j++) {
+      const angle = 2*PI*j/n + phase;
+      sine[j] = sin(angle)*(weight ?? 1);
+      cosine[j] = cos(angle);
     }
+    for (let y=0; y<n; y++) {
+      for (let x=0, i=y*n, q=b*y; x<n; x++,i++,q+=a) {
+        const j = q & (n-1);
+        if (weight === undefined) foam[i] += sine[j];
+        else {
+          height[i] += sine[j];
+          slopeX[i] += cosine[j]*weight*a;
+          slopeY[i] += cosine[j]*weight*b;
+        }
+      }
+    }
+  }
+  for(let i=0;i<n*n;i++) {
+    d[4*i] = clamp(128 + slopeX[i]*8, 0, 255);
+    d[4*i+1] = clamp(128 + slopeY[i]*8, 0, 255);
+    d[4*i+2] = clamp(128 + height[i]*70, 0, 255);
+    d[4*i+3] = clamp(255 - abs(foam[i])*34, 0, 255);
+  }
   const t = new T.DataTexture(d, n, n);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.minFilter = T.LinearMipmapLinearFilter;

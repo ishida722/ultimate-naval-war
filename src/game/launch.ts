@@ -112,15 +112,11 @@ function showTank() {
 export function showcase() {
   wipe();
   game.P = mkShip(cfg.ship, false, 0, 0, 0.5);
-  game.craft = mkPlane(cfg.plane, false, V(0, 24, 0), 0.5);
   game.flying = false;
-  game.land =
-    game.focus === 'tank' && cfg.tank === ROBO
-      ? mkRobot(55, -30, 0.5)
-      : game.focus === 'tank'
-        ? showTank()
-        : mkLander(55, -30, 0.5, false);
-  game.CV = mkCarrier(-190, -120, 0.5);
+  if (game.focus === 'plane') game.craft = mkPlane(cfg.plane, false, V(0, 24, 0), 0.5);
+  if (game.focus === 'tank') game.land = cfg.tank === ROBO ? mkRobot(55,-30,0.5) : showTank();
+  if (game.focus === 'lc') game.land = mkLander(55,-30,0.5,false);
+  if (game.focus === 'cv') game.CV = mkCarrier(-190,-120,0.5);
   if (game.focus === 'kaiju') {
     game.kj = mkKaiju(230, 150, 0.9, cfg.kj === 'both' ? 'iwa' : cfg.kj);
     game.kj.rise = 1;
