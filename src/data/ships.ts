@@ -2,6 +2,10 @@ import { samples, workshopSpec, WORKSHOP } from './workshop';
 import type { ShipSpec } from '../types';
 /* ---------- 性能の設定 ---------- */
 export const SHIPS: Record<string, ShipSpec> = {
+  '十隻合体戦艦 てんごう': {
+    kind:'union',fl:'合体戦艦',hp:15000,speed:15,guns:30,barrels:3,sd:14,
+    L:140,B:65,len:140,color:'#45647e',
+  },
   '空飛ぶ要塞 あまぎ': {
     kind:'cloud',tower:'sky',airdrop:true,cat:2,fl:'空中要塞',hp:380,speed:10,
     guns:5,barrels:4,L:116,B:25,wing:12,jet:'F-22 ラプター',color:'#264458',

@@ -1,0 +1,51 @@
+const L=require('./lib'),assert=require('node:assert/strict');
+(async()=>{
+ const {b,p,errs}=await L.open({viewport:{width:900,height:520}},{game:'base',ship:'十隻合体戦艦 てんごう',kaiju:'off'});
+ try{
+  await p.evaluate(async()=>{
+   const {hud}=await import('/src/ui/hud.ts');
+   const {salvo,aimGuns}=await import('/src/game/ship-motion.ts');
+   const {spawnPartner,removePartner,stepPartner}=await import('/src/game/partner.ts');
+   const check=(ok,m)=>{if(!ok)throw Error(m)};
+   const step=n=>{for(let i=0;i<n;i++)G.step(1/30);G.camera(1/30,1);hud()};
+   document.querySelector('#go').click();step(5);
+   const s=G.get.P;
+   check(s.flagship&&s.modules.length===10&&s.merge<1,'modules');
+   step(81);
+   check(s.merge===1&&s.modules.every(m=>m.body.position.x===m.x&&m.body.position.z===m.z&&m.guns.length===3),'join');
+   const at=s.pos.clone();at.x+=500;aimGuns(s,at,3);
+   check(salvo(s,at,true,14,0)===30,'salvo');
+   for(const name of ['ビスマルク','F-15']){
+    spawnPartner(name);check(G.get.partner?.name===name,'partner '+name);
+    stepPartner(.03);removePartner();
+   }
+  });
+  await p.screenshot({path:L.S+'/union.png',timeout:90000});
+  await p.evaluate(async()=>{
+   const {hud}=await import('/src/ui/hud.ts');
+   const {inside}=await import('/src/ui/inside.ts');
+   const click=id=>document.getElementById(id).click();
+   const check=(ok,m)=>{if(!ok)throw Error(m)};
+   const step=n=>{for(let i=0;i<n;i++)G.step(1/30);G.camera(1/30,1);hud()};
+   for(const ship of ['大和','ビスマルク','十隻合体戦艦 てんごう']){
+    G.cfg.ship=ship;G.launch();step(80);
+    const n=G.get.troops.length;
+    click('deckWalk');step(2);
+    const t=G.get.land;
+    check(t?.deck&&t.me,'deck '+ship);
+    const p=t.deck.clone();G.get.key.up=1;step(8);G.get.key.up=0;
+    check(p.distanceTo(t.deck)>.1,'walk '+ship);
+    click('deckWalk');step(2);check(!G.get.riding&&G.get.troops.length===n,'return');
+   }
+   G.cfg.ship='大和';G.launch();step(4);
+   G.get.P.pos.copy(G.get.beach[0]);click('ashore');step(2);
+   check(G.get.land?.sailor&&!G.get.land.deck,'shore');
+   click('deckWalk');step(2);click('deckWalk');step(2);
+   click('inside');inside(.05);check(document.querySelector('#cabin').open,'room');
+  });
+  await p.screenshot({path:L.S+'/cabin.png',timeout:90000});
+  await p.click('#exitCabin');
+  await p.screenshot({path:L.S+'/deck.png',timeout:90000});
+  assert.deepEqual(errs,[]);console.log('deck OK');
+ }finally{await b.close()}
+})();

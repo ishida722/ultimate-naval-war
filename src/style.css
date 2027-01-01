@@ -789,3 +789,5 @@ p {
 #exitCabin,#orders { padding:7px; background:#136b68; color:white; border-radius:6px; font-weight:bold; }
 #orbit{background:linear-gradient(115deg,#102946,#4c3682);color:white;border:1px solid #79cfeb;padding:9px 16px;border-radius:9px;margin:0 0 8px;font-weight:bold;width:100%}
 #crew{background:#0a6464;color:white;border:1px solid #67d3be;padding:9px 12px;border-radius:9px;margin-bottom:7px;font-weight:bold;width:100%}
+#floorplan{width:min(88vw,900px,145vh)}
+#rooms button{background:#28546a;border:1px solid #6eacb9;padding:6px 12px;border-radius:6px;margin:0 4px 6px}

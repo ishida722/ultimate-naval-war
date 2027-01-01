@@ -172,10 +172,13 @@ export function fireTank(t, at, own, dmg, spread) {
       2,
     );
 }
-export function enemyTanks(dt, d, me, alive) {
+export function enemyTanks(dt, d, original, alive) {
   for (const e of game.tanks) {
+    let me=original;
+    const buddy=game.partner;
+    if(buddy?.tank&&buddy.hp>0&&buddy.pos.distanceTo(e.pos)<me.pos.distanceTo(e.pos))me=buddy;
     if (game.front) {
-      const targets = [...game.atanks,...game.troops,...(game.land?.tank ? [game.land] : [])];
+      const targets = [...game.atanks,...game.troops,...(buddy?.tank&&buddy.hp>0?[buddy]:[]),...(game.land?.tank ? [game.land] : [])];
       me = targets.sort((a,b)=>a.pos.distanceTo(e.pos)*(a.tank?0.65:1)-b.pos.distanceTo(e.pos)*(b.tank?0.65:1))[0];
       if (!me) continue;
     }

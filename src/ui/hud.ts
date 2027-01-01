@@ -665,7 +665,7 @@ export function hud() {
         ? '次の部隊を準備中'
         : ok
           ? '降下できます'
-          : `敵基地の島まで ${Math.round(max(0, hypot(game.craft.pos.x - game.base.o.position.x, game.craft.pos.z - game.base.o.position.z) - 185) * 4)}m`,
+          : game.ops?.dropZone ? "港町の島の上で降下しよう" : `敵基地の島まで ${Math.round(max(0, hypot(game.craft.pos.x - game.base.o.position.x, game.craft.pos.z - game.base.o.position.z) - 185) * 4)}m`,
       x,
       y + 46,
     );
@@ -839,6 +839,8 @@ export function hud() {
         dot(f.pos, f.foe ? '#ff4b5c' : '#6db8ff', 3.2);
       }
   if ((game.front || (!game.tankCount && !game.IB)) && me !== game.P && game.P.hp > 0) dot(game.P.pos, '#fff', 3.5);
+  if (game.ops?.dropZone) dot(game.ops.dropZone, '#55ffbd', 4);
+  if (game.partner && game.partner.hp > 0) dot(game.partner.pos, '#55ffbd', 4);
   if (!game.tankCount && game.CV && me !== game.CV && !game.IB) dot(game.CV.pos, '#8fe0ff', 4);
   O.fillStyle = '#fff';
   O.beginPath();

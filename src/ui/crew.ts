@@ -1,3 +1,4 @@
+import { choices, spawnPartner, steer, removePartner, partnerView } from '../game/partner';
 import type { DataConnection } from 'peerjs';
 import { $, clamp } from '../core/util';
 import { game } from '../game/state';
@@ -17,6 +18,7 @@ export function openCrew() {
   function exit() {
     stop?.();
     crewView.capture = undefined;
+    if (hosting) removePartner();
     panel.remove();
     document.body.classList.remove('inOrbit');
   }
@@ -30,6 +32,8 @@ export function openCrew() {
   }
   function input(v: unknown) {
     if (!hosting || game.state !== 'play' || game.tEnd) return;
+    if (typeof v === 'string' && v.startsWith('vehicle:')) return spawnPartner(v.slice(8));
+    if (game.partner) return steer(v);
     if (v === 'fire') game.fireReq = 0.22;
     else if (Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)) {
       game.lookYaw -= clamp(v[0], -300, 300) * 0.005;
@@ -45,6 +49,7 @@ export function openCrew() {
     panel.remove();
     document.body.classList.remove('inOrbit');
     $('go').click();
+    link.send(JSON.stringify({ options: choices() }));
     const canvas = document.createElement('canvas'),
       ctx = canvas.getContext('2d')!;
     let last = 0,
@@ -68,8 +73,11 @@ export function openCrew() {
         canvas.width = w;
         canvas.height = h;
       }
-      ctx.drawImage(view, 0, 0, w, h);
-      ctx.drawImage($('over'), 0, 0, w, h);
+      if (game.partner) partnerView(ctx, w, h);
+      else {
+        ctx.drawImage(view, 0, 0, w, h);
+        ctx.drawImage($('over'), 0, 0, w, h);
+      }
       last = now;
       busy = true;
       canvas.toBlob(
@@ -85,8 +93,9 @@ export function openCrew() {
               link.send(
                 JSON.stringify({
                   frame: reader.result,
-                  hp: $('hpN').textContent,
-                  weapon: $('fire').textContent,
+                  independent: !!game.partner,
+                  hp: game.partner ? Math.ceil(game.partner.hp) : $('hpN').textContent,
+                  weapon: game.partner ? '攻撃' : $('fire').textContent,
                 }),
               );
           };
@@ -99,14 +108,53 @@ export function openCrew() {
   }
   function guest(link: DataConnection, signal: AbortSignal) {
     panel.innerHTML = `<header><button id="quit">退出</button><strong id="gunner">2P ・ 映像を待っています</strong></header>
-      <main><img id="battleFeed" alt="1Pの戦闘画面"></main>
-      <footer><button id="trigger">攻撃</button></footer>`;
+      <div id="vehicleList"></div><main><img id="battleFeed" alt="1Pの戦闘画面"></main>
+      <footer><span id="pilotKeys" hidden></span><button id="trigger">攻撃</button></footer>`;
     const image = $('battleFeed') as HTMLImageElement,
       trigger = $('trigger');
     $('quit').onclick = exit;
     const send = (v: unknown) => {
       if (link.open) link.send(JSON.stringify(v));
     };
+    const pad = $('pilotKeys');
+    const codes = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyR', 'KeyF'];
+    let mask = 0;
+    function press(i: number, down: boolean) {
+      if (pad.hidden) return;
+      mask = down ? mask | (1 << i) : mask & ~(1 << i);
+      send(mask);
+    }
+    const hold = window.setInterval(() => {
+      if (mask) send(mask);
+    }, 250);
+    signal.addEventListener('abort', () => clearInterval(hold));
+    window.addEventListener(
+      'blur',
+      () => {
+        mask = 0;
+        send(0);
+      },
+      { signal },
+    );
+    for (const type of ['keydown', 'keyup'] as const)
+      window.addEventListener(
+        type,
+        e => {
+          const i = codes.indexOf(e.code);
+          if (i >= 0 && !e.repeat) press(i, type === 'keydown');
+        },
+        { signal },
+      );
+    ['前', '後', '左', '右', '上', '下'].forEach((label, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = label;
+      btn.onpointerdown = e => {
+        btn.setPointerCapture(e.pointerId);
+        press(i, true);
+      };
+      btn.onlostpointercapture = () => press(i, false);
+      pad.append(btn);
+    });
     let x = 0,
       y = 0,
       timer = 0;
@@ -157,6 +205,21 @@ export function openCrew() {
     window.addEventListener('blur', release, { signal });
     signal.addEventListener('abort', release);
     return (msg: any) => {
+      if (Array.isArray(msg?.options)) {
+        const list = $('vehicleList');
+        list.replaceChildren();
+        for (const name of ['同乗', ...msg.options.slice(0, 8)]) {
+          if (typeof name !== 'string' || name.length > 24) continue;
+          const btn = document.createElement('button');
+          btn.textContent = name;
+          btn.onclick = () => {
+            if (name === '同乗') list.hidden = true;
+            else send('vehicle:' + name);
+          };
+          list.append(btn);
+        }
+        return;
+      }
       if (typeof msg?.end === 'string') {
         release();
         trigger.disabled = true;
@@ -165,6 +228,10 @@ export function openCrew() {
       }
       if (typeof msg?.frame !== 'string' || !msg.frame.startsWith('data:image/jpeg;base64,')) throw Error();
       image.src = msg.frame;
+      if (msg.independent) {
+        pad.hidden = false;
+        $('vehicleList').hidden = true;
+      }
       $('gunner').textContent = '2P ・ ドラッグでねらう　HP ' + String(msg.hp).slice(0, 20);
       trigger.textContent = String(msg.weapon).slice(0, 18) + '（長押し）';
     };

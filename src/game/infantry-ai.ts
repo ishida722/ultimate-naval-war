@@ -1,3 +1,4 @@
+import { walkDeck } from './deck';
 import { stride } from '../models/soldier';
 import * as T from 'three';
 import {
@@ -116,7 +117,8 @@ export function driveMan(dt, turn, thr, want) {
   t.yaw = game.lookYaw;
   t.v = toward(t.v, thr * (thr < 0 ? 6 : 10.5) * t.k.sp * pw('spd'), dt * 50);
   let run = 0;
-  if (abs(t.v) > 0.3) {
+  if(t.deck){walkDeck(game.P,t,dt);run=+(abs(t.v)>.3)}
+  else if (abs(t.v) > 0.3) {
     for (const q of [0, 0.8, -0.8, 1.3, -1.3]) {
       const w = t.yaw + q,
         k = t.v * cos(q),
@@ -131,7 +133,7 @@ export function driveMan(dt, turn, thr, want) {
       }
     }
   }
-  p.y = lerp(p.y, landH(p.x, p.z), min(1, dt * 14));
+  if(!t.deck)p.y = lerp(p.y, landH(p.x, p.z), min(1, dt * 14));
   t.step += dt * t.v * 1.15;
   stride(t, run, dt);
   t.vel.copy(dirOf(t.yaw)).multiplyScalar(run ? t.v : 0);
@@ -164,8 +166,9 @@ export function driveMan(dt, turn, thr, want) {
   }
 }
 export const dryLand = (x, z) => landH(x, z) > 0.8 && !solid(x, z, 2);
-// 降下先: 敵基地の島の中で、降下を始めた場所に近い平らな陸地
+// 降下先: 島の中で、降下を始めた場所に近い平らな陸地
 export function dropSpot(p) {
+  if (game.ops?.dropZone) return game.ops.dropZone.clone().add(V(rnd(-32,32),0,rnd(2,12)));
   let b = null,
     bd = 1e9;
   for (let i = 0; i < 40; i++) {
@@ -180,7 +183,7 @@ export function dropSpot(p) {
   }
   return b || V(game.base.o.position.x, 0, game.base.o.position.z + 45);
 }
-export const overIsle = c =>
+export const overIsle = c => game.ops?.dropZone ? landH(c.pos.x,c.pos.z)>0.8 :
   hypot(c.pos.x - game.base.o.position.x, (c.pos.z - game.base.o.position.z - 10) * 1.15) < 185;
 const roomFor = n => {
   const k = min(n, TROOPMAX - game.troops.length);
@@ -190,7 +193,7 @@ const roomFor = n => {
 export function paradrop() {
   const c = game.craft;
   if (!overIsle(c)) {
-    say('敵基地の島の上で降下させよう', 1.8);
+    say('島の上で降下させよう', 1.8);
     return 1;
   }
   const n = roomFor(c.stat.troops);
@@ -211,7 +214,7 @@ export function paradrop() {
 export function unload() {
   const c = game.craft,
     h = landH(c.pos.x, c.pos.z);
-  if (h < 0.6) return (say('敵基地の島に着陸するか、低く飛んで歩兵を降ろそう', 2.2), 1);
+  if (h < 0.6) return (say('島に着陸するか、低く飛んで歩兵を降ろそう', 2.2), 1);
   const up = c.pos.y - c.stat.gear - h;
   if (up > 22) return (say('もっと低く飛ぶと歩兵を降ろせる', 1.8), 1);
   const n = roomFor(c.stat.troops);
@@ -338,6 +341,7 @@ export function stepTroops(dt) {
             t.tg = e;
           }
         }
+        if (!t.foe && !t.tg && game.kj?.hp > 0 && game.kj.rise > 0.6 && game.kj.pos.distanceTo(p)<540) t.tg=game.kj;
         t.see = !t.tg || !t.tg.troop || clearShot(p, t.tg.pos);
         if (!t.tg && !t.foe && game.base.hp > 0) {
           d = 1e9;
@@ -368,6 +372,7 @@ export function stepTroops(dt) {
             ? 1
             : !t.see;
       }
+      if(g && g===game.kj) go=0;
       if(!t.foe && game.order){
         if(game.order==='防衛') go=0;
         if(game.order==='突撃' && g) go=g.pos.distanceTo(p)>10;
@@ -433,7 +438,8 @@ export function stepTroops(dt) {
           at = g.pos.clone(),
           own = !t.foe,
           ds = t.foe ? DIFF[cfg.diff].spread * (game.IB ? 0.94 : 1.5) : 0.036;
-        if (g.troop) at.y += 1.7;
+        if (g===game.kj) at.y=22;
+        else if (g.troop) at.y += 1.7;
         else if (g.tank || t.foe) at.y += 0.6;
         else at.y = landH(g.pos.x, g.pos.z) + 4;
         manFire(t, g, from, at, ds);

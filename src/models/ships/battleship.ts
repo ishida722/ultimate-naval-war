@@ -1,3 +1,4 @@
+import { unionShip } from './union';
 import { buildPlane } from '../planes/index';
 import { buildRobot } from '../robot';
 import { buildWorkshop } from './workshop';
@@ -16,6 +17,7 @@ import { buildModern } from './modern';
 import { buildDread } from './dreadnought';
 
 export function buildShip(name, foe, own) {
+  if (SHIPS[name].kind === 'union') return unionShip(SHIPS[name]);
   if (SHIPS[name].kind === 'workshop') return buildWorkshop({ ...SHIPS[name], ...own });
   if (SHIPS[name].liner) return buildLiner(SHIPS[name]);
   if (SHIPS[name].sail) return buildSail(SHIPS[name]);

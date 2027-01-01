@@ -127,7 +127,7 @@ export function lobby(
     root.querySelector('h2')!.textContent = '海・空・陸　2人で出撃';
     const notes = root.querySelectorAll('p');
     notes[0].textContent =
-      '1P が遊び方を選んで部屋を作り、2P が合言葉を入れると出撃！ 1P は操縦、2P は同じ画面を見ながら照準と攻撃を担当します。';
+      '1P が遊び方を選んで部屋を作り、2P が合言葉を入れると出撃！ 2P は合流後に別の乗り物を選べます。「同乗」なら1Pの乗り物で攻撃を担当します。';
     notes[1].textContent =
       'PeerJS で接続し、ゲームの映像を送ります。相手に IP アドレスが伝わることがあります。合言葉は知っている友だちだけに教えてね。';
     if (!crew.ready) {

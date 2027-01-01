@@ -314,6 +314,7 @@ export type Queued = [number, () => void];
 
 /** 複数のファイルから書き換える状態。1つのファイルだけで使う変数は、そのファイルに置く */
 export interface GameState {
+  partner?: Entity | null;
   state: 'menu' | 'play' | 'pause' | 'over';
   world: T.Group;
   /** 自分の船、空母、航空機、上陸部隊 */

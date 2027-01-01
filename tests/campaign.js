@@ -31,8 +31,8 @@ const L=require('./lib.js'),assert=require('node:assert/strict');
     for(const e of [...g.foes,...g.airs]) G.hurt(e,9999);
     step(1);check(G.get.tEnd,mode);
    }
-   const city=play('city');step(420);
-   check(city.ops.blocks.length<8,'city beam');G.hurt(city.kj,1e6);step(1);check(G.get.tEnd,'city win');
+   const city=play('city');check(city.ops.blocks.length===24,'city size');step(420);
+   check(city.ops.blocks.length<24,'city beam');G.hurt(city.kj,1e6);step(1);check(G.get.tEnd,'city win');
    const space=play('space');step(30);
    check(space.P.runs.length===4&&space.P.turrets.length===5&&space.ops.boss.station,'space');
    G.hurt(space.ops.boss,1e6);step(1);check(G.get.tEnd,'space win');

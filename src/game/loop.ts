@@ -1,3 +1,4 @@
+import {stepPartner} from './partner';
 import { inside } from "../ui/inside";
 import { secondaryFire } from './ship-defense';
 import { $, PI, V, abs, max, min, random, rnd, sin } from '../core/util';
@@ -76,7 +77,7 @@ export function step(dt) {
     if (game.kj) stepKaiju(dt);
   }
   if (game.state === 'play') {
-    if (!game.tEnd) player(dt);
+    if (!game.tEnd) {player(dt);stepPartner(dt)}
     else {
       if (game.P.hp > 0) moveShip(game.P, 0, 0, 1, dt);
       if (game.flying && game.craft.hp <= 0) stepLost(game.craft, dt);
@@ -206,10 +207,11 @@ export function frame(now) {
   sceneUnder();
   const space=game.ops?.mode==='space';
   if(space) ocean.visible=dome.visible=false;
+  if(game.partner)crewView.capture?.(now);
   R.render(scene, cam);
   if(space) ocean.visible=dome.visible=true;
   hud();
-  crewView.capture?.(now);
+  if(!game.partner)crewView.capture?.(now);
   // 動作が重い端末では、描画の細かさを自動で下げる
   frames++;
   slow += raw;

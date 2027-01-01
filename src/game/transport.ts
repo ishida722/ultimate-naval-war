@@ -51,6 +51,7 @@ const freeAt = (x, z, t) =>
   !solid(x, z, 3.4) &&
   ![...game.tanks, game.land, ...game.atanks].some(o => o && o !== t && hypot(o.pos.x - x, o.pos.z - z) < 9);
 export function tankSpot(p, t?, R = 1e9) {
+  if(game.ops?.dropZone && R>=99) return tankSpot(game.ops.dropZone,t,28);
   let b = null,
     bd = 1e9;
   for (let i = 0; i < 120; i++) {
@@ -141,7 +142,7 @@ export function stepCarrierDrop(dt: number) {
 export function cargo() {
   const c = game.craft;
   if (!c.stat.heli) {
-    if (!overIsle(c)) return (say('敵基地の島の上で戦車を投下しよう', 1.8), 1);
+    if (!overIsle(c)) return (say('島の上で戦車を投下しよう', 1.8), 1);
     if (game.atanks.length >= ATMAX) return (say(`味方の戦車は${ATMAX}両まで`, 1.6), 1);
     const p = c.o.localToWorld(V(0, -1.6, 11)),
       to = tankSpot(p);
@@ -153,7 +154,7 @@ export function cargo() {
     const t = c.sling,
       h = landH(t.pos.x, t.pos.z);
     if (!freeAt(t.pos.x, t.pos.z, t) && !tankSpot(t.pos, t, 14))
-      return (say(h > 0.9 ? 'もう少し広い場所で降ろそう' : '敵基地の島の陸地で戦車を降ろそう', 2), 1);
+      return (say(h > 0.9 ? 'もう少し広い場所で降ろそう' : '島の陸地で戦車を降ろそう', 2), 1);
     if (t.pos.y - h > 16) return (say('もっと低く飛ぶと戦車を降ろせる', 1.8), 1);
     if (!freeAt(t.pos.x, t.pos.z, t)) t.to = tankSpot(t.pos, t, 14);
     t.st = 'fall';
@@ -176,7 +177,7 @@ export function cargo() {
   t.ln.frustumCulled = false;
   game.world.add(t.ln);
   game.lastHud = '';
-  say(`${tkN()}をつり下げた。敵基地の島へ運ぼう`, 2.6);
+  say(`${tkN()}をつり下げた。島へ運ぼう`, 2.6);
   return 1.5;
 }
 const slingM = new T.LineBasicMaterial({ color: 0x15191a });
@@ -297,6 +298,7 @@ export function stepAT(dt) {
           t.tg = e;
         }
       }
+      if (!t.tg && game.kj?.hp > 0 && game.kj.rise > 0.6 && game.kj.pos.distanceTo(p)<720) t.tg=game.kj;
       if (!t.tg && game.base.hp > 0)
         for (const e of game.parts) {
           const q = hypot(e.pos.x - p.x, e.pos.z - p.z);
@@ -305,7 +307,7 @@ export function stepAT(dt) {
             t.tg = e;
           }
         }
-      t.see = !t.tg || t.tg.part || clearShot(p, t.tg.pos);
+      t.see = !t.tg || t.tg===game.kj || t.tg.part || clearShot(p, t.tg.pos);
       if (t.px !== undefined && t.go && hypot(p.x - t.px, p.z - t.pz) < 1.6) {
         t.back = rnd(1, 1.8);
         t.side = random() < 0.5 ? 1 : -1;
@@ -337,13 +339,14 @@ export function stepAT(dt) {
       turn=clamp(a*2,-1,1);
       thr=abs(a)<0.85 && p.distanceTo(to)>(game.order==='撤退'?5:24)?1:0;
     }
+    if(t.guardPost || (g && g===game.kj)) thr=turn=0;
     moveTank(t, thr, turn, t.stat.speed * 0.8, dt);
     const at = g
-        ? g.pos.clone().setY(g.pos.y + (g.troop ? 1.2 : 0))
+        ? g.pos.clone().setY(g===game.kj ? 22 : g.pos.y + (g.troop ? 1.2 : 0))
         : tmp.copy(p).addScaledVector(dirOf(t.yaw), 90).clone(),
       ok = aimTank(t, at, dt);
     t.cd -= dt;
-    if (g && ok && t.see && !game.tEnd && t.cd < 0 && hypot(at.x - p.x, at.z - p.z) < (g.part ? 110 : 200)) {
+    if (g && ok && t.see && !game.tEnd && t.cd < 0 && hypot(at.x - p.x, at.z - p.z) < (g===game.kj ? 720 : g.part ? 110 : 200)) {
       t.cd = t.stat.load * 1.5;
       vehShot(t, at, true, t.stat.damage * (g.part ? 0.5 : 1), 0.008);
     }

@@ -161,7 +161,7 @@ export function camera(dt, now) {
         : me.stat.boat
           ? 0.42 * (me.L / 19) ** 0.7
           : me.stat.len
-            ? (me.L / 66) ** 0.75
+            ? (me.L / 66) ** 0.75 * (me.assemble ? 1.24 : 1)
             : 1;
     camP
       .copy(me.pos)

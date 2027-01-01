@@ -237,3 +237,21 @@
   background: #be233d;
   touch-action: none;
 }
+#space #vehicleList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+#space #pilotKeys {
+  display: flex;
+  gap: 3px;
+}
+#space #pilotKeys button,
+#space #vehicleList button {
+  touch-action: none;
+  padding: 9px clamp(6px, 1vw, 14px);
+}
+#space #pilotKeys button {
+  min-width: clamp(34px, 8vw, 58px);
+}

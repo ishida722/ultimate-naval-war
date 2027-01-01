@@ -13,6 +13,18 @@ const L=require('./lib'), assert=require('node:assert/strict');
   await p.waitForFunction(()=>/\d{8}/.test(document.querySelector('#connection')?.textContent));
   await q.fill('#code',(await p.innerText('#connection')).match(/\d{8}/)[0]);await q.click('#join');
   await q.waitForFunction(()=>document.querySelector('#battleFeed')?.naturalWidth>0,null,{timeout:90000});
+  if(process.env.SEPARATE){
+    await q.locator('#vehicleList button',{hasText:'16式'}).click();
+    await q.waitForSelector('#pilotKeys',{timeout:60000});
+    await q.keyboard.down('w');await q.keyboard.down('Space');
+    await p.waitForFunction(()=>G.get.partner?.pos.z<89&&G.get.partner.cd>0,null,{timeout:60000});
+    await q.keyboard.up('w');await q.keyboard.up('Space');
+    assert.ok(await p.evaluate(()=>G.get.partner!==G.get.land&&G.get.land.pos.z===90));
+    await q.screenshot({path:L.S+'/separate.png'});
+    await q.click('#quit');await p.waitForFunction(()=>!G.get.partner);
+    assert.deepEqual(errs,[]);console.log('separate OK');return;
+  }
+  await q.click('#vehicleList button:first-child');
   await q.screenshot({path:L.S+'/crew.png'});
   for(const mode of ['armor','dogfight','base']){
    if(mode!=='armor')await p.evaluate(mode=>{G.cfg.game=mode;G.launch()},mode);

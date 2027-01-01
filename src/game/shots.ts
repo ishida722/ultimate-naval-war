@@ -128,16 +128,16 @@ function bombHit(p, d) {
 export const lead = (from, t, sp) => {
   const p = t.pos.clone();
   if (t.troop) p.y += 1.7;
-  if (t.ship) p.y = (t.stat?.tower === 'sky' ? t.pos.y : 0) + 2.6;
+  if (t.ship) p.y = (t.assemble || t.stat?.tower === 'sky' ? t.pos.y : 0) + 2.6;
   for (let i = 0; i < 2; i++) {
     const k = from.distanceTo(p) / sp;
     p.copy(t.pos).addScaledVector(t.vel, k);
-    if (t.ship) p.y = (t.stat?.tower === 'sky' ? t.pos.y : 0) + 2.6;
+    if (t.ship) p.y = (t.assemble || t.stat?.tower === 'sky' ? t.pos.y : 0) + 2.6;
   }
   return p;
 };
 export const inShip = (s, p, m = 0) => {
-  const y = p.y - (s.stat?.tower === 'sky' ? s.pos.y : 0);
+  const y = p.y - (s.assemble || s.stat?.tower === 'sky' ? s.pos.y : 0);
   const workshop = s.stat?.kind === 'workshop';
   if (y > (workshop ? 21 : 9) + m || y < -3 || (s.sub && (s.depth > 3 || p.y > 4.6 + m))) return false;
   const dx = p.x - s.pos.x,
@@ -205,6 +205,11 @@ export function stepShots(dt) {
             break;
           }
       if (done) break;
+      const partner=game.partner;
+      if(!s.own&&partner?.hp>0&&(partner.ship?inShip(partner,p):p.distanceTo(partner.pos)<(partner.tank?3.6:6))){
+        partner.hp=Math.max(0,partner.hp-s.dmg);
+        blast(p,.45);done=true;break;
+      }
       const al = !!s.by?.pal || !!s.by?.ally || (!!s.by?.carrier && !game.onCV);
       if (s.own) {
         for (const e of game.foes)

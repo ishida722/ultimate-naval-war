@@ -47,6 +47,10 @@ export function moveShip(s, thr, turn, mx, dt) {
     return;
   }
   if (landAtBase(s, dt)) return;
+  if (s.assemble && game.state==='play' && (s.merge??0)<1) {
+    s.merge=min(1,(s.merge||0)+dt/2.5);
+    s.assemble(s.merge);
+  }
   s.v = toward(s.v, thr * mx * (thr < 0 ? 0.4 : 1), dt * (abs(thr) > 0.1 ? 7 : 4) * (s.stat.boat ? 3.4 : 1));
   s.turn = lerp(s.turn, turn, 1 - exp(-dt * 2.5));
   s.yaw += s.turn * dt * (s.stat.boat ? 1.05 : 0.42 * (s.stat.handling || 1)) * (0.35 + 0.65 * min(1, abs(s.v) / 14));
@@ -68,6 +72,19 @@ export function moveShip(s, thr, turn, mx, dt) {
     }
     s.pos.y = clamp(s.pos.y, floor, 180);
     if (s.pos.y === floor || s.pos.y === 180) s.vel.y = s.climb = 0;
+  }
+  if(s.assemble){
+    // 浮き袋で船首・中央・船尾を支え、陸にも乗り上げる。
+    let height=0;
+    const f=dirOf(s.yaw);
+    for(const z of [-54,-27,0,27,54])for(const x of [-25,0,25])
+      height=max(height,floorAt(s.pos.x+f.x*z-f.z*x,s.pos.z+f.z*z+f.x*x));
+    s.pos.y=max(height+.5,toward(s.pos.y,height+.5,dt*12));
+    s.pos.x=clamp(s.pos.x,-1050,1050);s.pos.z=clamp(s.pos.z,-1000,800);
+    s.o.position.copy(s.pos);s.o.position.y+=sin(clock.value*2)*.14;
+    s.o.rotation.set(0,s.yaw,0);
+    s.wake.step(s.pos,s.yaw,height>1?0:s.v,dt,s.L);
+    return;
   }
   for (const i of game.isles) {
     if (sky && s.pos.y > 0) break;
@@ -147,13 +164,14 @@ export function aimGuns(s, at, dt) {
   }
 }
 export function salvo(s, at, own, dmg, spread) {
+  if(s.assemble&&s.merge<1)return 0;
   if (s.stat.broad) return broadside(s, at, own, dmg);
   let n = 0;
   s.turrets.forEach(t => {
     if (t.broken || !t.ok) return;
     const k = n++;
     game.queue.push([
-      k * 0.09,
+      k * (s.assemble ? .035 : .09),
       () => {
         if (s.hp <= 0) return;
         const fw = V();

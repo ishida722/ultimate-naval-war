@@ -70,6 +70,7 @@ function wipe() {
   scene.remove(game.world);
   game.world = new T.Group();
   scene.add(game.world);
+  game.partner = null;
   game.P = game.craft = game.base = game.lock = null;
   game.foes = [];
   game.airs = [];

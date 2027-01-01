@@ -23,7 +23,7 @@ export const operations:Record<string,string>={
 export const rules:Record<string,string>={
   ww1:'ドレッドノートの砲撃戦！ 味方と一緒に敵の戦艦を全滅させよう。',
   ww2:'大和で出撃！ 敵の戦艦と戦闘機をすべて倒そう。',
-  city:'怪獣が光線で港町を攻撃する！ 街が壊れる前に怪獣を倒そう。',
+  city:'海岸の基地と港町を守ろう！ C-2やCH-47Jで島に援軍を降ろせるよ。',
   space:'宇宙戦艦あまぎで出撃！ 敵の宇宙ステーションを破壊しよう。',
   islands:'青い島から出発！ 赤い島に近づいて「基地」で部隊を送り、2つの島を味方にしよう。',
   build:'港、砲台、滑走路、格納庫を建てよう。4つそろえて敵の船を全部倒せば勝ち！',
@@ -47,8 +47,9 @@ export function prepareOps() {
   if (p.scenario) {
     if (mode!=='city') p.flagship=game.P.name;
     if (mode==='city') {
-      const i=island(0,-210,105,6);
-      i.h=(x,z)=>5-12*smooth(78,105,Math.hypot(x,z+210));
+      const i=island(0,-245,185,6);
+      p.dropZone=V(0,5,-134);
+      i.h=(x,z)=>5-12*smooth(150,185,Math.hypot(x,z+245));
       game.isles.push(i);
     }
     if (mode==='ww1'||mode==='space') {
@@ -247,6 +248,7 @@ export function stepOps(dt:number) {
   if(!p||game.tEnd||game.state!=='play')return;
   p.time+=dt;
   if(p.mode==='city') {
+    p.radar.rotation.y+=dt*1.6;
     if(!game.kj || game.kj.hp<=0) return finish(true);
     if(game.kj.fire && !p.firing) {
       const block=p.blocks.pop();
@@ -317,19 +319,50 @@ export function opsResult(win:boolean) {
 function scenario(p) {
   if (p.mode==='city') {
     p.blocks=[];
-    p.total=8;
+    const cols=6, rows=4;
+    p.total=cols*rows;
     for (let i=0;i<p.total;i++) {
+      const cx=i%cols-2.5, cz=Math.floor(i/cols)-1.5;
+      const downtown=Math.abs(cx)<1 && Math.abs(cz)<1;
       const k=new Kit();
-      for(const x of [-5,5]) {
-        const h=14+(i*13+x+5)%36;
-        k.box(x,h/2,0,9,h,12,'#496687');
-        for(let y=4;y<h;y+=4) k.box(x,y,0,7,1,12.2,'#ffe091');
+      k.box(0,0.2,0,36,0.4,37,'#3f4952');
+      for(const x of [-8,8]) {
+        const h=14+(i*13+x+8)%36+(downtown?42:0);
+        k.box(x,h/2,0,13,h,18,downtown?'#31668b':['#496687','#767889','#596f78'][i%3]);
+        for(let y=4;y<h;y+=4) k.box(x,y,0,10,1,18.2,'#ffe091');
         k.cyl(x,h+2,0,0.2,0.3,5,'#ffffff');
       }
       const block=k.mesh(steel);
-      block.position.set((i%4-1.5)*30,5,-216+Math.floor(i/4)*32);
+      block.position.set(cx*40,5,-245+cz*41);
       p.blocks.push(block);
       game.world.add(block);
+    }
+    const base=new Kit();
+    base.box(0,0.15,0,142,0.3,32,'#555f60');
+    for(const x of [-52,52]){
+      base.box(x,5,-4,30,10,18,'#636f50');
+      base.box(x,10,-4,32,1,20,'#3b493a');
+      base.box(x,4,5.1,22,8,0.4,'#263238');
+      for(const side of [-1,1]) base.box(x+side*12,7,5.3,1,1,1,'#ffc94d');
+    }
+    base.cyl(0,10,-7,3,5,20,'#7d855d');
+    base.box(0,21,-7,12,4,10,'#234554');
+    base.box(0,24,-7,14,2,12,'#596749');
+    base.cyl(0,28,-7,0.5,0.5,7,'#cccccc');
+    for(let x=-30;x<=30;x+=6) base.box(x,0.34,0,3,0.05,0.6,'#ffffff');
+    const station=base.mesh(steel);
+    station.position.copy(p.dropZone);
+    game.world.add(station);
+    const radar=new Kit();
+    radar.box(0,0,0,14,5,1,'#d1d9d2');
+    for(let x=-6;x<=6;x+=2) radar.box(x,0,0,0.3,5,1.4,'#485c53');
+    p.radar=radar.mesh(steel);
+    p.radar.position.copy(p.dropZone).add(V(0,32,-7));
+    game.world.add(p.radar);
+    for(const x of [-26,26]){
+      const tank=newCargo('go',p.dropZone.clone().add(V(x,0,10)),PI,'10式戦車');
+      tank.guardPost=true;
+      poseTank(tank);
     }
     game.kj=mkKaiju(0,120,0);
     game.P.pos.set(-140,0,320);
