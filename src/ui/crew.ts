@@ -3,7 +3,8 @@ import type { DataConnection } from 'peerjs';
 import { $, clamp } from '../core/util';
 import { game } from '../game/state';
 import { cfg } from '../data/config';
-import { crewView } from '../game/loop';
+import { menu } from './menu';
+import { crewView, size } from '../game/loop';
 import { lobby } from '../space/link';
 import '../space/space.css';
 
@@ -14,11 +15,24 @@ export function openCrew() {
   document.body.append(panel);
   document.body.classList.add('inOrbit');
   let stop: () => void,
-    hosting = false;
+    hosting = false,
+    prepared = false;
+  function prepare() {
+    if (prepared) return;
+    // 部屋を表示している間は inOrbit によって戦闘の時計が止まる。
+    prepared = true;
+    $('go').click();
+  }
   function exit() {
     stop?.();
     crewView.capture = undefined;
-    if (hosting) removePartner();
+    if (hosting) {
+      removePartner();
+      size();
+    } else if (prepared) {
+      prepared = false;
+      menu();
+    }
     panel.remove();
     document.body.classList.remove('inOrbit');
   }
@@ -45,14 +59,16 @@ export function openCrew() {
     }
   }
   function host(link: DataConnection) {
+    prepare();
     hosting = true;
+    game.last = performance.now();
     panel.remove();
     document.body.classList.remove('inOrbit');
-    $('go').click();
     link.send(JSON.stringify({ options: choices() }));
     const canvas = document.createElement('canvas'),
       ctx = canvas.getContext('2d')!;
-    let last = 0,
+    let sent = 0,
+      last = -Infinity,
       busy = false,
       finished = false;
     // ゲームと照準だけを合成する。端末の画面やカメラは共有しない。
@@ -66,7 +82,8 @@ export function openCrew() {
       }
       if (busy || now - last < 80 || link.dataChannel.bufferedAmount > 96000) return;
       const view = $('view') as HTMLCanvasElement;
-      const scale = Math.min(1, 800 / Math.max(view.width, view.height));
+      const light = sent < 3 || link.dataChannel.bufferedAmount > 24000;
+      const scale = Math.min(1, (light ? 400 : 720) / Math.max(view.width, view.height));
       const w = Math.max(1, Math.round(view.width * scale)),
         h = Math.max(1, Math.round(view.height * scale));
       if (canvas.width !== w || canvas.height !== h) {
@@ -89,7 +106,8 @@ export function openCrew() {
           const reader = new FileReader();
           reader.onloadend = () => {
             busy = false;
-            if (reader.result && link.open && !finished)
+            if (reader.result && link.open && !finished) {
+              sent++;
               link.send(
                 JSON.stringify({
                   frame: reader.result,
@@ -98,13 +116,15 @@ export function openCrew() {
                   weapon: game.partner ? '攻撃' : $('fire').textContent,
                 }),
               );
+            }
           };
           reader.readAsDataURL(blob);
         },
         'image/jpeg',
-        0.62,
+        light ? 0.42 : 0.57,
       );
     };
+    size();
   }
   function guest(link: DataConnection, signal: AbortSignal) {
     panel.innerHTML = `<header><button id="quit">退出</button><strong id="gunner">2P ・ 映像を待っています</strong></header>
@@ -113,6 +133,12 @@ export function openCrew() {
     const image = $('battleFeed') as HTMLImageElement,
       trigger = $('trigger');
     $('quit').onclick = exit;
+    const wait = window.setTimeout(() => {
+      if (!image.naturalWidth && link.open)
+        $('gunner').textContent = '1Pのゲーム画面を開いたままにしてね';
+    }, 6000);
+    signal.addEventListener('abort', () => clearTimeout(wait));
+    image.onload = () => clearTimeout(wait);
     const send = (v: unknown) => {
       if (link.open) link.send(JSON.stringify(v));
     };
@@ -238,6 +264,7 @@ export function openCrew() {
   }
   stop = lobby(panel, false, null, exit, host, input, {
     guest,
+    prepare: () => { if (game.state === 'menu') prepare(); },
     failed,
     ready: cfg.game !== 'front' || !!cfg.frontShip,
   });

@@ -11,8 +11,13 @@ const L=require('./lib'), assert=require('node:assert/strict');
   for(const t of [p,q])await t.click('#crew',{timeout:90000});
   await p.click('#host');
   await p.waitForFunction(()=>/\d{8}/.test(document.querySelector('#connection')?.textContent));
+  await p.waitForFunction(()=>document.querySelector('#connection')?.textContent.includes('準備完了'));
+  await p.evaluate(()=>window.prepared=G.get.P);
+  const start=Date.now();
   await q.fill('#code',(await p.innerText('#connection')).match(/\d{8}/)[0]);await q.click('#join');
   await q.waitForFunction(()=>document.querySelector('#battleFeed')?.naturalWidth>0,null,{timeout:90000});
+  console.log('first image ms',Date.now()-start);
+  assert.ok(await p.evaluate(()=>window.prepared===G.get.P));
   if(process.env.SEPARATE){
     await q.locator('#vehicleList button',{hasText:'16式'}).click();
     await q.waitForSelector('#pilotKeys',{timeout:60000});

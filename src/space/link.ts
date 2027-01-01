@@ -112,6 +112,7 @@ export function lobby(
     guest: (link: DataConnection, signal: AbortSignal) => (msg: unknown) => void;
     failed: (message: string) => void;
     ready: boolean;
+    prepare: () => void;
   },
 ) {
   const controller = new AbortController(),
@@ -135,6 +136,8 @@ export function lobby(
       status.textContent = '部屋を作るには、編成で大和かビスマルクを選んでね。';
     }
   }
+  // 通信ライブラリだけ先に読み込み、接続はボタンを押してから。
+  void import('peerjs').catch(() => {});
   let busy = false;
   button('cancel').onclick = exit;
   function fail(message = 'つながりませんでした。編成に戻って、もう一度試してね。') {
@@ -156,7 +159,7 @@ export function lobby(
       return;
     }
     busy = true;
-    status.textContent = '接続中…';
+    status.textContent = host ? '部屋を作っています…' : '部屋を探しています…';
     button('join').disabled = button('host').disabled = true;
     let timer = window.setTimeout(() => fail(), 20000);
     signal.addEventListener('abort', () => clearTimeout(timer));
@@ -177,6 +180,9 @@ export function lobby(
           return;
         }
         active = link;
+        status.textContent = '友だちの端末と接続中…';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => fail('友だちの端末につながりません。通信環境を確認して、もう一度試してね。'), 15000);
         let receive = input;
         link.on('open', () => {
           if (signal.aborted) return;
@@ -205,10 +211,19 @@ export function lobby(
           status.textContent = '合言葉　' + code + '　／　2Pを待っています';
           clearTimeout(timer);
           timer = window.setTimeout(() => fail('部屋の待ち時間が過ぎました。'), 300000);
+          if (crew) requestAnimationFrame(() => setTimeout(() => {
+            if (signal.aborted || active) return;
+            try {
+              crew.prepare();
+              status.textContent = '合言葉　' + code + '　／　準備完了！ 2Pを待っています';
+            } catch {
+              fail('戦場を準備できませんでした。編成に戻ってね。');
+            }
+          }, 0));
         } else attach(peer.connect(room, { serialization: 'binary', reliable: true }));
       });
-      peer.on('error', () => {
-        if (!active?.open) fail();
+      peer.on('error', err => {
+        if (!active?.open) fail(err.type === 'peer-unavailable' ? '部屋が見つかりません。合言葉と遊び方を確認してね。' : undefined);
       });
     } catch {
       fail();

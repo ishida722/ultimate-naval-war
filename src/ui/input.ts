@@ -68,7 +68,7 @@ const MAP = {
   KeyG: 'cargo',
 };
 addEventListener('keydown', e => {
-  if (game.state !== 'play') return;
+  if (game.state !== 'play' || document.body.classList.contains('inOrbit')) return;
   if (!e.repeat && !e.ctrlKey && !e.metaKey && (e.code === 'KeyT' || e.code === 'KeyY'))
     carrierDrop(e.code === 'KeyY');
   if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey) requestSupport();

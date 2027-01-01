@@ -231,7 +231,8 @@ export function frame(now) {
 export function size() {
   game.W = innerWidth;
   game.H = innerHeight;
-  R.setPixelRatio(game.ratio);
+  const ratio = crewView.capture ? min(game.ratio, 1, 1280 / max(game.W, game.H)) : game.ratio;
+  R.setPixelRatio(ratio);
   R.setSize(game.W, game.H, false);
   cam.aspect = game.W / game.H;
   cam.updateProjectionMatrix();
@@ -241,7 +242,7 @@ export function size() {
   o.height = game.H * game.dpr;
   O.setTransform(game.dpr, 0, 0, game.dpr, 0, 0);
   game.toolsY = $('game').hidden ? game.toolsY : $('tools').getBoundingClientRect().bottom;
-  Particles.hh.value = (game.H * game.ratio) / (2 * Math.tan((29 * PI) / 180));
+  Particles.hh.value = (game.H * ratio) / (2 * Math.tan((29 * PI) / 180));
 }
 addEventListener('resize', size);
 let lostGL = false;
