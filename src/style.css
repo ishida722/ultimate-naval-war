@@ -787,3 +787,4 @@ p {
 #cabin::backdrop { background:#031723bf; }
 #floorplan { position:static; width:min(80vw,540px,148vh); height:auto; margin:8px auto; touch-action:none; }
 #exitCabin,#orders { padding:7px; background:#136b68; color:white; border-radius:6px; font-weight:bold; }
+#orbit{background:linear-gradient(115deg,#102946,#4c3682);color:white;border:1px solid #79cfeb;padding:9px 16px;border-radius:9px;margin:0 0 8px;font-weight:bold;width:100%}

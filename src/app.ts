@@ -44,3 +44,10 @@ size();
 menu();
 $('load').remove();
 requestAnimationFrame(frame);
+
+$('orbit').onclick = async () => {
+  release();
+  initAudio();
+  const { openSpace } = await import('./space/screen');
+  openSpace();
+};

@@ -1,0 +1,132 @@
+#space {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 15% 25%, #203864, transparent 56%),
+    radial-gradient(ellipse at 90% 95%, #39235f, transparent 55%), #040c20;
+  color: white;
+  touch-action: pan-y;
+}
+#space article,
+#space aside {
+  width: min(94%, 780px);
+  padding: 18px;
+  margin: auto;
+  border: 1px solid #57bce455;
+  border-radius: 18px;
+  background: #0b1836ed;
+}
+#space h2 {
+  margin: 0 0 14px;
+  color: #e5fbff;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+#space #leave {
+  float: right;
+}
+#space p {
+  font-size: 14px;
+  color: #c2eaff;
+  margin: 10px 0;
+}
+#space button {
+  background: #142948;
+  color: white;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid #436087;
+  font-weight: bold;
+  touch-action: manipulation;
+}
+#space button:active,
+#space button[aria-pressed='true'],
+#space #sortie {
+  background: #80e5ff;
+  color: #08193a;
+  border-color: #a7f4ff;
+}
+#space #missions,
+#space #fleet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#space #missions button,
+#space #fleet button {
+  flex: auto;
+}
+#space #fleet button {
+  font-size: 14px;
+}
+#space #hard[aria-pressed='true'],
+#space #skill {
+  background: #b22848;
+  color: white;
+}
+#space small {
+  display: inline-block;
+  margin-left: 8px;
+  color: #ffc891;
+}
+#space #sortie {
+  width: 100%;
+  font-size: 18px;
+}
+#space header,
+#space footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: min(100%, 1200px);
+  padding: 4px;
+  gap: 4px;
+  font-size: clamp(11px, 2.5vw, 17px);
+}
+#space header span {
+  color: #72e6ff;
+}
+#space main {
+  flex: 1;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+}
+#space #arena {
+  position: static;
+  width: min(100%, 166.66cqh);
+  height: auto;
+  touch-action: none;
+}
+#space footer button {
+  flex: 1;
+  padding: 10px 0;
+}
+#space button:disabled {
+  opacity: 0.6;
+}
+#space aside {
+  position: absolute;
+  inset: 0;
+  height: fit-content;
+  text-align: center;
+  width: min(90%, 390px);
+}
+@media (orientation: portrait) {
+  #space #arena {
+    height: min(100%, 95vw);
+  }
+  #space header strong {
+    max-width: 48%;
+  }
+  #space footer button {
+    font-size: 13px;
+  }
+}

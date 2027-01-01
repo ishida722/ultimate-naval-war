@@ -149,6 +149,7 @@ export function step(dt) {
 }
 export function frame(now) {
   requestAnimationFrame(frame);
+  if (document.body.classList.contains('inOrbit')) return;
   const raw = (now - game.last) / 1000;
   game.last = now;
   const dt = min(raw, 0.05),
