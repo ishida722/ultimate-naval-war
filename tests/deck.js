@@ -12,9 +12,13 @@ const L=require('./lib'),assert=require('node:assert/strict');
    const s=G.get.P;
    check(s.flagship&&s.modules.length===10&&s.merge<1,'modules');
    step(81);
-   check(s.merge===1&&s.modules.every(m=>m.body.position.x===m.x&&m.body.position.z===m.z&&m.guns.length===3),'join');
+   check(s.merge===1&&s.modules.every(m=>m.body.position.x===m.x&&m.body.position.z===m.z&&m.guns.length===30),'join');
    const at=s.pos.clone();at.x+=500;aimGuns(s,at,3);
-   check(salvo(s,at,true,14,0)===30,'salvo');
+   const start=G.get.queue.length;
+   check(salvo(s,at,true,14,0)===300,'salvo');
+   const before=G.get.shots.length;
+   for(const [,fire] of G.get.queue.splice(start))fire();
+   check(G.get.shots.length-before===900,'900 shells');
    for(const name of ['ビスマルク','F-15']){
     spawnPartner(name);check(G.get.partner?.name===name,'partner '+name);
     stepPartner(.03);removePartner();

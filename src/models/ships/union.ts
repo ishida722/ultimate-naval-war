@@ -29,53 +29,50 @@ export function unionShip(stat: ShipSpec) {
     1.04,
   );
   k.box(0, 3.82, 1, 10.8, 0.22, 52, '#899995');
+  const bags = [];
   for (const side of [-1, 1]) {
     for (let j = 0; j < 5; j++) {
       const z = 12 * j - 24;
+      bags.push({x:side*3.48,z});
       k.add(new T.SphereGeometry(1, 12, 8).scale(3.28, 1.95, 6.42), '#16232c', side * 3.04, 1.16, z);
       k.box(side * 5.65, 2.68, z, 0.34, 0.38, 10, dk);
       k.box(side * 5.85, 2.75, z, 0.12, 0.19, 6, '#53e9ff');
     }
     k.box(side * 4.9, 3.98, 0, 0.24, 0.08, 46, gold);
-    for (let i = 0; i < 5; i++) k.box(side * 2.78, 4.32, 17 + i * 1.4, 2, 0.75, 0.91, dk);
+
     k.cyl(side * 2.6, 3, 29, 1.6, 1.6, 3, dk, Math.PI / 2);
     k.cyl(side * 2.6, 3, 30.56, 1.18, 1.18, 0.18, '#61e9fc', Math.PI / 2);
   }
-  k.box(0, 5, 1, 6, 2.2, 11, dk);
+  k.box(0, 5, 1, 4, 2.2, 11, dk);
   for (let i = 0; i < 4; i++) {
-    k.box(0, 6.7 + i * 1.16, 0, 5.5 - i * 0.5, 0.94, 5 - i * 0.4, c);
-    k.box(0, 7.22 + i * 1.16, 0, 5.6 - i * 0.5, 0.22, 5.1 - i * 0.4, '#79eaff');
+    k.box(0, 6.7 + i * 1.16, 0, 4 - i * 0.5, 0.94, 5 - i * 0.4, c);
+    k.box(0, 7.22 + i * 1.16, 0, 4.1 - i * 0.5, 0.22, 5.1 - i * 0.4, '#79eaff');
   }
   k.cyl(0, 12.4, 0, 0.13, 0.33, 4.4, dk);
   k.box(0, 13.2, 0, 4, 0.33, 0.6, gold);
   const hull = k.mesh(steel),
     modules = [],
     turrets = [];
+  // 砲の形状を共有し、旋回・仰角・反動だけを各砲で動かす。
+  const [template] = buildTurrets(new T.Group(), [[0,0,false,0,3,0.49]], 3, 3.92, 60, c, dk);
   for (const row of [-1, 1])
     for (let col = -2; col <= 2; col++) {
       const x = col * 13,
         z = row * 39,
         body = hull.clone();
       o.add(body);
-      const guns = buildTurrets(
-        o,
-        [
-          [-0.34, 0],
-          [-0.18, 1],
-          [0.19, 0, true],
-        ],
-        3,
-        3.92,
-        60,
-        c,
-        dk,
-        x,
-      );
-      for (const g of guns) {
-        g.g.position.z += z;
-        g.fast = 2;
-        g.mz = 0.44;
-        turrets.push(g);
+      const guns = [];
+      for (const bag of bags) {
+        for (const offset of [-3.6, 0, 3.6]) {
+          const g = template.g.clone();
+          const aft = bag.z + offset > 0;
+          g.position.set(x + bag.x, 4.05, z + bag.z + offset);
+          g.rotation.y = aft ? Math.PI : 0;
+          o.add(g);
+          const gun = { ...template, g, bm: g.children[1], rest: g.rotation.y, fast: 2, mz: 0.28 };
+          guns.push(gun);
+          turrets.push(gun);
+        }
       }
       modules.push({ body, x, z, guns });
     }

@@ -171,7 +171,7 @@ export function salvo(s, at, own, dmg, spread) {
     if (t.broken || !t.ok) return;
     const k = n++;
     game.queue.push([
-      k * (s.assemble ? .035 : .09),
+      k * (s.assemble ? .009 : .09),
       () => {
         if (s.hp <= 0) return;
         const fw = V();
@@ -184,7 +184,7 @@ export function salvo(s, at, own, dmg, spread) {
           shoot(p, at.clone().add(V(x * c * 1.1, 0, x * sn * 1.1)), own, dmg, true, spread, s);
         });
         muzzle(t.bm.localToWorld(V(0, 0, -t.len)), fw, t.mz || 0.9);
-        boom(s.pos, own ? 0.6 : 0.5, t.snd || 'gun');
+        if (!s.assemble || k % 10 === 0) boom(s.pos, own ? 0.6 : 0.5, t.snd || 'gun');
         t.bm.position.z = t.bm.z0 = t.bm.z0 ?? t.bm.position.z;
         t.kick = 1.1 * (t.kf || 1);
       },
