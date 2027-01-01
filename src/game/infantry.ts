@@ -1,10 +1,11 @@
+import { uniformMesh } from '../models/uniform';
 import { strike } from '../modes/front';
 import { soldier } from '../models/soldier';
 import * as T from 'three';
 import { PI, V, abs, atan2, cos, hypot, lerp, max, min, random, rnd, sin } from '../core/util';
 import { GRAV, SHELL } from '../data/rules';
 import { clock } from '../render/scene';
-import { skin, wire } from '../render/materials';
+import { wire } from '../render/materials';
 import { Kit } from '../models/kit';
 import { boom } from '../audio/sound';
 import { landH, solid } from '../world/base';
@@ -156,7 +157,14 @@ function gear(b, l, c, foe, dk, sk, bk) {
       );
     return;
   }
-  b.box(0.04, 1.3, -0.55, 0.06, 0.12, 0.72, bk);
+  b.box(0.04, 1.3, -0.47, 0.064, 0.102, 0.42, bk);
+  b.box(0.04, 1.27, -0.21, 0.069, 0.133, 0.15, st, -0.15);
+  b.cyl(0.04, 1.32, -0.765, 0.043, 0.043, 0.23, st, PI / 2);
+  for (let j=0; j<5; j++) b.box(0.04,1.32,-0.7-j*0.035,0.09,0.032,0.015,bk);
+  b.box(0.04,1.36,-0.47,0.04,0.03,0.18,st);
+  b.cyl(0.04,1.391,-0.46,0.03,0.03,0.11,bk,PI/2);
+  b.cyl(0.04,1.391,-0.517,0.022,0.022,0.006,'#37556a',PI/2);
+  b.box(0.04,1.36,-0.853,0.02,0.095,0.016,bk);
   b.cyl(0.04, 1.32, -1.02, 0.018, 0.018, 0.3, bk, PI / 2);
   b.box(0.04, 1.2, -0.5, 0.05, 0.2, 0.08, bk);
   if (c === 'medic') {
@@ -378,7 +386,7 @@ export function manKit(foe, cls = 'rifle') {
     b = new Kit(3),
     l = new Kit(3),
     shin = new Kit(3);
-  soldier(b, l, shin, c, dk, sk, bk);
+  soldier(b, l, shin, c, dk, sk, bk, foe);
   gear(b, l, cls, foe, dk, sk, bk);
   const p = [],
     col = [],
@@ -413,14 +421,16 @@ export function manKit(foe, cls = 'rifle') {
   }
   const ln = new T.BufferGeometry();
   ln.setAttribute('position', new T.Float32BufferAttribute(w, 3));
-  return (manG[key] = { b: b.mesh(skin).geometry, l: l.mesh(skin).geometry, shin: shin.mesh(skin).geometry, cp, ln });
+  const body = uniformMesh(b, c, foe);
+  return (manG[key] = { b: body.geometry, material: body.material,
+    l: uniformMesh(l, c, foe).geometry, shin: uniformMesh(shin, c, foe).geometry, cp, ln });
 }
 export function mkTroop(p, how, yaw, foe = false, landingSpot = null) {
   const cls = MIX[game.mixN[+foe]++ % 20],
     G = manKit(foe, cls),
     o = new T.Group(),
     m = g => {
-      const q = new T.Mesh(g, skin);
+      const q = new T.Mesh(g, G.material);
       q.castShadow = true;
       return q;
     },

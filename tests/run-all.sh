@@ -19,6 +19,7 @@ r flag.js x ship normal
 r deathmatch.js x ship normal
 r infantry.js x normal
 r soldier.js rifle normal
+r uniform.js
 r fleet.js 大和 normal 1
 r fleet-edge.js
 r escort.js 大和 normal 1

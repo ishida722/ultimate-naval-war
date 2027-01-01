@@ -1,3 +1,4 @@
+import { uniformMesh } from '../models/uniform';
 import * as T from 'three';
 import { $, clamp, V } from '../core/util';
 import { game, key } from '../game/state';
@@ -91,10 +92,10 @@ function createCabin() {
     shin = new Kit(),
     o = new T.Group();
   soldier(body, thigh, shin, '#657452', '#464d39', '#d59973', '#1c1b21');
-  o.add(body.mesh(mat));
+  o.add(uniformMesh(body, '#657452'));
   const legs = [-1, 1].map(q => {
-    const leg = thigh.mesh(mat),
-      lower = shin.mesh(mat);
+    const leg = uniformMesh(thigh, '#657452'),
+      lower = uniformMesh(shin, '#657452');
     leg.position.set(q * 0.116, 0.86, 0);
     lower.position.y = -0.42;
     leg.add(lower);
