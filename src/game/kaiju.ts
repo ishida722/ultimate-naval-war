@@ -36,6 +36,7 @@ export const KJHP = { easy: 550, normal: 780, hard: 1200, max: 1700, god: 2600 }
   KJNAME = '怪獣ゴウラン',
   tenName = () => cfg.kjName || '嵐獣テンガロウ',
   iwaName = () => cfg.iwaName || '岩獣バルドガン';
+export const gouranHP = () => Math.round(KJHP[cfg.diff] * 1.4);
 export const octopusHP = () => Math.round(KJHP[cfg.diff] * 1.2);
 const hardUp = () => ['hard', 'max', 'god'].includes(cfg.diff);
 export function roar(v) {
@@ -93,7 +94,8 @@ export function mkKaiju(x, z, yaw, kind = 'gou') {
     hy: 0,
     open: 0,
     glow: 0.5,
-    max: octopus ? octopusHP() : KJHP[cfg.diff] * (ten ? 0.75 : 1),
+    gouran: kind === 'gou',
+    max: kind === 'gou' ? gouranHP() : octopus ? octopusHP() : KJHP[cfg.diff] * (ten ? 0.75 : 1),
     fc: ten ? [0.8, 3, 4] : [4, 0.8, 2.8],
   };
   s.hp = s.max;
@@ -240,6 +242,14 @@ export function stepKaiju(dt) {
     k.rise = min(1, k.rise + dt * 0.28);
     if (!k.ten) game.shake = max(game.shake, 0.35);
   }
+  if (k.gouran && up && live && !k.enraged && k.hp <= k.max / 2) {
+    k.enraged = true;
+    k.cd = min(k.cd, 2);
+    k.cm.emissive.set('#ff451c');
+    k.fc = [5, 1.2, 0.2];
+    roar(0.55);
+    say('ゴウランが激怒！ 光線が来たら横によけよう！', 2.5);
+  }
   const w = clamp(hypot(k.vel.x, k.vel.z) / 9, 0, 1);
   k.vel.set(0, 0, 0);
   if (k.octopus && game.state === 'menu') return poseOctopus(k);
@@ -248,7 +258,9 @@ export function stepKaiju(dt) {
   else if (up && !k.fire) {
     const e = wrap(atan2(-dx, -dz) - k.yaw);
     k.yaw += clamp(e, -0.5 * dt, 0.5 * dt);
-    if (r > (k.octopus ? 60 : game.flying ? 70 : 85) && !k.chg) dirOf(k.yaw, 0, k.vel).multiplyScalar((k.octopus ? 12 : 10) * d.speed);
+    // 爪が届く距離まで近づく。
+    const stop = k.octopus ? 60 : game.flying ? 40 : 64;
+    if (r > stop && !k.chg) dirOf(k.yaw, 0, k.vel).multiplyScalar((k.enraged ? 17 : 12) * d.speed);
     k.pos.addScaledVector(k.vel, dt);
     for (const i of game.isles) {
       const x = k.pos.x - i.x,
@@ -352,10 +364,10 @@ export function stepKaiju(dt) {
             ? hypot(e.x - me.pos.x, e.z - me.pos.z) < 11
             : inShip(me, V(e.x, 1, e.z), 4))
     )
-      hurt(me, (game.flying ? 42 : 21) * d.dmg * dt);
+      hurt(me, (game.flying ? 42 : 21) * (k.gouran ? 1.25 : 1) * d.dmg * dt);
     for (const f of [...game.foes]) if (inShip(f, V(e.x, 1, e.z), 3)) hurt(f, 60 * dt);
     if (!k.fire) {
-      k.cd = rnd(6, 8.5) * (hardUp() ? 0.75 : 1);
+      k.cd = (k.enraged ? rnd(3.5, 5) : rnd(6, 8.5)) * (hardUp() ? 0.75 : 1);
       k.beam.visible = k.core.visible = false;
     }
   }
@@ -372,7 +384,7 @@ export function stepKaiju(dt) {
   if (k.iwa) return poseIwa(k, dt, dx, dz, dead, up, w);
   if (k.ten) return poseTen(k, dt, dx, dz, dead, up, w);
   if (live && up && k.sw < 0 && r < (game.flying ? 46 : 72) && !k.fire) {
-    k.sw = 3.4;
+    k.sw = k.enraged ? 2.3 : 3.4;
     k.claw = 1;
     game.queue.push([
       0.45,
@@ -381,7 +393,7 @@ export function stepKaiju(dt) {
         const m = cur(),
           q = hypot(m.pos.x - k.pos.x, m.pos.z - k.pos.z);
         if (q < (game.flying ? 50 : 80) && (!game.flying || m.pos.y < 72)) {
-          hurt(m, 12 * d.dmg);
+          hurt(m, (k.enraged ? 22 : 16) * d.dmg);
           game.shake = max(game.shake, 0.9);
           const f = V(k.pos.x - sin(k.yaw) * 30, 1, k.pos.z - cos(k.yaw) * 30);
           splash(f, 2.2);

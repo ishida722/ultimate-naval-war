@@ -13,7 +13,7 @@ import { BLIM, BOATGUN, GUNS, MLIM, MODGUN, MODK } from '../data/custom';
 import { operations, regions, rules } from '../modes/operations';
 import { game } from '../game/state';
 import { OCTO_NAME } from '../models/kaiju/shiomaru';
-import { octopusHP, KJHP, KJNAME, iwaName, tenName } from '../game/kaiju';
+import { gouranHP, octopusHP, KJHP, KJNAME, iwaName, tenName } from '../game/kaiju';
 import { setMap, showcase } from '../game/launch';
 import { DMGOAL } from '../modes/deathmatch';
 import { TT } from '../modes/escort';
@@ -457,7 +457,7 @@ const kjSpec = () =>
       : cfg.kj === 'iwa'
         ? `${iwaName()}　耐久力 ${KJHP[cfg.diff]}　岩投げ、衝撃波、突進で攻撃`
         : cfg.kj === 'gou'
-          ? `${KJNAME}　耐久力 ${KJHP[cfg.diff]}　光線と爪で攻撃`
+          ? `${KJNAME}　耐久力 ${gouranHP()}　光線と爪で攻撃。体力が半分になると激怒！`
           : `${tenName()}　耐久力 ${Math.round(KJHP[cfg.diff] * 0.75)}　パンチ、キック、ビーム、突風で攻撃`);
 setupWorkshop(() => changed('ship'), () => { save(); showTeam(); });
 function showTeam() {
