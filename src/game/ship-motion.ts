@@ -50,6 +50,9 @@ export function moveShip(s, thr, turn, mx, dt) {
   if (s.assemble && game.state==='play' && (s.merge??0)<1) {
     s.merge=min(1,(s.merge||0)+dt/2.5);
     s.assemble(s.merge);
+  } else if (s.assemble && game.state === 'play' && (s.spacing || 0) !== Number(!!s.dispersed)) {
+    s.spacing = toward(s.spacing || 0, s.dispersed ? 1 : 0, dt / 3);
+    s.assemble(1, s.spacing * s.spacing * (3 - 2 * s.spacing));
   }
   s.v = toward(s.v, thr * mx * (thr < 0 ? 0.4 : 1), dt * (abs(thr) > 0.1 ? 7 : 4) * (s.stat.boat ? 3.4 : 1));
   s.turn = lerp(s.turn, turn, 1 - exp(-dt * 2.5));

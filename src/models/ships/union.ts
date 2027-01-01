@@ -104,17 +104,17 @@ export function unionShip(stat: ShipSpec, rival = false) {
   for (const x of [-26, -13, 0, 13, 26]) links.box(x, 3.65, 0, 6, 0.6, 14, c);
   const bridge = links.mesh(steel);
   o.add(bridge);
-  function assemble(progress: number) {
+  function assemble(progress: number, spread = 0) {
     const gap = (1 - progress) ** 2;
-    bridge.visible = progress >= 0.96;
+    bridge.visible = progress >= 0.96 && spread < 0.02;
     for (const m of modules) {
-      const dx = m.x * gap * 0.85,
-        dz = m.z * gap * 0.67,
+      const dx = m.x * (gap * 0.85 + spread * 1.65),
+        dz = m.z * gap * 0.67 + Math.sign(m.z) * spread * (48 - Math.abs(m.x)),
         dy = -14 * gap;
       m.body.position.set(m.x + dx, dy, m.z + dz);
       for (const g of m.guns) {
         g.home ??= g.g.position.clone();
-        g.g.position.copy(g.home).add(V(dx, dy, dz));
+        g.g.position.set(g.home.x + dx, g.home.y + dy, g.home.z + dz);
       }
     }
   }

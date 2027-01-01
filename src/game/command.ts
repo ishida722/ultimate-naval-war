@@ -77,6 +77,7 @@ function disembark(shore: boolean) {
   if (cur().sailor && !shore) return leaveSquad();
   if (cur() !== ship && !cur().deck) return;
   if (ship.assemble && ship.merge < 1) return say('合体が終わるまで待とう');
+  if (!shore && (ship.dispersed || ship.spacing)) return say('「再合体」で船をつなげてから歩こう');
   let spot = null,
     deck = null;
   if (shore) {
@@ -115,6 +116,12 @@ function disembark(shore: boolean) {
 }
 $('deckWalk').onclick = () => disembark(false);
 $('ashore').onclick = () => disembark(true);
+$('disperse').onclick = () => {
+  const s = game.P;
+  if (game.state !== 'play' || game.tEnd || cur() !== s || !s.assemble || s.hp <= 0) return;
+  s.dispersed = !s.dispersed;
+  say(s.dispersed ? '10隻、散開！ 離れたまま砲撃できるよ' : '親船に集合！ もう一度合体するよ');
+};
 export function commandHud() {
   const s = cur(),
     units = game.troops.length + game.atanks.length;
@@ -129,6 +136,10 @@ export function commandHud() {
   if ($('infantry').textContent !== label) $('infantry').textContent = label;
   $('orders').hidden = !units;
   const aboard = s === game.P && s.ship && !s.stat.boat && !s.sub && s.hp > 0;
+  const split = $('disperse');
+  split.hidden = !aboard || !s.assemble || !!game.tEnd;
+  const action = s.dispersed ? '再合体' : '散開';
+  if (split.textContent !== action) split.textContent = action;
   const walkable = aboard && !game.IB && !game.tankCount && !game.airCount && !game.ES;
   $('deckWalk').hidden = !walkable && !s.sailor;
   const deckLabel = s.sailor ? '船へ' : '甲板を歩く';

@@ -144,6 +144,11 @@ export const inShip = (s, p, m = 0) => {
     dz = p.z - s.pos.z,
     f = -sin(s.yaw) * dx - cos(s.yaw) * dz,
     r = cos(s.yaw) * dx - sin(s.yaw) * dz;
+  if (s.assemble && s.spacing > 0) {
+    if (abs(r) <= 32.5 + m && abs(f) <= 8.5 + m) return true;
+    return s.modules.some(({body}) =>
+      abs(r - body.position.x) <= 6.3 + m && abs(f + body.position.z) <= 31 + m);
+  }
   if (workshop) {
     // 高い段や左右に張り出した翼も、実際にパーツがある場所で判定。
     for (let level = 0; level < layers.length; level++) {
