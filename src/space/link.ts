@@ -1,10 +1,13 @@
+import { valid, saved } from './spray';
 import type { DataConnection } from 'peerjs';
 import { Battle } from './battle';
 import { draw } from './draw';
 
 // 1Pだけが戦況を計算する。2Pから受け取るのは移動先と援護の合図だけ。
 export function command(b: Battle, msg: unknown) {
-  if (msg === 'pulse') b.assist();
+  if (typeof msg === 'string' && msg.startsWith('ink:') && valid(msg.slice(4)) && !b.wingInk)
+    b.wingInk = msg.slice(4);
+  else if (msg === 'pulse') b.assist();
   else if (Array.isArray(msg) && msg.length === 2 && msg.every(Number.isFinite)) {
     const [x, y] = msg;
     if (x >= 0 && x <= 1000 && y >= 0 && y <= 600) b.destination = { x, y };
@@ -63,6 +66,7 @@ function copilot(
     },
     { signal },
   );
+  let sent = false;
   return (s: any) => {
     if (
       !s ||
@@ -81,18 +85,25 @@ function copilot(
     const b = Object.setPrototypeOf(s, Battle.prototype) as Battle;
     b.player = s.units[s.player];
     b.wing = s.units[s.wing];
+    if (!sent && b.wing && Number.isInteger(b.wing.kind) && b.wing.kind >= 0 && b.wing.kind <= 13) {
+      sent = true;
+      send('ink:' + saved(b.wing.kind));
+    }
     draw(ctx, b, bg);
     root.querySelector('#task')!.textContent = '2P ・ ' + b.objective;
     root.querySelector('#life')!.textContent = b.wing
       ? 'HP ' + Math.ceil(b.wing.hp)
       : '復帰 ' + Math.ceil(b.respawn);
+    if (b.mode === 5) root.querySelector('#life')!.textContent = '1P ' + b.player.hp + '　2P ' + b.wing.hp;
     pulse.disabled = !b.wing || b.nova > 0;
-    pulse.textContent = '援護 ・ 衝撃波と旗艦の盾回復' + (b.nova ? ' ' + Math.ceil(b.nova) : '');
+    pulse.textContent =
+      (b.mode === 5 ? '2P 拡散弾' : '援護 ・ 衝撃波と旗艦の盾回復') + (b.nova ? ' ' + Math.ceil(b.nova) : '');
   };
 }
 
 export function lobby(
   root: HTMLElement,
+  duel: boolean,
   bg: HTMLCanvasElement,
   exit: () => void,
   launch: (link: DataConnection) => void,
@@ -101,8 +112,8 @@ export function lobby(
   const controller = new AbortController(),
     { signal } = controller;
   root.innerHTML = `<article><button id="cancel">← 編成</button><h2>2人で宇宙戦</h2>
-  <p>1P が作戦と旗艦を選んで部屋を作り、2P が合言葉を入れると出撃！ 2P は緑の輪の護衛機を動かし、援護で敵を攻撃して旗艦の盾を回復できます。</p>
-  <p>接続に PeerJS のサービスを使います。直接通信で相手に IP アドレスが伝わることがあります。合言葉は知っている友だちだけに教えてね。</p>
+  <p>${duel ? '友だちと対戦！ 同じ機体で1対1。赤い輪が2P、青い輪が1P。タップで移動して拡散弾を撃とう！' : '1P が作戦と旗艦を選んで部屋を作り、2P が合言葉を入れると出撃！ 2P は緑の輪の護衛機を動かし、援護で敵を攻撃して旗艦の盾を回復できます。'}</p>
+  <p>接続に PeerJS のサービスを使います。機体の塗装は相手にも見えます。直接通信で相手に IP アドレスが伝わることがあります。合言葉は知っている友だちだけに教えてね。</p>
   <button id="host">部屋を作る</button> <input id="code" placeholder="数字8けた" aria-label="合言葉" maxlength="8" inputmode="numeric"> <button id="join">参加</button>
   <p id="connection" role="status"></p></article>`;
   const button = (id: string) => root.querySelector<HTMLButtonElement>('#' + id)!;
@@ -158,7 +169,7 @@ export function lobby(
         link.on('data', raw => {
           if (signal.aborted) return;
           try {
-            if (typeof raw !== 'string' || raw.length > (host ? 64 : 256000)) throw Error();
+            if (typeof raw !== 'string' || raw.length > (host ? 3100 : 256000)) throw Error();
             receive(JSON.parse(raw));
           } catch {
             fail();

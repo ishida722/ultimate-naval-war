@@ -1,3 +1,4 @@
+import { icon } from './models';
 import { Battle, type Unit } from './battle';
 import { layers } from '../data/workshop';
 type C = CanvasRenderingContext2D;
@@ -77,6 +78,26 @@ export function background() {
       c.fillRect(x, y - 5, 0.7, 10);
     }
   }
+  // 遠景の惑星と散光星雲
+  for (let i = 0; i < 3400; i++) {
+    const x = Math.random() * 1200,
+      y = 620 - x * 0.43 + Math.sin(x * 0.017) * 46 + (Math.random() + Math.random() - 1) * 220;
+    const r = 3 + Math.random() * 48;
+    const mist = c.createRadialGradient(x, y, 0, x, y, r);
+    mist.addColorStop(0, i % 3 ? '#75bbf50e' : '#f378ff18');
+    mist.addColorStop(1, '#41369500');
+    c.fillStyle = mist;
+    c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  const light = c.createRadialGradient(1030, 815, 225, 1030, 815, 405);
+  light.addColorStop(0, '#071332');
+  light.addColorStop(0.25, '#2a5884');
+  light.addColorStop(0.3, '#69bafd');
+  light.addColorStop(0.32, '#d8f6ff');
+  light.addColorStop(0.34, '#4fafff99');
+  light.addColorStop(1, '#0047ff00');
+  c.fillStyle = light;
+  c.fillRect(620, 400, 580, 320);
   return el;
 }
 function sprite(c: C, u: Unit, b: Battle) {
@@ -85,7 +106,7 @@ function sprite(c: C, u: Unit, b: Battle) {
     color = u.red ? '#ff6757' : h ? '#ffce53' : '#49dfff';
   c.save();
   c.translate(u.x, u.y);
-  if (h) circle(c, 0, 0, 35, '#62eaff14', b.shield > 2 ? '#6beaff' : '#ffe687');
+  if (h) circle(c, 0, 0, 35, '#62eaff14', b.mode === 5 || b.shield > 2 ? '#6beaff' : '#ffe687');
   if (k === 14) planet(c, 0, 0, 50, '#187dc6', true);
   else if (k === 15 || k === 16 || k === 18) {
     const r = k === 15 ? 26 : 54;
@@ -99,7 +120,8 @@ function sprite(c: C, u: Unit, b: Battle) {
   } else {
     c.rotate(u.angle);
     if (h && b.stealth) c.globalAlpha = 0.45;
-    const scale = h ? (k === 4 ? 1.5 : 1.1) : k >= 8 && k <= 12 ? 0.47 : k === 4 ? 1.12 : 0.77;
+    const scale =
+      b.mode === 5 ? 1.1 : h ? (k === 4 ? 1.5 : 1.1) : k >= 8 && k <= 12 ? 0.54 : k === 4 ? 1.12 : 0.87;
     c.scale(scale, scale);
     if (k === 17) {
       for (let j = 12; j >= 0; j--)
@@ -107,7 +129,7 @@ function sprite(c: C, u: Unit, b: Battle) {
       for (const q of [-1, 1]) poly(c, '#de598f', 15, 0, -10, 80 * q, -27, 48 * q, -60, 52 * q, -32, 0);
       poly(c, '#ffad52', 36, 0, -6, -18, -6, 18);
       circle(c, 10, 0, 6, '#541232');
-    } else if (k === 13) {
+    } else if (k === 13 && !(h ? b.ink : b.wingInk)) {
       for (const l of layers)
         Array.from(b.design[l]).forEach((a, i) => {
           if (a === '.') return;
@@ -134,17 +156,30 @@ function sprite(c: C, u: Unit, b: Battle) {
       c.fillStyle = '#152753';
       c.fillRect(5, -7, 5, 14);
     } else {
-      poly(c, color, -20, -6, -33 - Math.sin(b.time * 23) * 4, 0, -20, 6);
-      const wing = k >= 8 ? 25 : k === 3 ? 23 : k === 1 ? 16 : 11;
+      const img = icon(k, h ? b.ink : u === b.wing ? b.wingInk : '', h ? 1 : u === b.wing ? 2 : 0, b.design);
+      const size = k >= 8 ? 69 : 80;
+      const glow = c.createLinearGradient(-55, 0, -18, 0);
+      glow.addColorStop(0, '#07143800');
+      glow.addColorStop(1, color);
+      c.fillStyle = glow;
+      const length = 50 + Math.sin(b.time * 28 + u.y) * 5;
       for (const q of [-1, 1]) {
-        poly(c, color, 14, 0, -17, wing * q, -10, 4 * q, -23, 10 * q, -18, 0);
-        if (k === 1 || k === 4 || k === 0) poly(c, '#8899b1', 18, q * 9, -22, q * 17, -22, q * 7);
+        const y = q * (k >= 8 ? 5 : 10);
+        c.beginPath();
+        c.moveTo(-16, y - 4);
+        c.lineTo(-length, y);
+        c.lineTo(-16, y + 4);
+        c.fill();
+        poly(c, '#efffff', -18, y - 2, -34, y, -18, y + 2);
       }
-      poly(c, k === 10 ? '#556583' : '#dce7fa', 29, 0, 10, -8, -22, -6, -19, 0, -22, 6, 10, 8);
-      poly(c, '#526484', 29, 0, -19, 0, -22, 6, 10, 8);
-      poly(c, color, 20, 0, -14, -4, -14, 4);
-      if (k === 6 || k === 7) for (const x of [-13, 1, 14]) circle(c, x, 0, 4, '#29384b');
-      else circle(c, 4, 0, 4, '#172842', '#ffffff');
+      if (img) c.drawImage(img, -size / 2, -size / 2, size, size);
+      if (!h && u !== b.wing) {
+        c.lineWidth = 3.5;
+        c.strokeStyle = color;
+        c.beginPath();
+        c.arc(0, 0, 30, -0.75, 0.75);
+        c.stroke();
+      }
     }
   }
   c.restore();
@@ -172,8 +207,8 @@ export function draw(c: C, b: Battle, bg: HTMLCanvasElement) {
     for (const y of [50, 550]) beam(c, { x: 0, y }, { x: 1000, y }, '#ff6655', 6);
     label(c, 820, 205, '動力炉');
   } else {
-    planet(c, 175, 460, 31, '#a69388');
-    label(c, 175, 518, '修理');
+    if (b.mode !== 5) planet(c, 175, 460, 31, '#a69388');
+    if (b.mode !== 5) label(c, 175, 518, '修理');
     if (b.mode === 2)
       b.planets.forEach((a, i) => {
         planet(c, a.x, a.y, 47, ['#a7b3c4', '#ee693a', '#dda55d'][i]);
@@ -198,9 +233,15 @@ export function draw(c: C, b: Battle, bg: HTMLCanvasElement) {
     const w = b.wing;
     label(c, b.player.x, b.player.y + 52, '1P');
     if (w.hp > 0) {
-      circle(c, w.x, w.y, 26, '#66ffad22', '#6fffb1');
+      if (b.mode === 5) circle(c, w.x, w.y, 35, '#ff533222', '#ff6356');
+      else circle(c, w.x, w.y, 26, '#66ffad22', '#6fffb1');
       label(c, w.x, w.y + 46, '2P');
     }
+  }
+  for (const v of b.bolts || []) {
+    const color = v.red ? '#ff5544' : '#59e3ff';
+    beam(c, v, { x: v.x - v.vx * 0.05, y: v.y - v.vy * 0.05 }, color, 4);
+    circle(c, v.x, v.y, 5, 'white', color);
   }
   for (const m of b.missiles) circle(c, m.pos.x, m.pos.y, 5, '#ffff8a');
   for (const f of b.fx) {
@@ -212,7 +253,14 @@ export function draw(c: C, b: Battle, bg: HTMLCanvasElement) {
       circle(c, f.x, f.y, d * 0.75, '#ff762f99', '#ffda97');
       for (let j = 0; j < 10; j++) circle(c, f.x + d * Math.cos(j * 7), f.y + d * Math.sin(j * 7), 3, '#ffca83');
     } else if (f.style === 'ring') circle(c, f.x, f.y, d, '#ff912b44', f.color);
-    else beam(c, f, f.end, f.color, f.size);
+    else {
+      c.globalAlpha *= 0.24;
+      beam(c, f, f.end, f.color, f.size * 2.6);
+      c.globalAlpha *= 4;
+      beam(c, f, f.end, f.color, f.size);
+      if (f.size > 2) beam(c, f, f.end, '#fff', f.size * 0.32);
+      circle(c, f.end.x, f.end.y, Math.min(9, f.size * 1.3), '#fff7ce');
+    }
   }
   c.globalAlpha = 1;
   if (b.notice) label(c, 500, 50, b.note);

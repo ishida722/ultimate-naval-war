@@ -151,3 +151,78 @@
   font-size: 20px;
   color: #83ffca;
 }
+#space #showcase {
+  display: flex;
+  align-items: center;
+  background: #080f24;
+  gap: 12px;
+  padding-right: 10px;
+  border: 1px solid #406185;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 12px auto;
+}
+#space #shipView {
+  position: static;
+  width: 48%;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#space #showcase h3 {
+  margin: 3px 0;
+  color: white;
+  font-size: clamp(15px, 2.5vw, 21px);
+}
+#space #showcase small {
+  margin: 0;
+  color: #7cd5ff;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+#space #showcase p {
+  margin: 3px 0;
+  font-size: 13px;
+}
+#space [hidden] {
+  display: none !important;
+}
+#space #versus {
+  width: 100%;
+  margin-top: 10px;
+}
+#space #versus[aria-pressed='true'] {
+  background: #bf3151;
+  color: white;
+}
+#space #toolsPaint {
+  margin-bottom: 12px;
+}
+#space #swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+  align-items: center;
+}
+#space #swatches button[aria-label] {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #33415a;
+}
+#space #swatches button[aria-pressed='true'] {
+  outline: 2px solid white;
+}
+#space .painting #shipView {
+  cursor: crosshair;
+  width: 67%;
+}
+@media (max-width: 600px) {
+  #space .painting #shipView {
+    width: 100%;
+  }
+  #space .painting > div {
+    display: none;
+  }
+}

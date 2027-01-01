@@ -48,6 +48,8 @@ function unit(kind: number, x: number, y: number, red: boolean, hp: number, powe
 export type Unit = ReturnType<typeof unit>;
 type Effect = Point & { end: Point; life: number; max: number; color: string; size: number; style: string };
 export class Battle {
+  ink = '';
+  wingInk = '';
   units: Unit[] = [];
   fx: Effect[] = [];
   missiles: { pos: Point; target: Unit }[] = [];
@@ -90,6 +92,15 @@ export class Battle {
     this.design = workshopSpec(design);
     const hp = kind === 13 ? this.design.hp * 2 : kind === 4 ? 650 : kind >= 8 ? 185 : 350;
     this.player = this.add(kind, 135, 300, false, hp, kind === 13 ? 6 + this.design.guns * 2 : kind >= 8 ? 7 : 14);
+    if (mode === 5) {
+      this.hard = false;
+      this.shield = 0;
+      this.player.hp = this.player.max = 300;
+      this.player.cd = 0.45;
+      this.wing = this.add(kind, 865, 300, true, 300, 14);
+      this.wing.cd = 0.45;
+      return;
+    }
     if (mode === 0) {
       for (const red of [false, true]) {
         const ship = kind < 8 || kind === 13;
@@ -148,7 +159,7 @@ export class Battle {
     }
     t.hp -= d;
     if (t.hp > 0) return;
-    if (t === this.player && t.kind === 11 && !this.revived) {
+    if (this.mode !== 5 && t === this.player && t.kind === 11 && !this.revived) {
       this.revived = true;
       t.hp = t.max;
       this.shield = 100;
@@ -171,6 +182,10 @@ export class Battle {
     return target;
   }
   act(action: string) {
+    if (this.mode === 5) {
+      if (action === 'skill') this.volley(false);
+      return;
+    }
     if (this.result) return;
     const p = this.player,
       t = this.nearest(p),
@@ -279,7 +294,80 @@ export class Battle {
     this.wing = this.add(8, 130, 375, false, 210, 10);
     this.wing.cd = 0;
   }
+  bolts: { x: number; y: number; vx: number; vy: number; red: boolean; damage: number }[] = [];
+  private volley(red: boolean, auto = false) {
+    if (this.result || this.time < 3) return;
+    const u = red ? this.wing! : this.player,
+      t = red ? this.player : this.wing!;
+    if (!auto) {
+      if (red ? this.nova : this.skill) return;
+      if (red) this.nova = 3;
+      else this.skill = 3;
+    }
+    const a = Math.atan2(t.y - u.y, t.x - u.x);
+    for (let i = auto ? 0 : -3; i <= (auto ? 0 : 3); i++) {
+      const speed = auto ? 390 : 470;
+      this.bolts.push({
+        x: u.x,
+        y: u.y,
+        vx: speed * Math.cos(a + i * 0.14),
+        vy: speed * Math.sin(a + i * 0.14),
+        red,
+        damage: auto ? 14 : 32,
+      });
+    }
+  }
+  private duelStep(dt: number) {
+    this.time += dt;
+    if (this.time < 3) return;
+    this.skill = Math.max(0, this.skill - dt);
+    this.nova = Math.max(0, this.nova - dt);
+    this.fx = this.fx.filter(f => (f.life -= dt) > 0);
+    for (const u of this.units) {
+      const goal = u.red ? this.destination : this.aim;
+      if (!goal) continue;
+      const f = Math.min(1, (dt * 235) / (dist(u, goal) || 1));
+      u.x = clamp(u.x + (goal.x - u.x) * f, 1000);
+      u.y = clamp(u.y + (goal.y - u.y) * f, 600);
+    }
+    const w = this.wing!,
+      p = this.player;
+    if (dist(w, p) < 80) {
+      const a = Math.atan2(w.y - p.y, w.x - p.x),
+        d = (80 - dist(w, p)) / 2;
+      for (const u of this.units) {
+        u.x = clamp(u.x + (u.red ? d : -d) * Math.cos(a), 1000);
+        u.y = clamp(u.y + (u.red ? d : -d) * Math.sin(a), 600);
+      }
+    }
+    for (const u of this.units) {
+      const t = u.red ? p : w;
+      u.angle = Math.atan2(t.y - u.y, t.x - u.x);
+      u.cd -= dt;
+      if (u.cd <= 0) {
+        this.volley(u.red, true);
+        u.cd = 0.48;
+      }
+    }
+    this.bolts = this.bolts.filter(v => {
+      v.x += dt * v.vx;
+      v.y += dt * v.vy;
+      const t = v.red ? p : w;
+      if (dist(v, t) < 30) {
+        this.hurt(t, v.damage);
+        this.effect(v, v, '#ffcd73', 24, 'burst', 0.22);
+        return false;
+      }
+      return v.x > 0 && v.x < 1000 && v.y > 0 && v.y < 600;
+    });
+    if (p.hp <= 0 || w.hp <= 0)
+      this.result = p.hp <= 0 && w.hp <= 0 ? '引き分け！' : p.hp <= 0 ? '2P の勝ち！' : '1P の勝ち！';
+  }
   assist() {
+    if (this.mode === 5) {
+      this.volley(true);
+      return;
+    }
     const w = this.wing;
     if (!w || w.hp <= 0 || this.nova > 0 || this.result) return;
     this.nova = 5;
@@ -288,6 +376,7 @@ export class Battle {
     for (const e of this.units) if (e.red && dist(w, e) < 230) this.hurt(e, 85);
   }
   get objective() {
+    if (this.mode === 5) return this.time < 3 ? '開始まで ' + Math.ceil(3 - this.time) : '1 対 1';
     const n = this.units.filter(u => u.red && u.hp > 0).length;
     if (this.mode === 1)
       return '第' + this.wave + '波 / 3　地球 ' + Math.ceil(this.units.find(u => u.kind === 14)?.hp || 0);
@@ -302,6 +391,7 @@ export class Battle {
   }
   step(dt: number) {
     if (this.result) return;
+    if (this.mode === 5) return this.duelStep(dt);
     this.time += dt;
     this.nova = Math.max(0, this.nova - dt);
     if (this.wing && this.wing.hp <= 0) {

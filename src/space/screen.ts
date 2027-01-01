@@ -1,3 +1,5 @@
+import { colors, saved, dot } from './spray';
+import { paint, refreshCustom, hit } from './models';
 import { Battle, fleet, missions, skills } from './battle';
 import { background, draw } from './draw';
 import { cfg } from '../data/config';
@@ -6,7 +8,8 @@ import './space.css';
 import { broadcast, command, lobby } from './link';
 import type { DataConnection } from 'peerjs';
 
-let mode = 0,
+let duel = false,
+  mode = 0,
   kind = 0,
   hard = false;
 export function openSpace() {
@@ -16,6 +19,7 @@ export function openSpace() {
   document.body.append(root);
   document.body.classList.add('inOrbit');
   const bg = background();
+  refreshCustom();
   const abort = new AbortController();
   const keys = new Set<string>();
   let b: Battle | null = null,
@@ -38,11 +42,14 @@ export function openSpace() {
     root.innerHTML = `<article>
       <button id="leave">← 海に戻る</button><h2>銀河防衛艦隊</h2>
       <div id="missions"></div><p id="brief"></p>
-      <div id="fleet"></div><p id="ability"></p>
+      <div id="fleet"></div><div id="showcase"><canvas id="shipView" width="680" height="340"></canvas><div><small>指で回転 ・ 3D</small><h3 id="shipName"></h3><p id="ability"></p><small id="stats"></small></div></div>
+      <div id="toolsPaint"><button id="spray">スプレー塗装</button><div id="swatches" hidden></div></div>
       <button id="hard" aria-pressed="${hard}">超激ムズ　${hard ? 'ON' : 'OFF'}</button>
       <small>敵の耐久力と攻撃力が上がり、3秒ごとに隕石が落ちる！</small>
       <p>行きたい場所を押して移動。近くの敵を自動攻撃！<br>小惑星で修理、敵戦艦のそばで乗り込み。工房で作った船も選べるよ。</p>
       <button id="sortie">宇宙へ出撃 ▶</button>
+      <button id="versus" aria-pressed="${duel}">友だちと1対1　${duel ? 'ON' : 'OFF'}</button>
+      <p id="duelInfo">${duel ? '同じ機体でHPは300ずつ。弾をよけて、7発の拡散弾で反撃！ 先に相手を倒すと勝ち。' : '2人で同じ作戦に挑戦しよう！'}</p>
       <div id="duo"><button id="online">2人で通信</button><button id="local">同じPCで2人</button></div>
       <small>同じPCでは 1P は WASD、2P は矢印キーで移動、Enter で援護。</small></article>`;
     const list = (id: string, data: string[][], value: number, select: (i: number) => void) => {
@@ -60,15 +67,129 @@ export function openSpace() {
     list('missions', missions, mode, i => (mode = i));
     list('fleet', fleet, kind, i => (kind = i));
     get('brief').textContent = missions[mode][1];
-    get('ability').textContent = fleet[kind][0] + '　／　' + fleet[kind][1];
+    get('shipName').textContent = kind === 13 ? design.name : fleet[kind][0];
+    get('ability').textContent = fleet[kind][1];
+    const sample = new Battle(4, kind, design);
+    get('stats').textContent = 'HP ' + sample.player.hp + '　／　' + skills[kind];
+    const view = get('shipView') as HTMLCanvasElement;
+    const ctx = view.getContext('2d')!;
+    let angle = -0.44,
+      drag = 0,
+      ink = saved(kind),
+      painting = false,
+      index = 0,
+      wide = false;
+    const history: string[] = [];
+    const swatches = get('swatches'),
+      toggle = get('spray');
+    toggle.onclick = () => {
+      painting = !painting;
+      swatches.hidden = !painting;
+      toggle.textContent = painting ? '回転に戻る' : 'スプレー塗装';
+      get('showcase').classList.toggle('painting', painting);
+      get('showcase').querySelector('small')!.textContent = painting ? 'なぞって塗装' : '指で回転 ・ 3D';
+      if (painting) get('showcase').scrollIntoView({ block: 'center' });
+    };
+    const tool = (name: string, click: () => void) => {
+      const el = document.createElement('button');
+      el.textContent = name;
+      el.onclick = click;
+      swatches.append(el);
+      return el;
+    };
+    const labels = ['赤', 'オレンジ', '黄', '緑', '水色', '青', '紫', 'ピンク', '白', '黒'];
+    const choices = colors.map((color, i) => {
+      const btn = tool('', () => {
+        choices[index].setAttribute('aria-pressed', 'false');
+        index = i;
+        btn.setAttribute('aria-pressed', 'true');
+      });
+      btn.style.background = color;
+      btn.setAttribute('aria-label', labels[i]);
+      btn.setAttribute('aria-pressed', String(i === 0));
+      return btn;
+    });
+    const size = tool('細い', () => {
+      wide = !wide;
+      size.textContent = wide ? '太い' : '細い';
+    });
+    function saveInk() {
+      try {
+        localStorage.setItem('unw-paint-' + kind, ink);
+      } catch {
+        toggle.textContent = '保存できません';
+      }
+    }
+    function remember() {
+      history.push(ink);
+      if (history.length > 30) history.shift();
+    }
+    tool('戻す', () => {
+      ink = history.pop() ?? ink;
+      saveInk();
+      preview();
+    });
+    tool('塗装を消す', () => {
+      remember();
+      ink = '';
+      saveInk();
+      preview();
+    });
+    function spray(e: PointerEvent) {
+      const r = view.getBoundingClientRect(),
+        uv = hit(kind, (e.clientX - r.x) / r.width, (e.clientY - r.y) / r.height);
+      if (!uv) return;
+      const point = dot(uv, index + (wide ? 10 : 0));
+      if (ink.endsWith(point)) return;
+      if (ink.length >= 3000) {
+        toggle.textContent = '塗装がいっぱい';
+        return;
+      }
+      ink += point;
+      preview();
+    }
+    function preview() {
+      ctx.drawImage(bg, 0, 0, 680, 340);
+      ctx.drawImage(paint(kind, design, angle, false, ink), 0, 0, 680, 340);
+    }
+    preview();
+    view.onpointerdown = e => {
+      view.setPointerCapture(e.pointerId);
+      drag = e.clientX;
+      if (painting) {
+        remember();
+        spray(e);
+      }
+    };
+    view.onlostpointercapture = () => saveInk();
+    view.onpointermove = e => {
+      if (view.hasPointerCapture(e.pointerId)) {
+        if (painting) return spray(e);
+        angle += (e.clientX - drag) * 0.02;
+        drag = e.clientX;
+        preview();
+      }
+    };
+
     get('hard').onclick = () => {
       hard = !hard;
       menu();
     };
+    get('versus').onclick = () => {
+      duel = !duel;
+      menu();
+    };
+    for (const id of ['missions', 'brief', 'hard', 'sortie']) get(id).hidden = duel;
+    get('hard').nextElementSibling.toggleAttribute('hidden', duel);
+    if (duel) {
+      get('stats').textContent = 'HP 300 ・ 拡散弾';
+      get('ability').textContent = '1P は青、2P は赤。Space と Enter で拡散弾。';
+    }
     get('sortie').onclick = start;
     get('online').onclick = () => {
       stop = lobby(
         root,
+        duel,
         bg,
         menu,
         c => {
@@ -91,14 +212,17 @@ export function openSpace() {
     };
   }
   function start() {
-    b = new Battle(mode, kind, design, hard);
+    b = new Battle(duel ? 5 : mode, kind, design, hard);
+    b.ink = saved(kind);
     if (local || link) b.join();
+    if (local && b.wing) b.wingInk = saved(b.wing.kind);
     sent = 0;
     last = performance.now();
     root.innerHTML = `<header><button id="hangar">編成</button><strong id="mission"></strong><span id="health"></span></header>
       <main><canvas id="arena"></canvas></main>
       <footer><button id="land">着陸 / 乗込</button><button id="drop">降下</button><button id="warp">ワープ</button><button id="skill"></button></footer>`;
     get('hangar').onclick = menu;
+    if (duel) for (const id of ['land', 'drop', 'warp']) get(id).hidden = true;
     const arena = get('arena') as HTMLCanvasElement;
     arena.width = 1200;
     arena.height = 720;
@@ -141,6 +265,11 @@ export function openSpace() {
         ' / 2P ' +
         (b.wing.hp > 0 ? Math.ceil(b.wing.hp) : '復帰中') +
         (local ? ' 援護' + Math.ceil(b.nova) : '');
+    }
+    if (b.mode === 5) {
+      get('mission').textContent = b.objective;
+      get('health').textContent = '1P ' + Math.max(0, b.player.hp) + '　2P ' + Math.max(0, b.wing.hp);
+      btn('skill', '1P 拡散弾' + (local ? '　／　2P Enter ' + Math.ceil(b.nova) : ''), b.skill);
     }
     if (b.result) {
       const result = b.result;

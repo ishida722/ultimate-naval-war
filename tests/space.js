@@ -2,7 +2,17 @@ const L=require('./lib.js'),assert=require('node:assert/strict');
 (async()=>{
  const {b,p,errs}=await L.open({viewport:{width:844,height:390}});
  try{
-  await p.click('#orbit');await p.click('#hard');await p.click('#sortie');
+  await p.click('#orbit');await p.click('#spray');
+  await p.click('#swatches [aria-label="赤"]');
+  await p.getByRole('button',{name:'細い'}).click();
+  const box=await p.locator('#shipView').boundingBox();
+  await p.mouse.move(box.x+box.width*.38,box.y+box.height*.5);
+  await p.mouse.down();await p.mouse.move(box.x+box.width*.62,box.y+box.height*.5,{steps:8});await p.mouse.up();
+  const ink=()=>p.evaluate(()=>localStorage.getItem('unw-paint-0'));
+  const painted=await ink();assert.ok(painted?.length>=3);
+  await p.getByRole('button',{name:'塗装を消す'}).click();assert.equal(await ink(),'');
+  await p.getByRole('button',{name:'戻す',exact:true}).click();assert.equal(await ink(),painted);
+  await p.locator('#showcase').screenshot({path:L.S+'/hangar.png',timeout:90000});await p.click('#hard');await p.click('#sortie');
   await p.waitForSelector('#arena');await p.click('#skill');
   await p.screenshot({path:L.S+'/orbit.png'});
   await p.click('#hangar');await p.click('#leave');
@@ -22,6 +32,11 @@ const L=require('./lib.js'),assert=require('node:assert/strict');
     command(duo,[350,375]);duo.step(.04);check(duo.wing.x>130,"move");
     duo.hurt(duo.wing,999);for(let j=0;j<132;j++)duo.step(.04);
     check(duo.units.includes(duo.wing)&&duo.wing.hp>0,"return");
+   }
+   for(const second of [true,false]){
+    const d=make(5);d.join();check(d.units.length===2,'duel');
+    for(let j=0;j<850&&!d.result;j++){d.step(.04);if(second)d.assist();else d.act('skill')}
+    check(d.result.includes(second?'2P':'1P'),'duel winner');
    }
    const carrier=make(1,1);for(let i=0;i<7;i++){carrier.skill=0;carrier.act("skill")}check(carrier.ammo===0&&carrier.units.filter(u=>!u.red&&u.kind===8).length===30,"launch");
    const dock=make(1);Object.assign(dock.player,dock.rock);dock.act("land");check(dock.docked,"dock");dock.act("land");check(!dock.docked,"leave");
