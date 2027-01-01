@@ -540,7 +540,7 @@ export function changed(k?) {
   $('frontOptions').hidden = !front;
   $('navalLabel').textContent = cfg.frontRole === 'ship' ? '乗る戦艦を選んでね' : '援護してくれる戦艦を選んでね';
   $('go').textContent = front && !cfg.frontShip ? '大和かビスマルクを選ぶ' : '1人で出撃';
-  for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = !['inf','base','islands','world','build'].includes(cfg.game) && !(front && cfg.frontRole === 'inf');
+  for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = !['lab','inf','base','islands','world','build'].includes(cfg.game) && !(front && cfg.frontRole === 'inf');
   $('solT').textContent = MANC[cfg.sol].t;
   $('rule').textContent =
     rules[cfg.game] || (front ? '歩兵20人、戦車10台、航空機10機の大決戦！ 敵の戦車・歩兵・戦艦を全部倒し、残った敵機から30秒守ろう。敵機も全部倒せばすぐ勝ち！戦艦に乗らないときは「援護砲撃」で助けを呼べるよ。'

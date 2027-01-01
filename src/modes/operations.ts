@@ -18,12 +18,14 @@ import { say } from '../ui/message';
 
 export const regions=['北アメリカ','南アメリカ','ヨーロッパ','アフリカ','アジア','オセアニア'];
 export const operations:Record<string,string>={
+  lab:'実験場（敵ゼロ）',
   story:'ストーリー　十番目の灯り',
   duel:'合体戦艦決戦 てんごう VS こくりゅう',
   ww1:'第一次世界大戦',ww2:'第二次世界大戦',city:'怪獣から都市を守れ',space:'宇宙戦争',
   islands:'島取り合戦',build:'基地建設',world:'世界征服',survive:'サバイバル',giant:'巨大戦艦討伐'
 };
 export const rules:Record<string,string>={
+  lab:'敵も時間制限もなし！ 歩兵で伏せたり、戦車、船、航空機に乗り換えたりしてみよう。',
   story:'全3章。大和で港町を守り、てんごうで海底の謎を追おう！ 1人で出撃すると物語が始まるよ。',
   duel:'てんごうで黒い合体戦艦こくりゅうに挑もう！ 横を向けると900門で撃てるよ。',
   ww1:'ドレッドノートの砲撃戦！ 味方と一緒に敵の戦艦を全滅させよう。',
@@ -43,6 +45,10 @@ export function prepareOps() {
   const region=mode==='world'?cfg.region:0;
   game.ops={mode,story:cfg.game==='story',bases,region,time:0,wave:0,sunk:0,coins:120,sites:[],next:0};
   game.base.hp=0;
+  if(mode==='lab') {
+    game.beach=[V(0,1,game.base.o.position.z+82)];
+    return;
+  }
   game.base.o.visible=false;
   game.base.o.position.z=-1800;
   game.beach=[];
@@ -109,6 +115,7 @@ export function startOps() {
   $('baseBtn').hidden=!p?.bases;
   $('yard').hidden=true;
   if(!p) return;
+  if(p.mode==='lab') return;
   if(p.scenario) return scenario(p);
   if(p.bases) {
     for(const s of p.sites) {
@@ -251,6 +258,7 @@ function yard() {
 export function stepOps(dt:number) {
   const p=game.ops;
   if(!p||game.tEnd||game.state!=='play')return;
+  if(p.mode==='lab')return;
   p.time+=dt;
   if(p.mode==='city') {
     p.radar.rotation.y+=dt*1.6;

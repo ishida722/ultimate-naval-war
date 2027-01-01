@@ -1,6 +1,6 @@
 import { uniformMesh } from '../models/uniform';
 import { strike } from '../modes/front';
-import { soldier } from '../models/soldier';
+import { soldier, crawlMesh } from '../models/soldier';
 import * as T from 'three';
 import { PI, V, abs, atan2, cos, hypot, lerp, max, min, random, rnd, sin } from '../core/util';
 import { GRAV, SHELL } from '../data/rules';
@@ -192,7 +192,9 @@ export function setCls(t, c) {
   t.k = MANC[c];
   t.name = t.k.n;
   t.hp = t.max = MANHP * t.k.hp;
-  t.o.children[0].geometry = manKit(t.foe, c).b;
+  const kit = manKit(t.foe, c);
+  t.o.children[0].geometry = t.me ? kit.crawl() : kit.b;
+  t.o.children[0].updateMorphTargets();
   t.sup = rnd(9, 16);
 }
 // 銃を撃つ。mh=歩兵に当たったときの威力
@@ -348,7 +350,7 @@ export function special(t, from) {
         i * 0.28,
         () => {
           if (t.hp <= 0) return;
-          const f = t.o.localToWorld(V(0.24, 1.62, -1.1));
+          const f = t.o.localToWorld(V(0.24, 1.62 - (t.low||0), -1.1 - (t.low||0)*0.54));
           manShot(t, f, game.lock ? lead(t.pos, game.lock, SHELL) : aimPoint(), 15, 0, 0.012, true, 1, 0, 7);
           boom(f, 0.6, 'splash');
         },
@@ -386,7 +388,7 @@ export function manKit(foe, cls = 'rifle') {
     b = new Kit(3),
     l = new Kit(3),
     shin = new Kit(3);
-  soldier(b, l, shin, c, dk, sk, bk, foe);
+  const parts = soldier(b, l, shin, c, dk, sk, bk, foe);
   gear(b, l, cls, foe, dk, sk, bk);
   const p = [],
     col = [],
@@ -422,7 +424,8 @@ export function manKit(foe, cls = 'rifle') {
   const ln = new T.BufferGeometry();
   ln.setAttribute('position', new T.Float32BufferAttribute(w, 3));
   const body = uniformMesh(b, c, foe);
-  return (manG[key] = { b: body.geometry, material: body.material,
+  let prone;
+  return (manG[key] = { b: body.geometry, crawl: foe ? null : () => prone ??= crawlMesh(body.geometry,b,parts), material: body.material,
     l: uniformMesh(l, c, foe).geometry, shin: uniformMesh(shin, c, foe).geometry, cp, ln });
 }
 export function mkTroop(p, how, yaw, foe = false, landingSpot = null) {

@@ -18,6 +18,7 @@ export function leaveSquad() {
     if (i >= 0) game.troops.splice(i, 1);
     game.world.remove(t.o);
   }
+  t.prone = false;
   t.me = false;
   t.o.visible = true;
   game.land = t.storedVehicle;
@@ -122,14 +123,24 @@ $('disperse').onclick = () => {
   s.dispersed = !s.dispersed;
   say(s.dispersed ? '10隻、散開！ 離れたまま砲撃できるよ' : '親船に集合！ もう一度合体するよ');
 };
+$('crawl').onclick = () => {
+  const t=cur();
+  if (game.state !== 'play' || !t.troop || !t.me || game.tEnd || t.hp <= 0) return;
+  t.prone = !t.prone;
+  say(t.prone ? 'ほふく前進！ 前後のボタンで進もう' : '立ち上がったよ');
+};
 export function commandHud() {
   const s = cur(),
     units = game.troops.length + game.atanks.length;
+  const crawl=$('crawl');
+  crawl.hidden = !s.troop || !s.me || s.hp<=0 || !!game.tEnd;
+  const posture = s.prone ? '立つ' : '伏せる';
+  if(crawl.textContent!==posture) crawl.textContent=posture;
   $('landArmy').hidden =
-    s !== game.P || s.stat.kind !== 'assault' || s.unloaded || !(game.ops?.bases || cfg.game === 'base');
+    s !== game.P || s.stat.kind !== 'assault' || s.unloaded || !(game.ops?.bases || game.ops?.mode === 'lab' || cfg.game === 'base');
   $('infantry').hidden =
     !!game.IB ||
-    !(game.ops?.bases || cfg.game === 'base') ||
+    !(game.ops?.bases || game.ops?.mode === 'lab' || cfg.game === 'base') ||
     !(s === game.P || game.riding) ||
     !game.troops.length;
   const label = s.troop ? '船へ' : '歩兵操作';

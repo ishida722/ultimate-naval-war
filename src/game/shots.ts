@@ -127,7 +127,7 @@ function bombHit(p, d) {
 }
 export const lead = (from, t, sp) => {
   const p = t.pos.clone();
-  if (t.troop) p.y += 1.7;
+  if (t.troop) p.y += 1.7 - (t.low||0)*1.1;
   if (t.ship) p.y = (t.assemble || t.stat?.tower === 'sky' ? t.pos.y : 0) + 2.6;
   for (let i = 0; i < 2; i++) {
     const k = from.distanceTo(p) / sp;
@@ -288,14 +288,14 @@ export function stepShots(dt) {
       if (!done) {
         for (const e of s.own ? game.men : game.troops) {
           const u = clamp(
-              -((e.pos.x - p.x) * s.v.x + (e.pos.y + 1.6 - p.y) * s.v.y + (e.pos.z - p.z) * s.v.z) / s.v.lengthSq(),
+              -((e.pos.x - p.x) * s.v.x + (e.pos.y + 1.6 - (e.low||0) - p.y) * s.v.y + (e.pos.z - p.z) * s.v.z) / s.v.lengthSq(),
               0,
               dt / 4,
             ),
             x = p.x - s.v.x * u - e.pos.x,
             y = p.y - s.v.y * u - e.pos.y,
             z = p.z - s.v.z * u - e.pos.z;
-          if (x * x + z * z > 1.7 || y < -0.5 || y > 3.4) continue;
+          if (x * x + z * z > 1.7 || y < -0.5 || y > 3.4 - 2.2*(e.low||0)) continue;
           hurt(
             e,
             s.gun

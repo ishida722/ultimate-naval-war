@@ -23,6 +23,9 @@ export function soldier(b: Kit, thigh: Kit, shin: Kit, cloth: string, vest: stri
   b.box(0,1.38,0.31,0.39,0.13,0.12,web,0.1);
   b.box(0,1.15,0.34,0.29,0.17,0.09,vest);
   b.cyl(0,1.49,0,0.093,0.105,0.16,face);
+  const head = new Set<any>(), arms = new Map<any,number>();
+  const markHead = (start:number) => b.g.slice(start).forEach(([g])=>head.add(g));
+  const helmet = b.g.length;
   // 鼻、耳、眉、目、ヘルメットの縁
   round(b,0,1.66,-0.02,0.125,0.169,0.15,face);
   round(b,0,1.664,0.045,0.129,0.126,0.104,'#282522');
@@ -38,6 +41,7 @@ export function soldier(b: Kit, thigh: Kit, shin: Kit, cloth: string, vest: stri
   b.box(0,1.652,-0.18,0.05,0.012,0.014,boot);
   link(V(-0.158,1.62,-0.03),V(-0.061,1.568,-0.18),0.005,boot);
   round(b,-0.057,1.568,-0.18,0.022,0.013,0.014,boot);
+  markHead(helmet);
   b.cyl(0,1.489,0,0.143,0.17,0.065,cloth);
   for(let i=0;i<4;i++) {
     b.box(0,1.22+i*0.053,-0.201,0.31,0.026,0.014,shadow);
@@ -49,17 +53,21 @@ export function soldier(b: Kit, thigh: Kit, shin: Kit, cloth: string, vest: stri
   b.box(0,1.333,0.378,0.138,0.042,0.012,shadow);
   b.box(0,1.333,0.385,0.105,0.013,0.004,'#aeac89');
   for(const q of [-1,1]) {
+    const ear = b.g.length;
     round(b,q*0.133,1.644,-0.009,0.032,0.046,0.028,face);
     round(b,q*0.145,1.644,-0.009,0.029,0.06,0.053,shadow);
     round(b,q*0.164,1.644,-0.009,0.018,0.046,0.039,vest);
     round(b,q*0.057,1.652,-0.156,0.062,0.032,0.027,boot);
     round(b,q*0.057,1.652,-0.162,0.056,0.026,0.025,'#263941');
     b.box(q*0.055,1.666,-0.183,0.051,0.004,0.003,'#91a6a0',0,-q*0.15);
+    markHead(ear);
     round(b,q*0.204,1.17,0.26,0.054,0.128,0.083,cloth);
     b.box(q*0.218,1.21,0.284,0.062,0.027,0.12,web);
+    const strap = b.g.length;
     b.box(q*0.054,1.679,-0.159,0.058,0.012,0.014,'#493327',0,-q*0.26,q*0.1);
     link(V(q*0.146,1.71,-0.04),V(q*0.078,1.52,-0.117),0.014,shadow);
     link(V(q*0.078,1.52,-0.117),V(0,1.511,-0.113),0.014,shadow);
+    markHead(strap);
     b.box(q*0.15,1.301,-0.18,0.06,0.39,0.042,web);
     b.box(q*0.115,1.23,0.362,0.037,0.46,0.031,shadow);
     b.box(q*0.115,1.29,0.384,0.05,0.045,0.021,web);
@@ -68,11 +76,13 @@ export function soldier(b: Kit, thigh: Kit, shin: Kit, cloth: string, vest: stri
     const elbow = V(q*0.32,1.165,q>0?-0.235:-0.15);
     const hand = V(q>0?0.035:0.065,1.25,q>0?-0.54:-0.315);
     round(b,shoulder.x,shoulder.y,0,0.109,0.114,0.119,cloth);
+    const sleeve = b.g.length;
     link(shoulder,elbow,0.105,cloth);
     round(b,elbow.x,elbow.y,elbow.z,0.086,0.09,0.091,vest);
     link(elbow,hand,0.086,cloth);
     round(b,hand.x,hand.y,hand.z,0.059,0.061,0.078,shadow);
     for(let j=0;j<4;j++) round(b,hand.x+q*0.052,hand.y-0.012,hand.z+j*0.027-0.04,0.023,0.039,0.016,vest);
+    b.g.slice(sleeve).forEach(([g])=>arms.set(g,q));
     b.box(q*0.365,1.34,-0.045,0.025,0.113,0.127,vest,0.44);
     if (!foe) {
       b.box(q*0.38,1.34,-0.045,0.006,0.066,0.1,'#dddccd',0.44);
@@ -97,17 +107,70 @@ export function soldier(b: Kit, thigh: Kit, shin: Kit, cloth: string, vest: stri
   shin.cyl(0,-0.303,0,0.088,0.077,0.18,boot);
   round(shin,0,-0.375,-0.058,0.092,0.067,0.162,boot);
   shin.box(0,-0.419,-0.058,0.184,0.04,0.298,'#15191a');
+  return {head, arms, gearStart:b.g.length};
+
+}
+
+// 操作中の兵士だけに伏せ姿勢を作る。腰を軸に上体を倒し、顔と銃は前に向ける。
+export function crawlMesh(geometry:T.BufferGeometry, kit:Kit, parts:ReturnType<typeof soldier>) {
+  const mesh = geometry.clone();
+  const low = mesh.attributes.position.clone();
+  const normals = mesh.attributes.normal.clone();
+  const reach = low.clone(), opposite = low.clone();
+  const v = V(), n = V(), axis = V(1,0,0);
+  let i = 0;
+  kit.g.forEach(([g], index) => {
+    const head = parts.head.has(g), arm = parts.arms.get(g);
+    if (index >= parts.gearStart) g.computeBoundingBox();
+    const gear = index >= parts.gearStart && g.boundingBox.getCenter(v).z < -0.1;
+    for (let j=0;j<g.attributes.position.count;j++,i++) {
+      v.fromBufferAttribute(low,i);
+      n.fromBufferAttribute(normals,i);
+      const {x,y,z} = v;
+      let pull = 0;
+      if (head) v.set(x,y-1.13,z-0.71);
+      else if (gear) v.set(x,y-0.99,z-0.54);
+      else if (arm) {
+        const elbow = Math.min(1,Math.abs(x)/0.29);
+        v.set(x*1.18,0.27+(y-1.25)*0.88-0.07*elbow,z-0.54+0.19*elbow);
+        pull = arm*elbow*0.14;
+      } else {
+        v.y -= 0.86;
+        v.applyAxisAngle(axis,-1.38);
+        n.applyAxisAngle(axis,-1.38);
+        v.y += 0.255;
+      }
+      low.setXYZ(i,v.x,v.y,v.z);
+      normals.setXYZ(i,n.x,n.y,n.z);
+      reach.setXYZ(i,v.x,v.y,v.z+pull);
+      opposite.setXYZ(i,v.x,v.y,v.z-pull);
+    }
+  });
+  mesh.morphAttributes.position=[low,reach,opposite];
+  mesh.morphAttributes.normal=[normals,normals,normals];
+  return mesh;
 }
 
 export function stride(t, run, dt) {
+  const low = t.low = toward(t.low || 0, t.prone ? 1 : 0, dt*3);
+  const pull = run ? sin(t.step) : 0;
+
   t.legs.forEach((leg,i) => {
     const phase = t.step + i*PI;
     const bend = run ? 0.18 + max(0, -cos(phase))*0.96 : 0.1;
     const swing = run ? sin(phase)*0.57 : i ? -0.12 : 0.12;
-    leg.rotation.x = toward(leg.rotation.x, swing + bend*0.5, dt*12);
-    leg.children[0].rotation.x = toward(leg.children[0].rotation.x, -bend, dt*15);
+    leg.position.y = 0.86 - 0.605*low;
+    leg.rotation.z = (i ? 1 : -1)*low*(0.18+0.12*(run ? sin(phase):0));
+    leg.rotation.y = (i ? 1 : -1)*low*(0.28+0.24*(run ? sin(phase):0));
+    leg.rotation.x = toward(leg.rotation.x, (swing + bend*0.5)*(1-low) - 1.23*low, dt*12);
+    leg.children[0].rotation.x = toward(leg.children[0].rotation.x, -bend*(1-low)-low*(0.62+0.25*(run ? sin(phase):0)), dt*15);
   });
   const body = t.o.children[0];
+  if (body.morphTargetInfluences) {
+    body.morphTargetInfluences[0]=low*(1-Math.abs(pull));
+    body.morphTargetInfluences[1]=low*max(0,pull);
+    body.morphTargetInfluences[2]=low*max(0,-pull);
+  }
   body.rotation.x = toward(body.rotation.x, run ? -0.08 : 0, dt*1.4);
   body.rotation.y = run ? sin(t.step)*0.075 : 0;
   t.breath = (t.breath || 0) + dt * 2.5;

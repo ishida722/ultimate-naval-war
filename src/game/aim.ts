@@ -48,7 +48,7 @@ export function pickLock() {
       continue;
     p.copy(t.pos);
     if (t.ship) p.y = t.sub ? 1.5 - t.depth : t.stat?.tower === 'sky' ? t.pos.y + 4 : 4;
-    if (t.troop) p.y += 1.7;
+    if (t.troop) p.y += 1.7 - (t.low||0)*1.1;
     p.project(cam);
     const d =
       hypot(p.x * cam.aspect, p.y - aimY) *

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { ocean } from './sea';
+import { ocean, haze } from './sea';
 import { PI, cos, rnd, sin } from '../core/util';
 import { cam, clock, scene, sun } from './scene';
 import { noise } from './textures';
@@ -70,7 +70,7 @@ export function sceneUnder() {
   if (game.seaU) game.seaU.visible = u;
   ocean.visible = dome.visible = wakeMat.visible = !u;
   scene.background = u ? new T.Color(0.012, 0.1, 0.14) : null;
-  sun.intensity = u ? 1.5 : 3.4;
+  sun.intensity = u ? 1.5 : scene.userData.sunlight ?? 3.4;
   scene.environmentIntensity = u ? 0.62 : 1.05;
   if (u) {
     scene.userData.f = scene.fog.color.clone();
@@ -78,6 +78,6 @@ export function sceneUnder() {
     if (scene.fog instanceof T.FogExp2) scene.fog.density = 0.0065;
   } else {
     scene.fog.color.copy(scene.userData.f);
-    if (scene.fog instanceof T.FogExp2) scene.fog.density = 0.0005;
+    if (scene.fog instanceof T.FogExp2) scene.fog.density = haze.value;
   }
 }

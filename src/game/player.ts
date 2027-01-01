@@ -1,3 +1,4 @@
+import { applyWeather } from './conditions';
 import { $, V, abs, atan2, clamp, dirOf, hypot, lerp, max, wrap } from '../core/util';
 import { PLANES, heavy } from '../data/planes';
 import { TANKS } from '../data/vehicles';
@@ -413,7 +414,7 @@ export function go(m) {
   const returning = m === 'land' && game.land?.landingBoat && game.land.hp > 0;
   if (
     (game.FT && (m === 'land' || (m === 'ship' && game.P.hp <= 0))) ||
-    (game.ops && (m==='land' && !game.ops.bases || m==='air' && game.ops.bases && !game.P.runs && !game.ops.airfield)) ||
+    (game.ops && (m==='land' && !game.ops.bases && game.ops.mode!=='lab' || m==='air' && game.ops.bases && !game.P.runs && !game.ops.airfield)) ||
     game.IB || game.airCount || game.tankCount ||
     game.state !== 'play' ||
     game.tEnd ||
@@ -531,8 +532,8 @@ export function go(m) {
 export const swap = () =>
   go(game.FT && game.flying ? 'ship' : { ship: game.CV ? 'cv' : 'air', cv: 'air', air: 'land', land: 'ship' }[mode()]);
 export function view() {
-  $('view').style.filter =
-    game.first && game.flying && game.craft?.stat.drone ? 'grayscale(1) contrast(1.2) brightness(1.08)' : '';
+  applyWeather();
+  if (game.first && game.flying && game.craft?.stat.drone) $('view').style.filter += ' grayscale(1) contrast(1.2) brightness(1.08)';
   if (game.P) game.P.o.visible = !game.tankCount || game.front;
   if (game.craft) game.craft.o.visible = game.flying && !game.first;
   if (game.ops?.bases && cfg.tank !== ROBO && game.P.stat.kind !== 'hangar') {

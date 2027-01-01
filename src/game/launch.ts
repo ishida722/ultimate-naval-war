@@ -1,3 +1,4 @@
+import { mapCoast } from '../render/sea';
 import { chapter } from '../modes/story';
 import { initRepairs, weather } from './conditions';
 import { prepareOps, startOps, operations } from '../modes/operations';
@@ -28,7 +29,8 @@ import { DMGOAL, setDM } from '../modes/deathmatch';
 import { setFleet } from '../modes/fleet';
 import { hush } from './radio';
 import { ESUN, setEscort } from '../modes/escort';
-import { garrison, setIB } from './infantry-ai';
+import { mkTroop, setCls } from './infantry';
+import { control, garrison, setIB } from './infantry-ai';
 import { poseTank } from './tanks';
 import { flag, view } from './player';
 
@@ -112,6 +114,7 @@ function showTank() {
   return t;
 }
 export function showcase() {
+  mapCoast([]);
   wipe();
   game.P = mkShip(cfg.ship, false, 0, 0, 0.5);
   game.flying = false;
@@ -194,6 +197,7 @@ export function launch() {
     n++;
   }
   game.isles.forEach(i => game.world.add(islandMesh(i)));
+  mapCoast(game.isles);
   const mt = [],
     q = new T.Object3D();
   for (const i of game.isles)
@@ -275,6 +279,17 @@ export function launch() {
   $('support').hidden = !front || naval;
   if (front) startFront();
   startOps();
+  const lab=cfg.game==='lab';
+  if(lab) {
+    const z=game.base.o.position.z+42;
+    const t=mkTroop(V(0,landH(0,z),z),'walk',0);
+    setCls(t,cfg.sol);
+    control(t);
+    if(cfg.tank!==ROBO){
+      t.storedVehicle=mkTank(tkN(),false,10,z,0);
+      poseTank(t.storedVehicle);
+    }
+  }
   if (dogfight) {
     game.airCount = game.airs.length;
     game.base.hp = 0;
@@ -287,9 +302,9 @@ export function launch() {
   document.querySelector<HTMLElement>('#modes [data-m=cv]').hidden=!game.CV;
   document.querySelector<HTMLElement>('#modes [data-m=air]').hidden=!game.CV && !game.P.runs;
   $('modes').hidden = ib || armor || dogfight;
-  document.querySelector<HTMLElement>('#modes [data-m=land]').hidden = ft || (!!game.ops && !game.ops.bases);
+  document.querySelector<HTMLElement>('#modes [data-m=land]').hidden = ft || (!!game.ops && !game.ops.bases && !lab);
   game.launchCd = game.launchReq = 0;
-  game.kjT = game.ops?.scenario || dogfight || armor || ib || ft || es || cfg.kaiju === 'off' ? 0 : cfg.kaiju === 'now' ? 4 : rnd(22, 38);
+  game.kjT = lab || game.ops?.scenario || dogfight || armor || ib || ft || es || cfg.kaiju === 'off' ? 0 : cfg.kaiju === 'now' ? 4 : rnd(22, 38);
   game.planeWait = 0;
   game.landWait = 0;
   game.clearSaid = false;
@@ -307,6 +322,7 @@ export function launch() {
       ? 'ロボット'
       : '上陸';
   if (es && game.P === game.ES.tt) document.querySelector('#modes [data-m=ship]').textContent = '駆逐艦';
+  if(lab) document.querySelector('#modes [data-m=land]').textContent=cfg.tank===ROBO?'ロボット':'戦車';
   game.toolsY = $('tools').getBoundingClientRect().bottom;
   view();
   say(

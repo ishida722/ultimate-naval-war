@@ -114,7 +114,7 @@ export function camera(dt, now) {
     else if (game.riding)
       camP.copy(
         game.land.troop
-          ? tmp.copy(game.land.pos).setY(game.land.pos.y + 2.6)
+          ? tmp.copy(game.land.pos).setY(game.land.pos.y + 2.6 - 1.79*(game.land.low||0))
           : game.land.o.localToWorld(
               game.land.robot
                 ? game.land.eye.clone()
@@ -129,7 +129,7 @@ export function camera(dt, now) {
   } else if (game.riding && game.land.troop) {
     const h = dirOf(game.lookYaw),
       p = game.land.pos,
-      m = tall ? 11 : 9;
+      m = (tall ? 11 : 9) - 2*(game.land.low||0);
     let u = m;
     for (let q = 1; q <= m; q += 0.5)
       if (solid(p.x - h.x * q, p.z - h.z * q, 0.5)) {
@@ -139,7 +139,7 @@ export function camera(dt, now) {
     camP
       .copy(p)
       .addScaledVector(h, -u)
-      .add(V(-h.z * 1.5, 4.6 - game.pitch * 5, h.x * 1.5));
+      .add(V(-h.z * 1.5, 4.6 - 2.3*(game.land.low||0) - game.pitch * 5, h.x * 1.5));
   } else if (game.riding) {
     const h = dirOf(game.lookYaw),
       q = game.land.tank ? game.land.stat.cam || 1 : game.land.robot ? 1.9 : game.land.big ? 3 : 1.75;
@@ -194,8 +194,8 @@ export function camera(dt, now) {
     camP.y = max(
       camP.y,
       sea(camP.x, camP.z) + 2,
-      ground(camP.x, camP.z) + 3,
-      game.riding ? landH(camP.x, camP.z) + (game.land.troop ? 1.2 : 2) : -9,
+      ground(camP.x, camP.z) + 3 - (me.low||0)*(game.first ? 2.35 : 0.9),
+      game.riding ? landH(camP.x, camP.z) + (game.land.troop ? 1.2 - (me.low||0)*0.55 : 2) : -9,
     );
   cam.position.copy(camP);
   cam.rotation.set(

@@ -46,6 +46,13 @@ export function posePlane(a, ty, tp, rate, dt) {
   a.pos.y = min(a.pos.y, 260);
   a.o.position.copy(a.pos);
   a.o.rotation.set(a.pitch, a.yaw, a.roll);
+  // 高速で急旋回したときにだけ、翼の後ろに短い水蒸気の筋が残る。
+  if (game.craft===a && !a.props && !a.stat.big && abs(a.roll)>0.75 && a.v>52) {
+    for (const side of [-1,1]) {
+      const tip=a.o.localToWorld(V(side*4.2,0,1.35));
+      smoke.put(tip,tv.set(0,-0.5,0),0.46,0.22,1.25,WHITE,0.2);
+    }
+  }
   if (a.props) for (const p of a.props) p.rotation.z -= dt * 34;
   for (const f of a.flames) f.scale.z = (a.thr || 1) * rnd(0.75, 1.1);
   if (a.hit > 0) a.hit -= dt;

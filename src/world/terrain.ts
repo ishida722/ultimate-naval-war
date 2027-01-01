@@ -50,12 +50,19 @@ export function islandMesh(i) {
   i.hs = Float32Array.from({ length: p.count }, (_, k) => p.getY(k));
   g.computeVertexNormals();
   const N = g.attributes.normal;
+  const dry = new T.Color('#998755'), moss = new T.Color('#32452a');
   for (let k = 0; k < p.count; k++) {
     const y = p.getY(k),
       m = hash(k, 3) * 0.14;
     if (y < 1.1) q.set(y < 0.1 ? '#8d7f5c' : '#cdb98b');
     else if (N.getY(k) < 0.74) q.set('#6d6558');
-    else q.set('#4c6033').lerp(new T.Color('#2f4a28'), smooth(3, 22, y) + m);
+    else {
+      const x=p.getX(k), z=p.getZ(k);
+      const cover=vn(x*.044,z*.044)*.68+vn(x*.14,z*.14)*.32;
+      q.set('#647441').lerp(moss, smooth(.25,.77,cover)+m*.4);
+      q.lerp(dry, .7*(1-smooth(.18,.45,cover)));
+      q.multiplyScalar(.85+.22*N.getY(k));
+    }
     q.multiplyScalar(0.92 + m);
     c.set([q.r, q.g, q.b], k * 3);
   }

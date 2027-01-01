@@ -35,6 +35,7 @@ import { finish } from './damage';
 import {
   TROOPMAX,
   clearShot,
+  manKit,
   manFire,
   manShot,
   medicTo,
@@ -70,6 +71,8 @@ export function garrison() {
 }
 export function control(t) {
   t.me = true;
+  t.o.children[0].geometry = manKit(false,t.cls).crawl();
+  t.o.children[0].updateMorphTargets();
   t.max = 60 * t.k.hp;
   t.hp = t.max;
   t.sc = false;
@@ -115,7 +118,7 @@ export function driveMan(dt, turn, thr, want) {
     h = landH(p.x, p.z);
   game.lookYaw += turn * dt * 1.9;
   t.yaw = game.lookYaw;
-  t.v = toward(t.v, thr * (thr < 0 ? 6 : 10.5) * t.k.sp * pw('spd'), dt * 50);
+  t.v = toward(t.v, thr * (thr < 0 ? 6 : 10.5) * t.k.sp * pw('spd') * (t.prone ? 0.27 : 1), dt * 50);
   let run = 0;
   if(t.deck){walkDeck(game.P,t,dt);run=+(abs(t.v)>.3)}
   else if (abs(t.v) > 0.3) {
@@ -134,15 +137,15 @@ export function driveMan(dt, turn, thr, want) {
     }
   }
   if(!t.deck)p.y = lerp(p.y, landH(p.x, p.z), min(1, dt * 14));
-  t.step += dt * t.v * 1.15;
+  t.step += dt * t.v * (t.prone ? 2.1 : 1.15);
   stride(t, run, dt);
   t.vel.copy(dirOf(t.yaw)).multiplyScalar(run ? t.v : 0);
   t.o.position.copy(p);
-  if (run) t.o.position.y += 0.05 * cos(t.step*2) - 0.055;
+  if (run && !t.low) t.o.position.y += 0.05 * cos(t.step*2) - 0.055;
   t.o.rotation.y = t.yaw;
   t.o.visible = !game.first;
   if (t.hit > 0) t.hit -= dt;
-  const from = game.first ? p.clone().add(V(0, 2.2, 0)) : t.o.localToWorld(V(0.04, 1.32, -1.1));
+  const from = game.first ? p.clone().add(V(0, 2.2-1.5*t.low, 0)) : t.o.localToWorld(V(0.04, 1.32-0.99*t.low, -1.1-0.54*t.low));
   game.cargoCd -= dt;
   game.cargoReq -= dt;
   if (want && game.cd <= 0) {
@@ -439,7 +442,7 @@ export function stepTroops(dt) {
           own = !t.foe,
           ds = t.foe ? DIFF[cfg.diff].spread * (game.IB ? 0.94 : 1.5) : 0.036;
         if (g===game.kj) at.y=22;
-        else if (g.troop) at.y += 1.7;
+        else if (g.troop) at.y += 1.7 - (g.low||0)*1.1;
         else if (g.tank || t.foe) at.y += 0.6;
         else at.y = landH(g.pos.x, g.pos.z) + 4;
         manFire(t, g, from, at, ds);
@@ -448,7 +451,7 @@ export function stepTroops(dt) {
       stride(t, run, dt);
     }
     t.o.position.copy(p);
-    if (run) t.o.position.y += 0.05 * cos(t.step*2) - 0.055;
+    if (run && !t.low) t.o.position.y += 0.05 * cos(t.step*2) - 0.055;
     t.o.rotation.y = t.yaw;
   }
 }

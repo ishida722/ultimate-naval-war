@@ -72,6 +72,7 @@ addEventListener('keydown', e => {
   if (!e.repeat && !e.ctrlKey && !e.metaKey && (e.code === 'KeyT' || e.code === 'KeyY'))
     carrierDrop(e.code === 'KeyY');
   if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey) requestSupport();
+  if (e.code === 'KeyZ' && !e.repeat && !e.ctrlKey && !e.metaKey) $('crawl').click();
   const k = MAP[e.code];
   if (k && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();

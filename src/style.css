@@ -749,7 +749,7 @@ p {
 #pRegion button:nth-child(4){left:51%;top:57%}
 #pRegion button:nth-child(5){left:74%;top:33%}
 #pRegion button:nth-child(6){left:82%;top:75%}
-#tools #disperse, #tools #baseBtn, #tools #fixHull, #tools #boardShip {background:#14624f;color:white}
+#tools #crawl, #tools #disperse, #tools #baseBtn, #tools #fixHull, #tools #boardShip {background:#14624f;color:white}
 #yard { position:fixed; z-index:5; top:24%; left:50%; transform:translateX(-50%); width:min(340px,86vw); padding:14px; border:1px solid #96dac9; border-radius:14px; background:#092c3af5; color:white; display:grid; grid-template-columns:1fr 1fr; gap:7px; max-height:56vh; overflow:auto; }
 #yard strong,#yard small { grid-column:1/-1; }
 #yard button { min-height:40px; background:#f7d480; color:#143849; border-radius:7px; font-weight:bold; }

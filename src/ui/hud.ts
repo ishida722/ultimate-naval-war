@@ -379,6 +379,12 @@ export function hud() {
     const danger=p.sites.find(s=>s.lost>0);
     $('foes').textContent=danger?'島'+(p.sites.indexOf(danger)+1)+'が奪われるまで '+Math.ceil(10-danger.lost)+'秒':(p.bases?Math.floor(p.coins)+'コイン　':'')+'敵艦 '+game.foes.length+'　敵機 '+game.airs.length;
   }
+  if(game.ops?.mode==='lab'){
+    $('baseL').textContent='実験場';
+    $('baseN').textContent='敵 0';
+    $('baseB').style.width='100%';
+    $('foes').textContent=cur().troop?'Z：伏せる・立つ':'自由に練習しよう';
+  }
   if (game.tEnd) return;
   O.lineWidth = 2;
   O.textAlign = 'center';

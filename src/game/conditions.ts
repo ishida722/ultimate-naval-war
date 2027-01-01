@@ -1,8 +1,8 @@
 import { $, calm, V } from '../core/util';
 import { cfg } from '../data/config';
 import { game, cur } from './state';
-import { clock } from '../render/scene';
-import { swell } from '../render/sea';
+import { clock, scene, sun } from '../render/scene';
+import { swell, haze } from '../render/sea';
 import { say } from '../ui/message';
 import { hurt } from './damage';
 import { smoke } from '../render/particles';
@@ -13,6 +13,12 @@ export function weather(active: boolean) {
   sky = active ? cfg.weather : 'clear';
   lastThunder = clock.value;
   swell.value = sky === 'waves' ? 3.5 : sky === 'storm' ? 2 : 1;
+  haze.value = sky === 'storm' ? 0.00135 : sky === 'snow' ? 0.0011 : sky === 'night' ? 0.00085 : 0.00055;
+  if (scene.fog && 'density' in scene.fog) scene.fog.density = haze.value;
+  sun.intensity = scene.userData.sunlight = sky==='storm' ? 1.15 : sky==='snow' ? 1.8 : sky==='night' ? 0.72 : 3.4;
+  applyWeather();
+}
+export function applyWeather() {
   $('view').style.filter = sky === 'night' ? 'brightness(.52) saturate(.64) sepia(.3) hue-rotate(165deg)' :
     sky === 'storm' ? 'brightness(.7) saturate(.5)' : sky === 'snow' ? 'saturate(.48) brightness(1.12)' : '';
 }
