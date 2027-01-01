@@ -3,7 +3,7 @@
 船、空母、航空機、車両、歩兵を操作して戦う3D海戦ゲームです。ブラウザで動作し、PCとスマホの両方に対応しています。
 
 - 現在の版: v1.24（2026年12月30日）
-- 遊べる版: https://claude.ai/artifact/UU2M31vzUDfDK3qZVtXRut （作成者だけが開けます）
+- 遊べる版: https://ishida722.github.io/ultimate-naval-war/
 - 技術: Vite、TypeScript、three.js 0.187.0。3Dモデルと効果音はコードで作成し、画像や音声のファイルは使っていません。
 
 ![戦艦の戦闘画面](docs/images/before-after/new_ship.jpg)
