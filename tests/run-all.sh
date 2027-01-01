@@ -4,6 +4,7 @@ cd "$(dirname "$0")" || exit 1
 r(){ echo "--- $*"; timeout 280 node "$@" 2>&1 | grep -v ERR_FAILED || true; }
 r deck.js
 r duel.js
+r story.js
 r gouran.js
 r space.js
 r tank-mg.js

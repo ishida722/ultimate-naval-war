@@ -1,3 +1,4 @@
+import { chapter, storyResult } from './story';
 import { mkKaiju } from '../game/kaiju';
 import { blast } from '../render/particles';
 import * as T from 'three';
@@ -17,11 +18,13 @@ import { say } from '../ui/message';
 
 export const regions=['北アメリカ','南アメリカ','ヨーロッパ','アフリカ','アジア','オセアニア'];
 export const operations:Record<string,string>={
+  story:'ストーリー　十番目の灯り',
   duel:'合体戦艦決戦 てんごう VS こくりゅう',
   ww1:'第一次世界大戦',ww2:'第二次世界大戦',city:'怪獣から都市を守れ',space:'宇宙戦争',
   islands:'島取り合戦',build:'基地建設',world:'世界征服',survive:'サバイバル',giant:'巨大戦艦討伐'
 };
 export const rules:Record<string,string>={
+  story:'全3章。大和で港町を守り、てんごうで海底の謎を追おう！ 1人で出撃すると物語が始まるよ。',
   duel:'てんごうで黒い合体戦艦こくりゅうに挑もう！ 横を向けると900門で撃てるよ。',
   ww1:'ドレッドノートの砲撃戦！ 味方と一緒に敵の戦艦を全滅させよう。',
   ww2:'大和で出撃！ 敵の戦艦と戦闘機をすべて倒そう。',
@@ -34,11 +37,11 @@ export const rules:Record<string,string>={
   giant:'味方の船と力を合わせ、全長500mの巨大戦艦「くろがね」を沈めよう！'
 };
 export function prepareOps() {
-  const mode=cfg.game;
+  const mode=cfg.game==='story' ? chapter().mode : cfg.game;
   if (!operations[mode]) return;
   const bases=['islands','build','world'].includes(mode);
   const region=mode==='world'?cfg.region:0;
-  game.ops={mode,bases,region,time:0,wave:0,sunk:0,coins:120,sites:[],next:0};
+  game.ops={mode,story:cfg.game==='story',bases,region,time:0,wave:0,sunk:0,coins:120,sites:[],next:0};
   game.base.hp=0;
   game.base.o.visible=false;
   game.base.o.position.z=-1800;
@@ -303,6 +306,7 @@ export function stepOps(dt:number) {
   if(won)finish(true);
 }
 export function opsResult(win:boolean) {
+  if (game.ops.story) return storyResult(win);
   const p=game.ops;
   if(p.mode==='world' && win) {
     cfg.territory |= 1<<p.region;

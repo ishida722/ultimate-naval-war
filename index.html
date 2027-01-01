@@ -43,6 +43,10 @@
  <h2>怪獣イベント</h2><div class="pick" id="pKaiju"></div><h2>怪獣の種類</h2><div class="pick" id="pKj"></div><div class="build" id="buildKj"><label>空の怪獣の名前<input type="text" id="kjName" maxlength="12" placeholder="嵐獣テンガロウ" autocomplete="off"></label><label>岩の怪獣の名前<input type="text" id="iwaName" maxlength="12" placeholder="岩獣バルドガン" autocomplete="off"></label></div>
  <h2>難易度</h2><div class="pick" id="pDiff"></div><h2>無線</h2><div class="pick" id="pRadio"></div><h2>天気</h2><div class="pick" id="pWeather"></div><h2>海域</h2><div class="pick" id="pMap"></div></div>
  <p id="team"></p><button id="go">1人で出撃</button><button id="back" hidden>戦闘に戻る</button></div>
+<dialog id="storyBrief" aria-labelledby="storyTitle">
+ <div id="storyNumber"></div><h2 id="storyTitle"></h2><p id="storyText"></p>
+ <p id="storyGoal"></p><footer><button id="storyBack">戻る</button><button id="storyStart">出撃！</button></footer>
+</dialog>
 <div id="end" hidden><strong id="endT"></strong><p id="endS"></p><div><button id="again">もう一度出撃</button><button id="re">編成を変更</button></div></div>
 <div id="load">海を準備しています…</div>
 <script type="module" src="/src/main.ts"></script>

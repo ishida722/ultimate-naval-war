@@ -1,3 +1,4 @@
+import { chapter } from '../modes/story';
 import { initRepairs, weather } from './conditions';
 import { prepareOps, startOps, operations } from '../modes/operations';
 import { startFront } from '../modes/front';
@@ -125,6 +126,7 @@ export function showcase() {
   }
 }
 export function launch() {
+  $('again').textContent = 'もう一度出撃';
   const front = cfg.game === 'front';
   const naval = front && cfg.frontRole === 'ship';
   if (front && !['大和','ビスマルク'].includes(cfg.frontShip)) return;
@@ -132,7 +134,7 @@ export function launch() {
   const m = MAPS[cfg.map],
     d = DIFF[cfg.diff];
   setMap();
-  game.P = mkShip(front ? cfg.frontShip : ({duel:'十隻合体戦艦 てんごう',ww1:'ドレッドノート',ww2:'大和',space:'空飛ぶ要塞 あまぎ'}[cfg.game] || cfg.ship), false, 0, 520, 0);
+  game.P = mkShip(cfg.game === 'story' ? chapter().ship : front ? cfg.frontShip : ({duel:'十隻合体戦艦 てんごう',ww1:'ドレッドノート',ww2:'大和',space:'空飛ぶ要塞 あまぎ'}[cfg.game] || cfg.ship), false, 0, 520, 0);
   game.CV = mkCarrier(105, 440, 0);
   const eS = cfg.game === 'base' ? { easy: 0, normal: 1, hard: 1, max: 2, god: 2 }[cfg.diff] : 0;
   const dogfight = cfg.game === 'dogfight';

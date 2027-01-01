@@ -1,3 +1,4 @@
+import { briefing } from './modes/story';
 import { $ } from './core/util';
 import { cfg } from './data/config';
 import { initAudio } from './audio/sound';
@@ -15,11 +16,13 @@ $('go').onclick = () => {
     return;
   }
   initAudio();
+  if (cfg.game === 'story' && !document.body.classList.contains('inOrbit')) return briefing(launch);
   launch();
 };
 $('again').onclick = () => {
   if (game.front || game.ops?.mode==='world') return menu();
   initAudio();
+  if (cfg.game === 'story' && !document.body.classList.contains('inOrbit')) return briefing(launch);
   launch();
 };
 $('re').onclick = menu;

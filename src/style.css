@@ -791,3 +791,19 @@ p {
 #crew{background:#0a6464;color:white;border:1px solid #67d3be;padding:9px 12px;border-radius:9px;margin-bottom:7px;font-weight:bold;width:100%}
 #floorplan{width:min(88vw,900px,145vh)}
 #rooms button{background:#28546a;border:1px solid #6eacb9;padding:6px 12px;border-radius:6px;margin:0 4px 6px}
+
+#storyBrief {
+  background: radial-gradient(ellipse at top right,#23516b,transparent 65%),#081e33;
+  color:#f6fafc; border:1px solid #5c9bab; border-radius:16px;
+  margin:auto; width:min(92vw,540px); max-height:92dvh; overflow:auto;
+  padding:clamp(14px,3vw,28px); touch-action:pan-y;
+}
+#storyBrief::backdrop {background:#031222ba}
+#storyNumber {color:#8ae4e8;font-weight:bold}
+#storyBrief h2 {margin:8px 0;font-size:clamp(21px,5vw,30px);color:white}
+#storyText {white-space:pre-line;line-height:1.75;margin:10px 0}
+#storyGoal {color:#ffdc88;border-left:3px solid;padding-left:10px;margin:14px 0}
+#storyBrief footer {display:flex;gap:12px}
+#storyBrief button {border-radius:9px;min-height:44px;padding:0 18px;background:#284760;color:white}
+#storyBrief #storyStart {background:#c6283e;flex:1;font-weight:bold}
+#endS {max-width:min(90vw,580px);line-height:1.55}
