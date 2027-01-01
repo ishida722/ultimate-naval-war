@@ -17,10 +17,12 @@ import { say } from '../ui/message';
 
 export const regions=['北アメリカ','南アメリカ','ヨーロッパ','アフリカ','アジア','オセアニア'];
 export const operations:Record<string,string>={
+  duel:'合体戦艦決戦 てんごう VS こくりゅう',
   ww1:'第一次世界大戦',ww2:'第二次世界大戦',city:'怪獣から都市を守れ',space:'宇宙戦争',
   islands:'島取り合戦',build:'基地建設',world:'世界征服',survive:'サバイバル',giant:'巨大戦艦討伐'
 };
 export const rules:Record<string,string>={
+  duel:'てんごうで黒い合体戦艦こくりゅうに挑もう！ 横を向けると900門で撃てるよ。',
   ww1:'ドレッドノートの砲撃戦！ 味方と一緒に敵の戦艦を全滅させよう。',
   ww2:'大和で出撃！ 敵の戦艦と戦闘機をすべて倒そう。',
   city:'海岸の基地と港町を守ろう！ C-2やCH-47Jで島に援軍を降ろせるよ。',
@@ -43,7 +45,7 @@ export function prepareOps() {
   game.beach=[];
   game.isles=[];
   const p=game.ops;
-  p.scenario=['ww1','ww2','city','space'].includes(mode);
+  p.scenario=['duel','ww1','ww2','city','space'].includes(mode);
   if (p.scenario) {
     if (mode!=='city') p.flagship=game.P.name;
     if (mode==='city') {
@@ -52,7 +54,7 @@ export function prepareOps() {
       i.h=(x,z)=>5-12*smooth(150,185,Math.hypot(x,z+245));
       game.isles.push(i);
     }
-    if (mode==='ww1'||mode==='space') {
+    if (mode==='duel'||mode==='ww1'||mode==='space') {
       game.world.remove(game.CV.o,game.CV.wake.m);
       game.CV=null;
     }
@@ -317,6 +319,14 @@ export function opsResult(win:boolean) {
 }
 
 function scenario(p) {
+  if (p.mode==='duel') {
+    const rival=p.boss=spawnFleet(game.P.name,0,0);
+    rival.name='十隻合体戦艦 こくりゅう';
+    rival.boss=true;
+    rival.hp=rival.max=game.P.max;
+    rival.cd=7;
+    return;
+  }
   if (p.mode==='city') {
     p.blocks=[];
     const cols=6, rows=4;

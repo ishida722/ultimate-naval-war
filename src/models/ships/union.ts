@@ -6,12 +6,13 @@ import { buildTurrets } from '../turret';
 import type { ShipSpec } from '../../types';
 
 // 1隻分を作り、同じ形の船体と浮き袋を10隻で共用する。
-export function unionShip(stat: ShipSpec) {
+export function unionShip(stat: ShipSpec, rival = false) {
   const o = new T.Group(),
     k = new Kit(),
-    dk = '#263645',
-    gold = '#efaf39',
-    c = stat.color;
+    dk = rival ? '#100f17' : '#263645',
+    gold = rival ? '#ff3326' : '#efaf39',
+    c = rival ? '#27222f' : stat.color;
+  const glow = rival ? '#ff4934' : '#79eaff';
   k.prism(
     [
       [-2, -31],
@@ -28,7 +29,7 @@ export function unionShip(stat: ShipSpec) {
     c,
     1.04,
   );
-  k.box(0, 3.82, 1, 10.8, 0.22, 52, '#899995');
+  k.box(0, 3.82, 1, 10.8, 0.22, 52, rival ? '#62343a' : '#899995');
   const bags = [];
   for (const side of [-1, 1]) {
     for (let j = 0; j < 5; j++) {
@@ -36,17 +37,17 @@ export function unionShip(stat: ShipSpec) {
       bags.push({x:side*3.48,z});
       k.add(new T.SphereGeometry(1, 12, 8).scale(3.28, 1.95, 6.42), '#16232c', side * 3.04, 1.16, z);
       k.box(side * 5.65, 2.68, z, 0.34, 0.38, 10, dk);
-      k.box(side * 5.85, 2.75, z, 0.12, 0.19, 6, '#53e9ff');
+      k.box(side * 5.85, 2.75, z, 0.12, 0.19, 6, glow);
     }
     k.box(side * 4.9, 3.98, 0, 0.24, 0.08, 46, gold);
 
     k.cyl(side * 2.6, 3, 29, 1.6, 1.6, 3, dk, Math.PI / 2);
-    k.cyl(side * 2.6, 3, 30.56, 1.18, 1.18, 0.18, '#61e9fc', Math.PI / 2);
+    k.cyl(side * 2.6, 3, 30.56, 1.18, 1.18, 0.18, glow, Math.PI / 2);
   }
   k.box(0, 5, 1, 4, 2.2, 11, dk);
   for (let i = 0; i < 4; i++) {
     k.box(0, 6.7 + i * 1.16, 0, 4 - i * 0.5, 0.94, 5 - i * 0.4, c);
-    k.box(0, 7.22 + i * 1.16, 0, 4.1 - i * 0.5, 0.22, 5.1 - i * 0.4, '#79eaff');
+    k.box(0, 7.22 + i * 1.16, 0, 4.1 - i * 0.5, 0.22, 5.1 - i * 0.4, glow);
   }
   k.cyl(0, 12.4, 0, 0.13, 0.33, 4.4, dk);
   k.box(0, 13.2, 0, 4, 0.33, 0.6, gold);
@@ -82,13 +83,19 @@ export function unionShip(stat: ShipSpec) {
   core.box(0, 5, 0, 16, 2, 9, dk);
   for (let i = 0; i < 5; i++) {
     core.box(0, 6.7 + i * 1.6, 0, 13 - i * 1.6, 1.4, 7 - i * 0.55, c);
-    core.box(0, 7.4 + i * 1.6, 0, 13.2 - i * 1.6, 0.26, 7.2 - i * 0.55, '#76edff');
+    core.box(0, 7.4 + i * 1.6, 0, 13.2 - i * 1.6, 0.26, 7.2 - i * 0.55, glow);
   }
   core.cyl(0, 16, 0, 0.25, 0.5, 6, dk);
   core.box(0, 18, 0, 9, 0.42, 0.76, gold);
   for (const m of modules) {
     core.box(m.x, 3.8, Math.sign(m.z) * 8.5, 7, 0.65, 8, dk);
     core.box(m.x, 4.18, Math.sign(m.z) * 7, 6, 0.12, 0.9, gold);
+  }
+  if (rival) {
+    for (const side of [-1, 1]) {
+      core.box(side * 5, 15, 0, 1.5, 12, 2, c, 0, 0, -side * 0.38);
+      core.box(side * 7, 20, 0, 1, 3, 1.4, glow, 0, 0, -side * 0.38);
+    }
   }
   const flagship = core.mesh(steel);
   o.add(flagship);

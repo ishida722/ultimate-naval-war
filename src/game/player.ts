@@ -385,7 +385,7 @@ export function player(dt) {
       game.cd <= 0 &&
       salvo(game.P, at, true, game.P.stat.sd || (bg ? bg.dmg || 60 / (game.P.turrets.length * 3) : 7), 0.0035)
     ) {
-      game.cd = bg ? bg.cd : 1.5;
+      game.cd = game.ops?.mode === 'duel' ? 4 : bg ? bg.cd : 1.5;
       game.fireReq = 0;
       game.shake = max(game.shake, bg?.dmg ? 0.12 : 0.45);
     }

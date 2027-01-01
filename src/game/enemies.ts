@@ -84,7 +84,8 @@ export function enemies(dt) {
     else if (game.ES && e.pal && (me === NONE || e.pos.distanceTo(game.ES.tt.pos) > 230)) {
       const q = e.pos.x >= game.ES.tt.pos.x ? 90 : -90;
       want = atan2(-(game.ES.tt.pos.x + q - e.pos.x), -(game.ES.tt.pos.z - 70 - e.pos.z));
-    } else if (r < 330 && !hid(me)) want += e.side * lerp(2, 1.25, smooth(150, 330, r));
+    } else if (e.assemble && r < 550) want += e.side * (r < 240 ? 1.95 : PI / 2);
+    else if (r < 330 && !hid(me)) want += e.side * lerp(2, 1.25, smooth(150, 330, r));
     for (const i of game.isles) {
       const ix = i.x - e.pos.x,
         iz = i.z - e.pos.z,
@@ -141,6 +142,10 @@ export function enemies(dt) {
             ? e.gap * rnd(0.85, 1.3)
             : 0.4;
       }
+      continue;
+    }
+    if (e.assemble) {
+      if (alive && e.cd <= 0 && r < 620 && salvo(e, at, false, e.stat.sd, 0.0035)) e.cd = 4;
       continue;
     }
     if (alive && !me.tank && e.cd < 0 && r < 620) {
