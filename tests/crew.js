@@ -1,0 +1,29 @@
+// PeerServer を 127.0.0.1:9031 で起動し、VITE_LOCAL_PEER=1 で実行。
+const L=require('./lib'), assert=require('node:assert/strict');
+(async()=>{
+ if(!process.env.VITE_LOCAL_PEER)throw Error('Use local PeerServer');
+ const {b,p,errs}=await L.open({viewport:{width:640,height:360}},{game:'armor',kaiju:'off'});
+ try{
+  const q=await b.newPage({viewport:{width:720,height:400}});
+  q.on('pageerror',e=>errs.push(e.message));
+  await q.route('https://fonts.*/**',r=>r.abort());
+  await q.goto(p.url());
+  for(const t of [p,q])await t.click('#crew',{timeout:90000});
+  await p.click('#host');
+  await p.waitForFunction(()=>/\d{8}/.test(document.querySelector('#connection')?.textContent));
+  await q.fill('#code',(await p.innerText('#connection')).match(/\d{8}/)[0]);await q.click('#join');
+  await q.waitForFunction(()=>document.querySelector('#battleFeed')?.naturalWidth>0,null,{timeout:90000});
+  await q.screenshot({path:L.S+'/crew.png'});
+  for(const mode of ['armor','dogfight','base']){
+   if(mode!=='armor')await p.evaluate(mode=>{G.cfg.game=mode;G.launch()},mode);
+   const yaw=await p.evaluate(()=>G.get.lookYaw);
+   await q.mouse.move(355,195);await q.mouse.down();await q.mouse.move(415,196);await q.mouse.up();
+   await p.waitForFunction(a=>Math.abs(G.get.lookYaw-a)>.1,yaw);
+   await q.keyboard.down('Space');
+   await p.waitForFunction(()=>G.get.fireReq>0||G.get.cd>0||G.get.shots.some(s=>s.own));
+   await q.keyboard.up('Space');console.log(mode,'OK');
+  }
+  await q.click('#quit');await p.waitForFunction(async()=>!(await import('/src/game/loop.ts')).crewView.capture);
+  assert.deepEqual(errs,[]);
+ }finally{await b.close()}
+})();

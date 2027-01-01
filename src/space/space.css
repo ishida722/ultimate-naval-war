@@ -226,3 +226,14 @@
     display: none;
   }
 }
+#space #battleFeed {
+  max-width: 100cqw;
+  max-height: 100cqh;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#space #trigger {
+  background: #be233d;
+  touch-action: none;
+}

@@ -108,6 +108,11 @@ export function lobby(
   exit: () => void,
   launch: (link: DataConnection) => void,
   input: (v: unknown) => void,
+  crew?: {
+    guest: (link: DataConnection, signal: AbortSignal) => (msg: unknown) => void;
+    failed: (message: string) => void;
+    ready: boolean;
+  },
 ) {
   const controller = new AbortController(),
     { signal } = controller;
@@ -118,11 +123,24 @@ export function lobby(
   <p id="connection" role="status"></p></article>`;
   const button = (id: string) => root.querySelector<HTMLButtonElement>('#' + id)!;
   const status = root.querySelector<HTMLElement>('#connection')!;
+  if (crew) {
+    root.querySelector('h2')!.textContent = '海・空・陸　2人で出撃';
+    const notes = root.querySelectorAll('p');
+    notes[0].textContent =
+      '1P が遊び方を選んで部屋を作り、2P が合言葉を入れると出撃！ 1P は操縦、2P は同じ画面を見ながら照準と攻撃を担当します。';
+    notes[1].textContent =
+      'PeerJS で接続し、ゲームの映像を送ります。相手に IP アドレスが伝わることがあります。合言葉は知っている友だちだけに教えてね。';
+    if (!crew.ready) {
+      button('host').disabled = true;
+      status.textContent = '部屋を作るには、編成で大和かビスマルクを選んでね。';
+    }
+  }
   let busy = false;
   button('cancel').onclick = exit;
   function fail(message = 'つながりませんでした。編成に戻って、もう一度試してね。') {
     if (signal.aborted) return;
     controller.abort();
+    if (crew) return crew.failed(message);
     exit();
     root.innerHTML = '<article><p></p><button id="cancel">編成へ</button></article>';
     root.querySelector('p')!.textContent = message;
@@ -145,7 +163,7 @@ export function lobby(
     try {
       const { Peer } = await import('peerjs');
       if (signal.aborted) return;
-      const room = 'unw-space-v1-' + code;
+      const room = (crew ? 'unw-crew-v1-' : 'unw-space-v1-') + code;
       const options =
         import.meta.env.DEV && import.meta.env.VITE_LOCAL_PEER
           ? { host: '127.0.0.1', port: 9031, secure: false, config: { iceServers: [] } }
@@ -164,7 +182,7 @@ export function lobby(
           if (signal.aborted) return;
           clearTimeout(timer);
           if (host) launch(link);
-          else receive = copilot(root, link, bg, exit, signal);
+          else receive = crew ? crew.guest(link, signal) : copilot(root, link, bg, exit, signal);
         });
         link.on('data', raw => {
           if (signal.aborted) return;

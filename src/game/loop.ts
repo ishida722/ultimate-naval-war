@@ -147,6 +147,7 @@ export function step(dt) {
   smoke.step(dt);
   fire.step(dt);
 }
+export const crewView: { capture?: (now: number) => void } = {};
 export function frame(now) {
   requestAnimationFrame(frame);
   if (document.body.classList.contains('inOrbit')) return;
@@ -208,6 +209,7 @@ export function frame(now) {
   R.render(scene, cam);
   if(space) ocean.visible=dome.visible=true;
   hud();
+  crewView.capture?.(now);
   // 動作が重い端末では、描画の細かさを自動で下げる
   frames++;
   slow += raw;

@@ -51,3 +51,10 @@ $('orbit').onclick = async () => {
   const { openSpace } = await import('./space/screen');
   openSpace();
 };
+
+$('crew').onclick = async () => {
+  release();
+  initAudio();
+  const { openCrew } = await import('./ui/crew');
+  openCrew();
+};

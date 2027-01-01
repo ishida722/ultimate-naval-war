@@ -21,7 +21,7 @@
  <div id="keys">WASD：移動　ドラッグ：照準　Space：攻撃　1 2 3 4：乗り換え　V：視点</div>
 </div>
 <div id="msg" role="status"></div><div id="radio"><b></b><span></span></div>
-<div id="menu" hidden><div id="opts"><h1>ULTIMATE NAVAL WAR</h1><div id="tabs" role="group" aria-label="設定の種類"></div><section id="workshop" hidden></section><h2>遊び方</h2><button id="orbit">✦　宇宙へ出撃　／　銀河大戦ほか 5 作戦</button><div class="pick" id="pGame"></div><p id="rule" style="font-size:14px;margin-top:6px"></p><div id="chart" hidden>
+<div id="menu" hidden><div id="opts"><h1>ULTIMATE NAVAL WAR</h1><div id="tabs" role="group" aria-label="設定の種類"></div><section id="workshop" hidden></section><h2>遊び方</h2><button id="crew">海・空・陸　2人で出撃</button><button id="orbit">✦　宇宙へ出撃　／　銀河大戦ほか 5 作戦</button><div class="pick" id="pGame"></div><p id="rule" style="font-size:14px;margin-top:6px"></p><div id="chart" hidden>
   <svg viewBox="0 0 340 190" aria-hidden="true">
     <path d="M12 35L45 15 97 22 129 13 109 39 90 43 76 64 49 75 65 89 57 94 29 60ZM69 91L96 95 121 115 101 138 79 175 73 134 57 107ZM142 54L161 29 181 38 219 17 311 32 323 47 290 54 267 84 242 89 234 108 211 75 190 63 178 73 160 63 144 70ZM154 71L184 75 201 103 182 145 165 141 158 111 134 99ZM263 133L284 118 303 140 294 157 254 151Z" />
   </svg>
@@ -42,7 +42,7 @@
  <div id="buildUp" class="build" hidden><label>攻撃力 <span></span><input type="range" id="uAtk" min="0" max="5"></label><label>耐久力 <span></span><input type="range" id="uHp" min="0" max="5"></label><label>速力 <span></span><input type="range" id="uSpd" min="0" max="5"></label><label>連射 <span></span><input type="range" id="uRate" min="0" max="5"></label><button id="uMax">すべて最大にする</button></div>
  <h2>怪獣イベント</h2><div class="pick" id="pKaiju"></div><h2>怪獣の種類</h2><div class="pick" id="pKj"></div><div class="build" id="buildKj"><label>空の怪獣の名前<input type="text" id="kjName" maxlength="12" placeholder="嵐獣テンガロウ" autocomplete="off"></label><label>岩の怪獣の名前<input type="text" id="iwaName" maxlength="12" placeholder="岩獣バルドガン" autocomplete="off"></label></div>
  <h2>難易度</h2><div class="pick" id="pDiff"></div><h2>無線</h2><div class="pick" id="pRadio"></div><h2>天気</h2><div class="pick" id="pWeather"></div><h2>海域</h2><div class="pick" id="pMap"></div></div>
- <p id="team"></p><button id="go">この編成で出撃</button><button id="back" hidden>戦闘に戻る</button></div>
+ <p id="team"></p><button id="go">1人で出撃</button><button id="back" hidden>戦闘に戻る</button></div>
 <div id="end" hidden><strong id="endT"></strong><p id="endS"></p><div><button id="again">もう一度出撃</button><button id="re">編成を変更</button></div></div>
 <div id="load">海を準備しています…</div>
 <script type="module" src="/src/main.ts"></script>

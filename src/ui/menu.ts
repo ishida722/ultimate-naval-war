@@ -539,7 +539,7 @@ export function changed(k?) {
   const front = cfg.game === 'front';
   $('frontOptions').hidden = !front;
   $('navalLabel').textContent = cfg.frontRole === 'ship' ? '乗る戦艦を選んでね' : '援護してくれる戦艦を選んでね';
-  $('go').textContent = front && !cfg.frontShip ? '大和かビスマルクを選ぶ' : 'この編成で出撃';
+  $('go').textContent = front && !cfg.frontShip ? '大和かビスマルクを選ぶ' : '1人で出撃';
   for (const n of ['hSol', 'pSol', 'solT']) $(n).hidden = !['inf','base','islands','world','build'].includes(cfg.game) && !(front && cfg.frontRole === 'inf');
   $('solT').textContent = MANC[cfg.sol].t;
   $('rule').textContent =
