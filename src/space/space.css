@@ -130,3 +130,24 @@
     font-size: 13px;
   }
 }
+#space #duo {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+#space #duo button {
+  flex: 1;
+  background: #10534c;
+  border-color: #66eac8;
+}
+#space #code {
+  font: bold 17px monospace;
+  width: 125px;
+  padding: 10px;
+  border-radius: 8px;
+  color: #10213e;
+}
+#space #connection {
+  font-size: 20px;
+  color: #83ffca;
+}

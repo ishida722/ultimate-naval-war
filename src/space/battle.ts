@@ -267,6 +267,26 @@ export class Battle {
       }
     } else this.skill = 0;
   }
+  wing?: Unit;
+  destination?: Point;
+  nova = 0;
+  respawn = 0;
+  join() {
+    if (this.wing) return;
+    // 銀河大戦では味方の戦闘機1機を2Pに交代する。
+    const i = this.units.findIndex(u => u !== this.player && !u.red && u.kind === 8);
+    if (this.mode === 0 && i >= 0) this.units.splice(i, 1);
+    this.wing = this.add(8, 130, 375, false, 210, 10);
+    this.wing.cd = 0;
+  }
+  assist() {
+    const w = this.wing;
+    if (!w || w.hp <= 0 || this.nova > 0 || this.result) return;
+    this.nova = 5;
+    this.shield = Math.min(100, this.shield + 45);
+    this.effect(w, w, '#56ffad', 230, 'ring', 0.55);
+    for (const e of this.units) if (e.red && dist(w, e) < 230) this.hurt(e, 85);
+  }
   get objective() {
     const n = this.units.filter(u => u.red && u.hp > 0).length;
     if (this.mode === 1)
@@ -283,6 +303,16 @@ export class Battle {
   step(dt: number) {
     if (this.result) return;
     this.time += dt;
+    this.nova = Math.max(0, this.nova - dt);
+    if (this.wing && this.wing.hp <= 0) {
+      if (!this.respawn) this.respawn = 5;
+      this.respawn = Math.max(0, this.respawn - dt);
+      if (!this.respawn) {
+        Object.assign(this.wing, { x: this.player.x, y: clamp(this.player.y + 60, 600), hp: this.wing.max });
+        this.destination = undefined;
+        this.units.push(this.wing);
+      }
+    }
     if (this.hard) {
       this.impact -= dt;
       if (this.impact < 1.2 && !this.meteor) this.meteor = { x: this.player.x, y: this.player.y };
@@ -313,32 +343,35 @@ export class Battle {
     this.missiles = this.missiles.filter(m => m.target.hp > 0 && dist(m.pos, m.target) > 1);
     for (const u of this.units) {
       if (u.hp <= 0 || u.kind === 14) continue;
-      const human = u === p,
+      const second = u === this.wing;
+      const human = u === p || second,
         ground = u.kind >= 19;
-      if (human && this.docked) continue;
+      if (u === p && this.docked) continue;
       const t = this.nearest(u),
         k = u.kind;
       const fighter = k >= 8 && k <= 12;
       const range = human ? 470 : ground ? 225 : k >= 15 ? 800 : fighter ? 180 : 320;
-      let goal: Point | undefined = human ? this.aim : t;
+      let goal: Point | undefined = second ? this.destination : human ? this.aim : t;
       if (ground && this.mode === 2) goal = this.planets.find(a => a.progress < 1 && dist(a, u) < 140) || t;
       if (goal && (human || k < 14 || ground)) {
         const d = dist(u, goal),
-          speed = human
-            ? this.robot
-              ? 105
-              : k === 13
-                ? this.design.speed * 10
-                : k === 4
-                  ? 100
-                  : k === 2 || fighter
-                    ? 285
-                    : 180
-            : ground
-              ? 62
-              : fighter
-                ? 99
-                : 43;
+          speed = second
+            ? 300
+            : human
+              ? this.robot
+                ? 105
+                : k === 13
+                  ? this.design.speed * 10
+                  : k === 4
+                    ? 100
+                    : k === 2 || fighter
+                      ? 285
+                      : 180
+              : ground
+                ? 62
+                : fighter
+                  ? 99
+                  : 43;
         const stop = human ? 2 : goal !== t ? 24 : range * 0.68;
         const f = Math.min(1, (dt * speed) / (d || 1));
         if (d > stop) {
@@ -350,19 +383,21 @@ export class Battle {
       u.angle = Math.atan2(t.y - u.y, t.x - u.x);
       u.cd -= dt;
       if (u.cd <= 0 && dist(t, u) <= range) {
-        u.cd = human
-          ? this.boost
-            ? 0.055
-            : this.robot
-              ? 0.24
-              : fighter
-                ? 0.14
-                : 0.29
-          : k >= 17 && !ground
-            ? 0.5
-            : 0.85;
+        u.cd = second
+          ? 0.18
+          : human
+            ? this.boost
+              ? 0.055
+              : this.robot
+                ? 0.24
+                : fighter
+                  ? 0.14
+                  : 0.29
+            : k >= 17 && !ground
+              ? 0.5
+              : 0.85;
         this.effect(u, t, u.red ? '#ff6a72' : human ? '#9dffff' : '#58beff', human ? 4 : 1.6);
-        this.hurt(t, u.power * (human ? (this.robot ? 3 : this.stealth ? 2 : 1) : 1));
+        this.hurt(t, u.power * (u === p ? (this.robot ? 3 : this.stealth ? 2 : 1) : 1));
       }
     }
     if (this.mode === 4) {
@@ -406,6 +441,12 @@ export class Battle {
       if (!this.units.some(u => u.kind === 15) && dist(p, { x: 850, y: 300 }) < 95) {
         this.inside = true;
         this.units = [p];
+        if (this.wing && this.wing.hp > 0) {
+          this.wing.x = 130;
+          this.wing.y = 375;
+          this.destination = undefined;
+          this.units.push(this.wing);
+        }
         this.missiles = [];
         this.fx = [];
         p.x = 120;

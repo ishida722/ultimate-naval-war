@@ -3,6 +3,8 @@ import { background, draw } from './draw';
 import { cfg } from '../data/config';
 import { ac, master } from '../audio/sound';
 import './space.css';
+import { broadcast, command, lobby } from './link';
+import type { DataConnection } from 'peerjs';
 
 let mode = 0,
   kind = 0,
@@ -21,7 +23,15 @@ export function openSpace() {
     pointer = -1;
   const get = (id: string) => root.querySelector<HTMLElement>('#' + id)!;
   const design = cfg.designs[cfg.designSlot];
+  let stop: (() => void) | undefined,
+    link: DataConnection | undefined,
+    local = false,
+    sent = 0;
   function menu() {
+    stop?.();
+    stop = undefined;
+    link = undefined;
+    local = false;
     b = null;
     keys.clear();
     pointer = -1;
@@ -32,7 +42,9 @@ export function openSpace() {
       <button id="hard" aria-pressed="${hard}">超激ムズ　${hard ? 'ON' : 'OFF'}</button>
       <small>敵の耐久力と攻撃力が上がり、3秒ごとに隕石が落ちる！</small>
       <p>行きたい場所を押して移動。近くの敵を自動攻撃！<br>小惑星で修理、敵戦艦のそばで乗り込み。工房で作った船も選べるよ。</p>
-      <button id="sortie">宇宙へ出撃 ▶</button></article>`;
+      <button id="sortie">宇宙へ出撃 ▶</button>
+      <div id="duo"><button id="online">2人で通信</button><button id="local">同じPCで2人</button></div>
+      <small>同じPCでは 1P は WASD、2P は矢印キーで移動、Enter で援護。</small></article>`;
     const list = (id: string, data: string[][], value: number, select: (i: number) => void) => {
       data.forEach(([name], i) => {
         const btn = document.createElement('button');
@@ -54,6 +66,24 @@ export function openSpace() {
       menu();
     };
     get('sortie').onclick = start;
+    get('online').onclick = () => {
+      stop = lobby(
+        root,
+        bg,
+        menu,
+        c => {
+          link = c;
+          start();
+        },
+        v => {
+          if (b) command(b, v);
+        },
+      );
+    };
+    get('local').onclick = () => {
+      local = true;
+      start();
+    };
     get('leave').onclick = () => {
       abort.abort();
       root.remove();
@@ -62,6 +92,8 @@ export function openSpace() {
   }
   function start() {
     b = new Battle(mode, kind, design, hard);
+    if (local || link) b.join();
+    sent = 0;
     last = performance.now();
     root.innerHTML = `<header><button id="hangar">編成</button><strong id="mission"></strong><span id="health"></span></header>
       <main><canvas id="arena"></canvas></main>
@@ -100,6 +132,16 @@ export function openSpace() {
     btn('drop', '降下', b.drop);
     btn('warp', 'ワープ', b.warp);
     btn('land', b.docked ? '離陸' : '着陸 / 乗込', 0);
+    if (b.wing) {
+      get('health').textContent =
+        '1P ' +
+        Math.ceil(Math.max(0, b.player.hp)) +
+        ' 盾' +
+        Math.ceil(b.shield) +
+        ' / 2P ' +
+        (b.wing.hp > 0 ? Math.ceil(b.wing.hp) : '復帰中') +
+        (local ? ' 援護' + Math.ceil(b.nova) : '');
+    }
     if (b.result) {
       const result = b.result;
       b = null;
@@ -120,6 +162,16 @@ export function openSpace() {
     window.addEventListener(
       type,
       e => {
+        if (b && local && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.code)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (type === 'keyup') keys.delete(e.code);
+          else {
+            keys.add(e.code);
+            if (e.code === 'Enter' && !e.repeat) b.assist();
+          }
+          return;
+        }
         if (!b || (!actions[e.code] && !['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Escape'].includes(e.code))) return;
         e.stopImmediatePropagation();
         e.preventDefault();
@@ -136,12 +188,21 @@ export function openSpace() {
   window.addEventListener('blur', () => keys.clear(), { signal: abort.signal });
   function tick(now: number) {
     if (!root.isConnected) return;
-    if (b && !document.hidden) {
+    if (b && !document.hidden && (!link || link.open)) {
+      if (local && b.wing) {
+        const x = +keys.has('ArrowRight') - +keys.has('ArrowLeft'),
+          y = +keys.has('ArrowDown') - +keys.has('ArrowUp');
+        if (x || y) b.destination = { x: b.wing.x + x * 18, y: b.wing.y + y * 18 };
+      }
       const dx = +keys.has('KeyD') - +keys.has('KeyA'),
         dy = +keys.has('KeyS') - +keys.has('KeyW');
       if (dx || dy) b.aim = { x: b.player.x + dx * 14, y: b.player.y + dy * 14 };
       const cd = b.player.cd;
       b.step(Math.min(0.06, Math.max(0, (now - last) / 1000)));
+      if (link && (now - sent >= 65 || b.result)) {
+        broadcast(link, b);
+        sent = now;
+      }
       if (ac && master && b.player.cd > cd) {
         const osc = ac.createOscillator(),
           g = ac.createGain(),

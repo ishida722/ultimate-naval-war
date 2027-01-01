@@ -194,6 +194,14 @@ export function draw(c: C, b: Battle, bg: HTMLCanvasElement) {
   if (b.warning) for (const e of b.units) if (e.red) beam(c, e, b.warning, '#ff3d54', 4);
   for (const u of b.units) if (u !== b.player) sprite(c, u, b);
   if (b.player.hp > 0) sprite(c, b.player, b);
+  if (b.wing) {
+    const w = b.wing;
+    label(c, b.player.x, b.player.y + 52, '1P');
+    if (w.hp > 0) {
+      circle(c, w.x, w.y, 26, '#66ffad22', '#6fffb1');
+      label(c, w.x, w.y + 46, '2P');
+    }
+  }
   for (const m of b.missiles) circle(c, m.pos.x, m.pos.y, 5, '#ffff8a');
   for (const f of b.fx) {
     c.globalAlpha = f.life / f.max;

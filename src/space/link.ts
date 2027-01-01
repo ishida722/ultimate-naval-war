@@ -1,0 +1,191 @@
+import type { DataConnection } from 'peerjs';
+import { Battle } from './battle';
+import { draw } from './draw';
+
+// 1Pだけが戦況を計算する。2Pから受け取るのは移動先と援護の合図だけ。
+export function command(b: Battle, msg: unknown) {
+  if (msg === 'pulse') b.assist();
+  else if (Array.isArray(msg) && msg.length === 2 && msg.every(Number.isFinite)) {
+    const [x, y] = msg;
+    if (x >= 0 && x <= 1000 && y >= 0 && y <= 600) b.destination = { x, y };
+  }
+}
+
+export function broadcast(link: DataConnection, b: Battle) {
+  if (!link.open || (!b.result && link.dataChannel.bufferedAmount > 64000)) return;
+  // 工房で付けた名前や端末の保存データは送らない。
+  const { grid, middle, top, color } = b.design;
+  link.send(
+    JSON.stringify({
+      ...b,
+      design: { grid, middle, top, color },
+      player: b.units.indexOf(b.player),
+      wing: b.units.indexOf(b.wing!),
+    }),
+  );
+}
+
+function copilot(
+  root: HTMLElement,
+  link: DataConnection,
+  bg: HTMLCanvasElement,
+  exit: () => void,
+  signal: AbortSignal,
+) {
+  root.innerHTML =
+    '<header><button id="quit">退出</button><strong id="task">合流中…</strong><span id="life"></span></header><main><canvas id="arena" width="1200" height="720"></canvas></main><footer><button id="pulse">援護</button></footer>';
+  const arena = root.querySelector('canvas')!,
+    ctx = arena.getContext('2d')!;
+  const pulse = root.querySelector<HTMLButtonElement>('#pulse')!;
+  root.querySelector<HTMLButtonElement>('#quit')!.onclick = exit;
+  const send = (v: unknown) => {
+    if (link.open) link.send(JSON.stringify(v));
+  };
+  pulse.onclick = () => send('pulse');
+  const aim = (e: PointerEvent) => {
+    const r = arena.getBoundingClientRect();
+    send([
+      Math.round((1000 * (e.clientX - r.left)) / r.width),
+      Math.round((600 * (e.clientY - r.top)) / r.height),
+    ]);
+  };
+  arena.onpointerdown = aim;
+  arena.onpointermove = e => {
+    if (e.buttons) aim(e);
+  };
+  window.addEventListener(
+    'keydown',
+    e => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) pulse.click();
+      }
+    },
+    { signal },
+  );
+  return (s: any) => {
+    if (
+      !s ||
+      !Array.isArray(s.units) ||
+      s.units.length > 1000 ||
+      !s.design ||
+      !Array.isArray(s.fx) ||
+      s.fx.length > 3000
+    )
+      throw Error();
+    if (s.result) {
+      root.querySelector('#task')!.textContent = String(s.result).slice(0, 40);
+      pulse.disabled = true;
+      return;
+    }
+    const b = Object.setPrototypeOf(s, Battle.prototype) as Battle;
+    b.player = s.units[s.player];
+    b.wing = s.units[s.wing];
+    draw(ctx, b, bg);
+    root.querySelector('#task')!.textContent = '2P ・ ' + b.objective;
+    root.querySelector('#life')!.textContent = b.wing
+      ? 'HP ' + Math.ceil(b.wing.hp)
+      : '復帰 ' + Math.ceil(b.respawn);
+    pulse.disabled = !b.wing || b.nova > 0;
+    pulse.textContent = '援護 ・ 衝撃波と旗艦の盾回復' + (b.nova ? ' ' + Math.ceil(b.nova) : '');
+  };
+}
+
+export function lobby(
+  root: HTMLElement,
+  bg: HTMLCanvasElement,
+  exit: () => void,
+  launch: (link: DataConnection) => void,
+  input: (v: unknown) => void,
+) {
+  const controller = new AbortController(),
+    { signal } = controller;
+  root.innerHTML = `<article><button id="cancel">← 編成</button><h2>2人で宇宙戦</h2>
+  <p>1P が作戦と旗艦を選んで部屋を作り、2P が合言葉を入れると出撃！ 2P は緑の輪の護衛機を動かし、援護で敵を攻撃して旗艦の盾を回復できます。</p>
+  <p>接続に PeerJS のサービスを使います。直接通信で相手に IP アドレスが伝わることがあります。合言葉は知っている友だちだけに教えてね。</p>
+  <button id="host">部屋を作る</button> <input id="code" placeholder="数字8けた" aria-label="合言葉" maxlength="8" inputmode="numeric"> <button id="join">参加</button>
+  <p id="connection" role="status"></p></article>`;
+  const button = (id: string) => root.querySelector<HTMLButtonElement>('#' + id)!;
+  const status = root.querySelector<HTMLElement>('#connection')!;
+  let busy = false;
+  button('cancel').onclick = exit;
+  function fail(message = 'つながりませんでした。編成に戻って、もう一度試してね。') {
+    if (signal.aborted) return;
+    controller.abort();
+    exit();
+    root.innerHTML = '<article><p></p><button id="cancel">編成へ</button></article>';
+    root.querySelector('p')!.textContent = message;
+    button('cancel').onclick = exit;
+  }
+  async function connect(host: boolean) {
+    if (busy) return;
+    const code = host
+      ? String((crypto.getRandomValues(new Uint32Array(1))[0] % 90000000) + 10000000)
+      : root.querySelector<HTMLInputElement>('#code')!.value.trim();
+    if (!/^\d{8}$/.test(code)) {
+      status.textContent = '数字8けたの合言葉を入れてね';
+      return;
+    }
+    busy = true;
+    status.textContent = '接続中…';
+    button('join').disabled = button('host').disabled = true;
+    let timer = window.setTimeout(() => fail(), 20000);
+    signal.addEventListener('abort', () => clearTimeout(timer));
+    try {
+      const { Peer } = await import('peerjs');
+      if (signal.aborted) return;
+      const room = 'unw-space-v1-' + code;
+      const options =
+        import.meta.env.DEV && import.meta.env.VITE_LOCAL_PEER
+          ? { host: '127.0.0.1', port: 9031, secure: false, config: { iceServers: [] } }
+          : {};
+      const peer = new Peer(host ? room : 'unw-wing-' + crypto.randomUUID(), options);
+      signal.addEventListener('abort', () => peer.destroy());
+      let active: DataConnection | undefined;
+      function attach(link: DataConnection) {
+        if (active || signal.aborted) {
+          link.close();
+          return;
+        }
+        active = link;
+        let receive = input;
+        link.on('open', () => {
+          if (signal.aborted) return;
+          clearTimeout(timer);
+          if (host) launch(link);
+          else receive = copilot(root, link, bg, exit, signal);
+        });
+        link.on('data', raw => {
+          if (signal.aborted) return;
+          try {
+            if (typeof raw !== 'string' || raw.length > (host ? 64 : 256000)) throw Error();
+            receive(JSON.parse(raw));
+          } catch {
+            fail();
+          }
+        });
+        link.on('close', () => fail('相手が退出したか、通信が切れました。'));
+        link.on('error', () => fail());
+      }
+      peer.on('connection', link => {
+        if (host) attach(link);
+        else link.close();
+      });
+      peer.on('open', () => {
+        if (host) {
+          status.textContent = '合言葉　' + code + '　／　2Pを待っています';
+          clearTimeout(timer);
+          timer = window.setTimeout(() => fail('部屋の待ち時間が過ぎました。'), 300000);
+        } else attach(peer.connect(room, { serialization: 'binary', reliable: true }));
+      });
+      peer.on('error', () => {
+        if (!active?.open) fail();
+      });
+    } catch {
+      fail();
+    }
+  }
+  button('host').onclick = () => connect(true);
+  button('join').onclick = () => connect(false);
+  return () => controller.abort();
+}

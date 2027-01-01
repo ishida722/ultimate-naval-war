@@ -8,6 +8,7 @@ const L=require('./lib.js'),assert=require('node:assert/strict');
   await p.click('#hangar');await p.click('#leave');
   await p.evaluate(async()=>{
    const {Battle,fleet}=await import('/src/space/battle.ts');
+   const {command}=await import('/src/space/link.ts');
    const check=(v,s)=>{if(!v)throw Error(s)};
    const make=(m,k=0,h=false)=>new Battle(m,k,G.cfg.designs[0],h);
    for(let k=0;k<fleet.length;k++){
@@ -15,6 +16,12 @@ const L=require('./lib.js'),assert=require('node:assert/strict');
     b.act('skill');b.act('warp');b.act('drop');
     for(let i=0;i<100;i++)b.step(.04);
     check(b.units.every(u=>Number.isFinite(u.hp+u.x+u.y)),'finite');
+   }
+   for(let mode=0;mode<5;mode++){
+    const duo=make(mode);duo.join();duo.shield=20;command(duo,"pulse");check(duo.shield===65,"shield");
+    command(duo,[350,375]);duo.step(.04);check(duo.wing.x>130,"move");
+    duo.hurt(duo.wing,999);for(let j=0;j<132;j++)duo.step(.04);
+    check(duo.units.includes(duo.wing)&&duo.wing.hp>0,"return");
    }
    const carrier=make(1,1);for(let i=0;i<7;i++){carrier.skill=0;carrier.act("skill")}check(carrier.ammo===0&&carrier.units.filter(u=>!u.red&&u.kind===8).length===30,"launch");
    const dock=make(1);Object.assign(dock.player,dock.rock);dock.act("land");check(dock.docked,"dock");dock.act("land");check(!dock.docked,"leave");
