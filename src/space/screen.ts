@@ -6,7 +6,7 @@ import { cfg } from '../data/config';
 import { ac, master } from '../audio/sound';
 import './space.css';
 import { broadcast, command, lobby } from './link';
-import type { DataConnection } from 'peerjs';
+import type { GameLink } from './session';
 
 let duel = false,
   mode = 0,
@@ -28,7 +28,7 @@ export function openSpace() {
   const get = (id: string) => root.querySelector<HTMLElement>('#' + id)!;
   const design = cfg.designs[cfg.designSlot];
   let stop: (() => void) | undefined,
-    link: DataConnection | undefined,
+    link: GameLink | undefined,
     local = false,
     sent = 0;
   function menu() {

@@ -1,5 +1,5 @@
 import { valid, saved } from './spray';
-import type { DataConnection } from 'peerjs';
+import { session, type GameLink } from './session';
 import { Battle } from './battle';
 import { draw } from './draw';
 
@@ -14,8 +14,8 @@ export function command(b: Battle, msg: unknown) {
   }
 }
 
-export function broadcast(link: DataConnection, b: Battle) {
-  if (!link.open || (!b.result && link.dataChannel.bufferedAmount > 64000)) return;
+export function broadcast(link: GameLink, b: Battle) {
+  if (!link.open || (!b.result && link.buffered > 64000)) return;
   // 工房で付けた名前や端末の保存データは送らない。
   const { grid, middle, top, color } = b.design;
   link.send(
@@ -30,7 +30,7 @@ export function broadcast(link: DataConnection, b: Battle) {
 
 function copilot(
   root: HTMLElement,
-  link: DataConnection,
+  link: GameLink,
   bg: HTMLCanvasElement,
   exit: () => void,
   signal: AbortSignal,
@@ -106,10 +106,10 @@ export function lobby(
   duel: boolean,
   bg: HTMLCanvasElement,
   exit: () => void,
-  launch: (link: DataConnection) => void,
+  launch: (link: GameLink) => void,
   input: (v: unknown) => void,
   crew?: {
-    guest: (link: DataConnection, signal: AbortSignal) => (msg: unknown) => void;
+    guest: (link: GameLink, signal: AbortSignal) => (msg: unknown) => void;
     failed: (message: string) => void;
     ready: boolean;
     prepare: () => void;
@@ -172,58 +172,28 @@ export function lobby(
           ? { host: '127.0.0.1', port: 9031, secure: false, config: { iceServers: [] } }
           : {};
       const peer = new Peer(host ? room : 'unw-wing-' + crypto.randomUUID(), options);
-      signal.addEventListener('abort', () => peer.destroy());
-      let active: DataConnection | undefined;
-      function attach(link: DataConnection) {
-        if (active || signal.aborted) {
-          link.close();
-          return;
-        }
-        active = link;
+      session(peer, room, host, signal, link => {
+        clearTimeout(timer);
+        if (!host) return crew ? crew.guest(link, signal) : copilot(root, link, bg, exit, signal);
+        launch(link);
+        return input;
+      }, fail, () => {
+        status.textContent = '合言葉　' + code + '　／　2Pを待っています';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => fail('部屋の待ち時間が過ぎました。'), 300000);
+        if (crew) requestAnimationFrame(() => setTimeout(() => {
+          if (signal.aborted || !root.isConnected) return;
+          try {
+            crew.prepare();
+            status.textContent = '合言葉　' + code + '　／　準備完了！ 2Pを待っています';
+          } catch {
+            fail('戦場を準備できませんでした。編成に戻ってね。');
+          }
+        }, 0));
+      }, () => {
         status.textContent = '友だちの端末と接続中…';
         clearTimeout(timer);
         timer = window.setTimeout(() => fail('友だちの端末につながりません。通信環境を確認して、もう一度試してね。'), 15000);
-        let receive = input;
-        link.on('open', () => {
-          if (signal.aborted) return;
-          clearTimeout(timer);
-          if (host) launch(link);
-          else receive = crew ? crew.guest(link, signal) : copilot(root, link, bg, exit, signal);
-        });
-        link.on('data', raw => {
-          if (signal.aborted) return;
-          try {
-            if (typeof raw !== 'string' || raw.length > (host ? 3100 : 256000)) throw Error();
-            receive(JSON.parse(raw));
-          } catch {
-            fail();
-          }
-        });
-        link.on('close', () => fail('相手が退出したか、通信が切れました。'));
-        link.on('error', () => fail());
-      }
-      peer.on('connection', link => {
-        if (host) attach(link);
-        else link.close();
-      });
-      peer.on('open', () => {
-        if (host) {
-          status.textContent = '合言葉　' + code + '　／　2Pを待っています';
-          clearTimeout(timer);
-          timer = window.setTimeout(() => fail('部屋の待ち時間が過ぎました。'), 300000);
-          if (crew) requestAnimationFrame(() => setTimeout(() => {
-            if (signal.aborted || active) return;
-            try {
-              crew.prepare();
-              status.textContent = '合言葉　' + code + '　／　準備完了！ 2Pを待っています';
-            } catch {
-              fail('戦場を準備できませんでした。編成に戻ってね。');
-            }
-          }, 0));
-        } else attach(peer.connect(room, { serialization: 'binary', reliable: true }));
-      });
-      peer.on('error', err => {
-        if (!active?.open) fail(err.type === 'peer-unavailable' ? '部屋が見つかりません。合言葉と遊び方を確認してね。' : undefined);
       });
     } catch {
       fail();

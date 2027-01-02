@@ -9,12 +9,14 @@ const L=require('./lib'), assert=require('node:assert/strict');
   q.on('pageerror',e=>errs.push(e.message));
   q.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,160))});
   await q.route('https://fonts.*/**',r=>r.abort());
+  if(process.env.RECONNECT)await require('./reconnect').watch(q);
   await q.goto(p.url());
   for(const t of [p,q]){await t.click('#orbit');if(duel)await t.click('#versus'); await t.click('#online')}
   await p.click('#host');
   await p.waitForFunction(()=>/\d{8}/.test(document.querySelector('#connection')?.textContent));
   await q.fill('#code',(await p.innerText('#connection')).match(/\d{8}/)[0]);await q.click('#join');
   await q.waitForSelector('#pulse');if(duel)await q.waitForFunction(()=>document.querySelector('#task')?.textContent.includes('1 対 1'));
+  if(process.env.RECONNECT)await require('./reconnect').interrupt(q);
   await q.click('#pulse');
   await q.waitForFunction(()=>document.querySelector('#pulse')?.disabled);
   if(!duel)await q.click('#arena',{position:{x:200,y:100}});

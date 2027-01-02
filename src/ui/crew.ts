@@ -1,5 +1,5 @@
 import { choices, spawnPartner, steer, removePartner, partnerView } from '../game/partner';
-import type { DataConnection } from 'peerjs';
+import type { GameLink } from '../space/session';
 import { $, clamp } from '../core/util';
 import { game } from '../game/state';
 import { cfg } from '../data/config';
@@ -58,7 +58,7 @@ export function openCrew() {
       );
     }
   }
-  function host(link: DataConnection) {
+  function host(link: GameLink) {
     prepare();
     hosting = true;
     game.last = performance.now();
@@ -73,16 +73,16 @@ export function openCrew() {
       finished = false;
     // ゲームと照準だけを合成する。端末の画面やカメラは共有しない。
     crewView.capture = now => {
-      if (!link.open) return;
       if (game.state === 'menu' || game.state === 'pause' || (finished && game.state === 'play')) return exit();
+      if (!link.open) return;
       if (game.state === 'over') {
         if (!finished) link.send(JSON.stringify({ end: $('endT').textContent }));
         finished = true;
         return;
       }
-      if (busy || now - last < 80 || link.dataChannel.bufferedAmount > 96000) return;
+      if (busy || now - last < 80 || link.buffered > 96000) return;
       const view = $('view') as HTMLCanvasElement;
-      const light = sent < 3 || link.dataChannel.bufferedAmount > 24000;
+      const light = sent < 3 || link.buffered > 24000;
       const scale = Math.min(1, (light ? 400 : 720) / Math.max(view.width, view.height));
       const w = Math.max(1, Math.round(view.width * scale)),
         h = Math.max(1, Math.round(view.height * scale));
@@ -126,7 +126,7 @@ export function openCrew() {
     };
     size();
   }
-  function guest(link: DataConnection, signal: AbortSignal) {
+  function guest(link: GameLink, signal: AbortSignal) {
     panel.innerHTML = `<header><button id="quit">退出</button><strong id="gunner">2P ・ 映像を待っています</strong></header>
       <div id="vehicleList"></div><main><img id="battleFeed" alt="1Pの戦闘画面"></main>
       <footer><span id="pilotKeys" hidden></span><button id="trigger">攻撃</button></footer>`;

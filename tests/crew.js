@@ -7,6 +7,7 @@ const L=require('./lib'), assert=require('node:assert/strict');
   const q=await b.newPage({viewport:{width:720,height:400}});
   q.on('pageerror',e=>errs.push(e.message));
   await q.route('https://fonts.*/**',r=>r.abort());
+  if(process.env.RECONNECT)await require('./reconnect').watch(q);
   await q.goto(p.url());
   for(const t of [p,q])await t.click('#crew',{timeout:90000});
   await p.click('#host');
@@ -21,6 +22,11 @@ const L=require('./lib'), assert=require('node:assert/strict');
   if(process.env.SEPARATE){
     await q.locator('#vehicleList button',{hasText:'16式'}).click();
     await q.waitForSelector('#pilotKeys',{timeout:60000});
+    if(process.env.RECONNECT){
+      await p.evaluate(()=>window.vehicle=G.get.partner);
+      await require('./reconnect').interrupt(q);
+      assert.ok(await p.evaluate(()=>G.get.partner===window.vehicle&&window.prepared===G.get.P));
+    }
     await q.keyboard.down('w');await q.keyboard.down('Space');
     await p.waitForFunction(()=>G.get.partner?.pos.z<89&&G.get.partner.cd>0,null,{timeout:60000});
     await q.keyboard.up('w');await q.keyboard.up('Space');
