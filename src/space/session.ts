@@ -9,8 +9,10 @@ export interface GameLink {
 
 export function session(peer: Peer, room: string, host: boolean, signal: AbortSignal,
   ready: (link: GameLink) => (msg: unknown) => void,
-  fail: (reason?: string) => void, waiting: () => void, joining: () => void) {
+  fail: (reason?: string) => void, waiting: () => void, joining: (attempt: number) => void) {
   let current: DataConnection | undefined, remote = '', receive: ReturnType<typeof ready> | undefined;
+  let attempts = 0;
+  const maxAttempts = 3;
   let retryUntil = 0, nextDial = 0, nextServer = 0, started = 0, seen = 0, ping = 0;
   const notice = document.createElement('div');
   notice.className = 'connectionNotice';
@@ -31,7 +33,12 @@ export function session(peer: Peer, room: string, host: boolean, signal: AbortSi
     if (signal.aborted || current !== link) return;
     current = undefined;
     link.close();
-    if (!receive) return fail('つながりませんでした。合言葉と通信環境を確認してね。');
+    if (!receive) {
+      if (host) return waiting();
+      if (attempts >= maxAttempts) return fail('端末どうしがつながりません。両方でゲームを開いたまま、同じWi-Fiか別の回線で「参加」を試してね。');
+      nextDial = Date.now() + 1000;
+      return;
+    }
     if (!retryUntil) retryUntil = Date.now() + 45000;
     nextDial = Date.now() + 1000;
     notice.textContent = '通信が切れました。自動でつなぎ直しています…';
@@ -40,7 +47,7 @@ export function session(peer: Peer, room: string, host: boolean, signal: AbortSi
 
   function attach(link: DataConnection) {
     // 同じ相手の新しい接続だけを受け付ける。古い接続のイベントは無視する。
-    if (signal.aborted || (remote && remote !== link.peer) || (current && !receive)) {
+    if (signal.aborted || (remote && remote !== link.peer) || (current && !receive && current.peer !== link.peer)) {
       link.close();
       return;
     }
@@ -48,7 +55,7 @@ export function session(peer: Peer, room: string, host: boolean, signal: AbortSi
     current = link;
     old?.close();
     started = Date.now();
-    if (!receive) joining();
+    if (!receive) joining(++attempts);
     link.on('open', () => {
       if (signal.aborted || current !== link) return;
       remote = link.peer;
@@ -88,7 +95,12 @@ export function session(peer: Peer, room: string, host: boolean, signal: AbortSi
   });
   peer.on('error', err => {
     if (signal.aborted || current?.open || retryUntil || (opened && peer.disconnected)) return;
-    fail(err.type === 'peer-unavailable' ? '部屋が見つかりません。合言葉と遊び方を確認してね。' : undefined);
+    if (err.type === 'peer-unavailable') {
+      if (!host) fail('部屋が見つかりません。8けたの番号と、2人とも同じ「海・空・陸」か「宇宙戦」を開いているか確認してね。');
+      return;
+    }
+    if (current && err.type === 'webrtc') return lost(current);
+    fail('部屋のサーバーに接続できません。通信環境を確認してもう一度試してね。');
   });
   function check() {
     const now = Date.now();
@@ -104,8 +116,8 @@ export function session(peer: Peer, room: string, host: boolean, signal: AbortSi
         ping = now;
         channel.send('"@ping"');
       }
-    } else if (current && retryUntil && now - started > 9000) lost(current);
-    else if (!host && retryUntil && !current && peer.open && navigator.onLine && now >= nextDial) dial();
+    } else if (current && now - started > (receive ? 9000 : 12000)) lost(current);
+    else if (!host && opened && !current && peer.open && navigator.onLine && now >= nextDial) dial();
   }
   const timer = window.setInterval(check, 750);
   window.addEventListener('online', check, { signal });

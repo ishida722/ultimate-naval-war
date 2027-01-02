@@ -115,8 +115,7 @@ export function lobby(
     prepare: () => void;
   },
 ) {
-  const controller = new AbortController(),
-    { signal } = controller;
+  let attempt: AbortController | undefined;
   root.innerHTML = `<article><button id="cancel">← 編成</button><h2>2人で宇宙戦</h2>
   <p>${duel ? '友だちと対戦！ 同じ機体で1対1。赤い輪が2P、青い輪が1P。タップで移動して拡散弾を撃とう！' : '1P が作戦と旗艦を選んで部屋を作り、2P が合言葉を入れると出撃！ 2P は緑の輪の護衛機を動かし、援護で敵を攻撃して旗艦の盾を回復できます。'}</p>
   <p>接続に PeerJS のサービスを使います。機体の塗装は相手にも見えます。直接通信で相手に IP アドレスが伝わることがあります。合言葉は知っている友だちだけに教えてね。</p>
@@ -140,15 +139,6 @@ export function lobby(
   void import('peerjs').catch(() => {});
   let busy = false;
   button('cancel').onclick = exit;
-  function fail(message = 'つながりませんでした。編成に戻って、もう一度試してね。') {
-    if (signal.aborted) return;
-    controller.abort();
-    if (crew) return crew.failed(message);
-    exit();
-    root.innerHTML = '<article><p></p><button id="cancel">編成へ</button></article>';
-    root.querySelector('p')!.textContent = message;
-    button('cancel').onclick = exit;
-  }
   async function connect(host: boolean) {
     if (busy) return;
     const code = host
@@ -159,30 +149,61 @@ export function lobby(
       return;
     }
     busy = true;
+    const controller = attempt = new AbortController();
+    const {signal} = controller;
+    let playing = false;
+    const field = root.querySelector<HTMLInputElement>('#code')!;
+    field.disabled = true;
+    function fail(message = 'つながりませんでした。もう一度試してね。') {
+      if (signal.aborted) return;
+      controller.abort();
+      if (!playing && !host) {
+        busy = field.disabled = button('join').disabled = false;
+        button('host').disabled = !!crew && !crew.ready;
+        status.textContent = message;
+        return;
+      }
+      if (crew) return crew.failed(message);
+      exit();
+      root.innerHTML = '<article><p></p><button id="cancel">編成へ</button></article>';
+      root.querySelector('p')!.textContent = message;
+      button('cancel').onclick = exit;
+    }
     status.textContent = host ? '部屋を作っています…' : '部屋を探しています…';
     button('join').disabled = button('host').disabled = true;
-    let timer = window.setTimeout(() => fail(), 20000);
+    let timer = window.setTimeout(() => fail('部屋のサーバーに接続できません。回線を確認してね。'), 20000);
     signal.addEventListener('abort', () => clearTimeout(timer));
     try {
-      const { Peer } = await import('peerjs');
+      const { Peer, util } = await import('peerjs');
       if (signal.aborted) return;
       const room = (crew ? 'unw-crew-v1-' : 'unw-space-v1-') + code;
       const options =
         import.meta.env.DEV && import.meta.env.VITE_LOCAL_PEER
           ? { host: '127.0.0.1', port: 9031, secure: false, config: { iceServers: [] } }
-          : {};
-      const peer = new Peer(host ? room : 'unw-wing-' + crypto.randomUUID(), options);
+          : { config: {
+              // PeerJS標準の中継先にTCPでも接続を試し、UDPが使えない回線に対応する。
+              iceServers: util.defaultConfig.iceServers.map(server => {
+                const urls = [server.urls].flat();
+                return { ...server, urls: [...urls, ...urls.filter(url => url.startsWith('turn:') && !url.includes('?'))
+                  .map(url => url + '?transport=tcp')] };
+              }),
+            } };
+      const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), x => x.toString(16).padStart(8,'0')).join('');
+      const peer = new Peer(host ? room : 'unw-wing-' + id, options);
+      let joining = false;
       session(peer, room, host, signal, link => {
         clearTimeout(timer);
+        playing = true;
         if (!host) return crew ? crew.guest(link, signal) : copilot(root, link, bg, exit, signal);
         launch(link);
         return input;
       }, fail, () => {
+        joining = false;
         status.textContent = '合言葉　' + code + '　／　2Pを待っています';
         clearTimeout(timer);
         timer = window.setTimeout(() => fail('部屋の待ち時間が過ぎました。'), 300000);
         if (crew) requestAnimationFrame(() => setTimeout(() => {
-          if (signal.aborted || !root.isConnected) return;
+          if (signal.aborted || playing || joining || !root.isConnected) return;
           try {
             crew.prepare();
             status.textContent = '合言葉　' + code + '　／　準備完了！ 2Pを待っています';
@@ -190,10 +211,14 @@ export function lobby(
             fail('戦場を準備できませんでした。編成に戻ってね。');
           }
         }, 0));
-      }, () => {
-        status.textContent = '友だちの端末と接続中…';
-        clearTimeout(timer);
-        timer = window.setTimeout(() => fail('友だちの端末につながりません。通信環境を確認して、もう一度試してね。'), 15000);
+      }, count => {
+        status.textContent = host ? '合言葉　' + code + '　／　2Pと接続中…' :
+          '友だちの端末と接続中…（' + count + '/3）';
+        if (!joining) {
+          clearTimeout(timer);
+          if (!host) timer = window.setTimeout(() => fail('通信が止まりました。回線を確認して「参加」を押してね。'), 45000);
+        }
+        joining = true;
       });
     } catch {
       fail();
@@ -201,5 +226,5 @@ export function lobby(
   }
   button('host').onclick = () => connect(true);
   button('join').onclick = () => connect(false);
-  return () => controller.abort();
+  return () => attempt?.abort();
 }

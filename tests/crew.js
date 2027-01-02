@@ -8,6 +8,7 @@ const L=require('./lib'), assert=require('node:assert/strict');
   q.on('pageerror',e=>errs.push(e.message));
   await q.route('https://fonts.*/**',r=>r.abort());
   if(process.env.RECONNECT)await require('./reconnect').watch(q);
+  if(process.env.MATCH_TEST)await require('./matching').stallFirstAnswer(q);
   await q.goto(p.url());
   for(const t of [p,q])await t.click('#crew',{timeout:90000});
   await p.click('#host');
@@ -15,8 +16,10 @@ const L=require('./lib'), assert=require('node:assert/strict');
   await p.waitForFunction(()=>document.querySelector('#connection')?.textContent.includes('準備完了'));
   await p.evaluate(()=>window.prepared=G.get.P);
   const start=Date.now();
+  if(process.env.MATCH_TEST)await require('./matching').wrongRoom(q);
   await q.fill('#code',(await p.innerText('#connection')).match(/\d{8}/)[0]);await q.click('#join');
   await q.waitForFunction(()=>document.querySelector('#battleFeed')?.naturalWidth>0,null,{timeout:90000});
+  if(process.env.MATCH_TEST)assert.equal(await q.evaluate(()=>window.answers),2);
   console.log('first image ms',Date.now()-start);
   assert.ok(await p.evaluate(()=>window.prepared===G.get.P));
   if(process.env.SEPARATE){
